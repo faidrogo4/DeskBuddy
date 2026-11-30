@@ -50,6 +50,11 @@ class JSONState {
     // document (#2938).
     private _rafId: number | null = null;
 
+    // Replaced on every change and never mutated in place (ot-json1's `apply`
+    // returns a new document and leaves its input untouched), so any reference
+    // to it is a stable snapshot. `dispatch` and the flush hand those references
+    // to `json-change` listeners instead of deep-cloning the whole document on
+    // every keystroke; listeners must treat `prevDoc` / `doc` as read-only.
     private _state: TState[] = [];
 
     constructor(private _muya: Muya, stateOrMarkdown: TState[] | string) {
@@ -222,10 +227,9 @@ class JSONState {
     }
 
     dispatch(op: JSONOp, source = 'user' /* user, api */) {
-        const prevDoc = this.getState();
+        const prevDoc = this._state;
         this._apply(op);
-        // TODO: remove doc in future
-        const doc = this.getState();
+        const doc = this._state;
         debug.log(JSON.stringify(op));
         this._muya.eventCenter.emit('json-change', {
             op,
@@ -239,8 +243,15 @@ class JSONState {
         return deepClone(this._state);
     }
 
+    // The live state without a copy, for callers that only read it. The same
+    // reference comes back until the document changes, so it can key a cache.
+    getStateSnapshot(): readonly TState[] {
+        return this._state;
+    }
+
     getMarkdown() {
-        return this.getMarkdownFromState(this.getState());
+        // The generator only reads the state, so it can use the live snapshot.
+        return this.getMarkdownFromState(this._state);
     }
 
     getTOC() {
@@ -315,7 +326,7 @@ class JSONState {
         // Consume before applying: a failed batch must not poison every later edit.
         const operations = this._operationCache;
         this._operationCache = [];
-        const prevDoc = this.getState();
+        const prevDoc = this._state;
         let op: JSONOp;
         try {
             op = operations.reduce(
@@ -328,8 +339,7 @@ class JSONState {
                 throw error;
             return;
         }
-        // TODO: remove doc in future
-        const doc = this.getState();
+        const doc = this._state;
 
         if (op === null)
             return;
