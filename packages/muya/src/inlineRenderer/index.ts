@@ -13,6 +13,13 @@ const debug = logger('inlineRenderer:');
 
 class InlineRenderer {
     public labels: Labels = new Map();
+
+    // `patch` runs once per rendered block, so opening a document used to
+    // rescan (and deep-clone) the whole document once per block. The labels
+    // only change when the state does, and the state is replaced rather than
+    // mutated, so its reference identifies the version the labels belong to.
+    private _labelsState: readonly TState[] | null = null;
+    private _labelsCache: Labels = new Map();
     public renderer: Renderer;
 
     constructor(public muya: Muya) {
@@ -78,10 +85,12 @@ class InlineRenderer {
     // resolving `[text][ref]` needs a document-wide pass. Shared with
     // `getTOC`, which tokenizes headings outside a rendered block.
     collectReferenceDefinitions(): Labels {
-        const state = this.muya.editor.jsonState.getState();
-        const labels = new Map();
+        const state = this.muya.editor.jsonState.getStateSnapshot();
+        if (state === this._labelsState)
+            return this._labelsCache;
+        const labels: Labels = new Map();
 
-        const travel = (sts: TState[]) => {
+        const travel = (sts: readonly TState[]) => {
             if (Array.isArray(sts) && sts.length) {
                 for (const st of sts) {
                     if (st.name === 'paragraph') {
@@ -98,6 +107,8 @@ class InlineRenderer {
 
         travel(state);
 
+        this._labelsState = state;
+        this._labelsCache = labels;
         return labels;
     }
 
