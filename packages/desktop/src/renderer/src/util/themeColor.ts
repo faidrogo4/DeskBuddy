@@ -35,6 +35,12 @@ import ayuLightTheme from '../assets/themes/ayu-light.theme.css?inline'
 import everforestLightTheme from '../assets/themes/everforest-light.theme.css?inline'
 import rosePineDawnTheme from '../assets/themes/rose-pine-dawn.theme.css?inline'
 
+// DeskBuddy custom themes
+import caretLightTheme from '../assets/themes/caret-light.theme.css?inline'
+import caretDarkTheme from '../assets/themes/caret-dark.theme.css?inline'
+import spineLightTheme from '../assets/themes/spine-light.theme.css?inline'
+import spineDarkTheme from '../assets/themes/spine-dark.theme.css?inline'
+
 // Prism.js syntax highlighting themes
 import darkPrismTheme from '../assets/themes/prismjs/dark.theme.css?inline'
 import oneDarkPrismTheme from '../assets/themes/prismjs/one-dark.theme.css?inline'
@@ -197,4 +203,22 @@ export const everforestLight = (): string => {
 
 export const rosePineDawn = (): string => {
   return rosePineDawnTheme + '\n' + rosePineDawnPrismTheme
+}
+
+// DeskBuddy custom themes. The light ones rely on the default light Prism
+// styles, so only the dark ones append a Prism sheet.
+export const caretLight = (): string => {
+  return caretLightTheme
+}
+
+export const caretDark = (): string => {
+  return caretDarkTheme + '\n' + darkPrismTheme
+}
+
+export const spineLight = (): string => {
+  return spineLightTheme
+}
+
+export const spineDark = (): string => {
+  return spineDarkTheme + '\n' + darkPrismTheme
 }

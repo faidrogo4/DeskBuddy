@@ -1,24 +1,32 @@
 <template>
   <div class="pref-theme">
     <h4>{{ t('preferences.theme.title') }}</h4>
-    <section class="offcial-themes">
-      <div
-        v-for="themeItem of themes"
-        :key="themeItem.name"
-        class="theme"
-        :class="[
-          themeItem.name,
-          {
-            active: themeItem.name === theme,
-            disabled: followSystemTheme
-          }
-        ]"
-        @click="!followSystemTheme && onSelectChange('theme', themeItem.name)"
-      >
-        <!-- eslint-disable-next-line vue/no-v-html -->
-        <div v-html="themeItem.html" />
-      </div>
-    </section>
+    <template
+      v-for="group of themeGroups"
+      :key="group.id"
+    >
+      <h5 class="theme-group-title">
+        {{ t(group.labelKey) }}
+      </h5>
+      <section class="offcial-themes">
+        <div
+          v-for="themeItem of themes.filter((item) => item.group === group.id)"
+          :key="themeItem.name"
+          class="theme"
+          :class="[
+            themeItem.name,
+            {
+              active: themeItem.name === theme,
+              disabled: followSystemTheme
+            }
+          ]"
+          @click="!followSystemTheme && onSelectChange('theme', themeItem.name)"
+        >
+          <!-- eslint-disable-next-line vue/no-v-html -->
+          <div v-html="themeItem.html" />
+        </div>
+      </section>
+    </template>
     <separator />
 
     <Bool
@@ -94,6 +102,7 @@ import { storeToRefs } from 'pinia'
 import { useI18n } from 'vue-i18n'
 import themeMd from './theme.md?raw'
 import { themes as configThemes } from './config'
+import type { ThemeGroup } from './config'
 import markdownToHtml from '@/util/markdownToHtml'
 import Bool from '../common/bool/index.vue'
 import CurSelect from '../common/select/index.vue'
@@ -103,8 +112,15 @@ import type { PrefSelectOption } from '../common/types'
 
 interface ThemePreview {
   name: string
+  group: ThemeGroup
   html: string
 }
+
+const themeGroups: ReadonlyArray<{ id: ThemeGroup; labelKey: string }> = [
+  { id: 'light', labelKey: 'preferences.theme.lightThemes' },
+  { id: 'dark', labelKey: 'preferences.theme.darkThemes' },
+  { id: 'custom', labelKey: 'preferences.theme.customThemes' }
+]
 
 const themes = ref<ThemePreview[]>([])
 
@@ -129,6 +145,7 @@ onMounted(async () => {
     const html = await markdownToHtml(themeMd.replace(/{theme}/, theme.name))
     newThemes.push({
       name: theme.name,
+      group: theme.group,
       html
     })
   }
@@ -141,6 +158,13 @@ const onSelectChange = (type: keyof PreferencesState, value: unknown): void => {
 </script>
 
 <style>
+.theme-group-title {
+  margin: 20px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--editorColor80);
+}
+
 .offcial-themes {
   margin-top: 12px;
   display: grid;
@@ -162,16 +186,16 @@ const onSelectChange = (type: keyof PreferencesState, value: unknown): void => {
 
     &.dark {
       color: rgba(255, 255, 255, 0.7);
-      background: #282828;
+      background: #221d1c;
       & a {
-        color: #409eff;
+        color: #ff8a70;
       }
     }
     &.light {
       color: rgba(0, 0, 0, 0.7);
       background: rgba(255, 255, 255, 1);
       & a {
-        color: rgba(33, 181, 111, 1);
+        color: rgba(201, 62, 40, 1);
       }
     }
     &.graphite {
@@ -393,6 +417,36 @@ const onSelectChange = (type: keyof PreferencesState, value: unknown): void => {
       background: #faf4ed;
       & a {
         color: #907aa9;
+      }
+    }
+
+    /* DeskBuddy custom themes */
+    &.caret-light {
+      color: #2a2f3a;
+      background: #ffffff;
+      & a {
+        color: #3152d4;
+      }
+    }
+    &.caret-dark {
+      color: #c9cedb;
+      background: #181b23;
+      & a {
+        color: #8ea6ff;
+      }
+    }
+    &.spine-light {
+      color: #2d3140;
+      background: #fdfcf8;
+      & a {
+        color: #9a5f00;
+      }
+    }
+    &.spine-dark {
+      color: #c8ccd8;
+      background: #161b28;
+      & a {
+        color: #f5b544;
       }
     }
 

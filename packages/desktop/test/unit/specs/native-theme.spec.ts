@@ -23,7 +23,15 @@ describe('Native theme source', () => {
   })
 
   it('uses light native menus for light DeskBuddy themes', () => {
-    for (const theme of ['light', 'graphite', 'ulysses', 'tokyo-night-light', 'unknown-theme']) {
+    for (const theme of [
+      'light',
+      'graphite',
+      'ulysses',
+      'tokyo-night-light',
+      'caret-light',
+      'spine-light',
+      'unknown-theme'
+    ]) {
       expect(isDarkApplicationTheme(theme)).to.equal(false)
       expect(getNativeThemeSource({ followSystemTheme: false, theme })).to.equal('light')
     }

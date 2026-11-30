@@ -21,7 +21,10 @@ export const railscastsThemes: readonly string[] = Object.freeze([
   'oxocarbon-dark',
   'kanagawa',
   'nightfox',
-  'cyberdream'
+  'cyberdream',
+  // DeskBuddy custom dark themes
+  'caret-dark',
+  'spine-dark'
 ])
 
 export const oneDarkThemes: readonly string[] = Object.freeze(['one-dark'])
@@ -42,10 +45,12 @@ const themeBackgroundColors: ReadonlyMap<string, string> = new Map([
   ['ayu-dark', '#0a0e14'],
   ['ayu-light', '#fafafa'],
   ['ayu-mirage', '#1f2430'],
+  ['caret-dark', '#181b23'],
+  ['caret-light', '#ffffff'],
   ['catppuccin-latte', '#eff1f5'],
   ['catppuccin-mocha', '#1e1e2e'],
   ['cyberdream', '#16181a'],
-  ['dark', '#282828'],
+  ['dark', '#221d1c'],
   ['dracula', '#282a36'],
   ['everforest-dark', '#2d353b'],
   ['everforest-light', '#fdf6e3'],
@@ -66,6 +71,8 @@ const themeBackgroundColors: ReadonlyMap<string, string> = new Map([
   ['rose-pine-moon', '#232136'],
   ['solarized-dark', '#002b36'],
   ['solarized-light', '#fdf6e3'],
+  ['spine-dark', '#161b28'],
+  ['spine-light', '#fdfcf8'],
   ['synthwave-84', '#262335'],
   ['tokyo-night', '#1a1b26'],
   ['tokyo-night-light', '#d5d6db'],

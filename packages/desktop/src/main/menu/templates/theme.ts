@@ -46,6 +46,13 @@ const DARK_THEMES: ReadonlyArray<readonly [string, string]> = [
   ['tokyoNightStorm', 'tokyo-night-storm']
 ]
 
+const CUSTOM_THEMES: ReadonlyArray<readonly [string, string]> = [
+  ['caretLight', 'caret-light'],
+  ['caretDark', 'caret-dark'],
+  ['spineLight', 'spine-light'],
+  ['spineDark', 'spine-dark']
+]
+
 export default function(userPreference: Preference): MenuItemConstructorOptions {
   const preferences = userPreference.getAll() as { theme?: string; followSystemTheme?: boolean }
   const { theme, followSystemTheme } = preferences
@@ -93,6 +100,10 @@ export default function(userPreference: Preference): MenuItemConstructorOptions 
     {
       label: t('menu.theme.darkThemes'),
       submenu: DARK_THEMES.map(themeRadio)
+    },
+    {
+      label: t('menu.theme.customThemes'),
+      submenu: CUSTOM_THEMES.map(themeRadio)
     }
   )
 
