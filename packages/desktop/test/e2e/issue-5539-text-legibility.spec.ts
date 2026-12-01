@@ -46,6 +46,8 @@ test.describe('Issue #5539 editor text legibility', () => {
     ['light', 'rgb(77, 77, 77)'],
     ['ayu-light', 'rgb(87, 95, 102)'],
     ['dark', 'rgb(248, 248, 242)'],
+    ['caret-dark', 'rgb(248, 248, 242)'],
+    ['spine-dark', 'rgb(248, 248, 242)'],
     // graphite's --editorColor is translucent, so the code foreground cannot
     // simply follow it.
     ['graphite', 'rgb(80, 85, 88)']
