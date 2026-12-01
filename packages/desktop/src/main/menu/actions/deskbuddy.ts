@@ -3,13 +3,18 @@ import { BrowserWindow, Menu, ipcMain } from 'electron'
 import { COMMANDS } from '../../commands'
 import type { CommandManager } from '../../commands'
 import { isOsx } from '../../config'
+import { checkStableFirst } from './updateCheck'
 
 let runningUpdate = false
 let win: BrowserWindow | null = null
+// True while a dev install quietly probes the stable channel: a "not
+// available" or error result there is not the answer the user asked for.
+let probingStable = false
 
 autoUpdater.autoDownload = false
 
 autoUpdater.on('error', (error: Error) => {
+  if (probingStable) return
   if (win) {
     // Preserve the JS behavior: it tolerated `null` here; the typed event
     // shape doesn't, but the same defensive code below stays in place.
@@ -32,6 +37,7 @@ autoUpdater.on('update-available', (_info) => {
 })
 
 autoUpdater.on('update-not-available', (_info) => {
+  if (probingStable) return
   if (win) {
     win.webContents.send('mt::UPDATE_NOT_AVAILABLE', 'Current version is up-to-date.')
   }
@@ -71,11 +77,23 @@ export const userSetting = (): void => {
 }
 
 export const checkUpdates = (browserWindow: BrowserWindow | null): void => {
-  if (!runningUpdate) {
-    runningUpdate = true
-    win = browserWindow
-    autoUpdater.checkForUpdates()
-  }
+  if (runningUpdate) return
+  runningUpdate = true
+  win = browserWindow
+  checkStableFirst(autoUpdater, async(check) => {
+    probingStable = true
+    try {
+      return await check()
+    } finally {
+      probingStable = false
+    }
+  })
+    // Failures already reach the window through the 'error' event.
+    .catch(() => undefined)
+    .finally(() => {
+      // Without this, one failed check (e.g. offline) blocked every later one.
+      runningUpdate = false
+    })
 }
 
 export const osxHide = (): void => {

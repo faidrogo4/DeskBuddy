@@ -39,10 +39,12 @@ Merge into `develop` once CI is green and you're happy with the installer. `deve
 
 The release version comes from `version` in **both** `package.json` and `packages/desktop/package.json`. They must match, and each release needs a version that hasn't been released before.
 
-| You want to publish            | Version                           | Who gets it                                        |
-| ------------------------------ | --------------------------------- | -------------------------------------------------- |
-| A build for yourself / testers | `0.21.0-dev.3`, `0.21.0-dev.4`, … | Installs that are already on a pre-release         |
-| A stable release               | `0.21.0`                          | Everyone; stable installs only see stable releases |
+| You want to publish            | Version                           | Who gets it                                                         |
+| ------------------------------ | --------------------------------- | ------------------------------------------------------------------- |
+| A build for yourself / testers | `0.21.0-dev.3`, `0.21.0-dev.4`, … | Installs that are already on a pre-release                          |
+| A stable release               | `0.21.0`                          | Everyone: stable installs, and pre-release installs it's newer than |
+
+Check for Updates on a pre-release install looks for a newer stable release first and only then for a newer pre-release. Installs older than 0.22.1 lack that check: they only see pre-releases, so move them to stable once by installing the stable `setup.exe` by hand.
 
 Change both files in a small PR (or ask Claude: "bump DeskBuddy to 0.21.0-dev.3"), and merge it. To edit them from a terminal:
 
@@ -80,7 +82,7 @@ In the installed app: **Help → Check for Updates** (on macOS, **DeskBuddy → 
 The release page should have:
 
 - **Windows x64** and **arm64** (3 each): `setup.exe`, `setup.exe.blockmap`, `zip`
-- **Update manifest**: `latest.yml`, for pre-releases too. It lists both architectures; the app picks the installer matching its own. (An installed pre-release first looks for a manifest named after its tag, like `dev.yml`, and falls back to `latest.yml`.)
+- **Update manifest**: `latest.yml`, for pre-releases too. It lists both architectures; the app picks the installer matching its own.
 - `builder-debug.yml` and `SHA256SUMS.txt`
 - Release notes listing the PRs merged since the previous release
 
