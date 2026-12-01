@@ -236,9 +236,38 @@
       "splitVertical": "Vertical (Side by Side)",
       "splitHorizontal": "Horizontal (Top and Bottom)",
       "closeSplitView": "Close Split View",
+      "addToNewGroup": "Tab zu neuer Gruppe hinzufügen",
+      "addToGroup": "Tab zu Gruppe hinzufügen",
+      "removeFromGroup": "Aus Gruppe entfernen",
       "selectSplitFile": "Select file for this pane",
       "resizeSplitView": "Resize split view"
     }
+  },
+  "tabGroups": {
+    "editGroup": "Tabgruppe bearbeiten",
+    "namePlaceholder": "Gruppe benennen",
+    "color": "Gruppenfarbe",
+    "unnamed": "Gruppe {color}",
+    "ungroup": "Gruppierung aufheben",
+    "closeGroup": "Gruppe schließen",
+    "expand": "Zum Aufklappen klicken",
+    "collapse": "Zum Zuklappen klicken",
+    "colors": {
+      "grey": "Grau",
+      "blue": "Blau",
+      "red": "Rot",
+      "yellow": "Gelb",
+      "green": "Grün",
+      "pink": "Pink",
+      "purple": "Lila",
+      "cyan": "Cyan",
+      "orange": "Orange"
+    }
+  },
+  "checklist": {
+    "progress": "{done} von {total} erledigt · {percent}%",
+    "complete": "Alles erledigt · {total} von {total}",
+    "completed": "Erledigt"
   },
   "search": {
     "searchPlaceholder": "Suchen",
@@ -597,6 +626,8 @@
         "hideQuickInsertHint": "Schnelleinfügung-Hinweis ausblenden",
         "hideLinkPopup": "Link-Popup ausblenden",
         "autoCheck": "Automatische Überprüfung",
+        "checklistSections": "Checklisten-Abschnitte",
+        "checklistSectionsNotes": "Zeigt jede Checkliste als Box mit Fortschrittsbalken und verschiebt erledigte Einträge in einen Bereich „Erledigt“ am Ende. Ausgeschaltet bleiben Einträge, wo sie sind.",
         "autoNormalizeLineEndings": "Zeilenenden beim Öffnen automatisch auf LF normalisieren",
         "wrapCodeBlocks": "Code-Blöcke umbrechen",
         "sourceCodeLineNumbers": "Zeilennummern im Quellcode-Modus anzeigen"

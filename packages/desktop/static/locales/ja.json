@@ -236,9 +236,38 @@
       "splitVertical": "Vertical (Side by Side)",
       "splitHorizontal": "Horizontal (Top and Bottom)",
       "closeSplitView": "Close Split View",
+      "addToNewGroup": "タブを新しいグループに追加",
+      "addToGroup": "タブをグループに追加",
+      "removeFromGroup": "グループから削除",
       "selectSplitFile": "Select file for this pane",
       "resizeSplitView": "Resize split view"
     }
+  },
+  "tabGroups": {
+    "editGroup": "タブグループを編集",
+    "namePlaceholder": "グループ名を入力",
+    "color": "グループの色",
+    "unnamed": "{color} のグループ",
+    "ungroup": "グループを解除",
+    "closeGroup": "グループを閉じる",
+    "expand": "クリックして展開",
+    "collapse": "クリックして折りたたむ",
+    "colors": {
+      "grey": "グレー",
+      "blue": "青",
+      "red": "赤",
+      "yellow": "黄",
+      "green": "緑",
+      "pink": "ピンク",
+      "purple": "紫",
+      "cyan": "シアン",
+      "orange": "オレンジ"
+    }
+  },
+  "checklist": {
+    "progress": "{done} / {total} 完了 · {percent}%",
+    "complete": "すべて完了 · {total} / {total}",
+    "completed": "完了"
   },
   "search": {
     "searchPlaceholder": "検索",
@@ -597,6 +626,8 @@
         "hideQuickInsertHint": "クイック挿入ヒントを隠す",
         "hideLinkPopup": "リンクポップアップを隠す",
         "autoCheck": "自動チェック",
+        "checklistSections": "チェックリストのセクション表示",
+        "checklistSectionsNotes": "各チェックリストを進捗バー付きのボックスで表示し、完了した項目を下部の「完了」エリアへ移動します。オフにすると項目はその場に残ります。",
         "autoNormalizeLineEndings": "開くときに改行コードを自動的に LF へ統一",
         "wrapCodeBlocks": "コードブロックを折り返し",
         "sourceCodeLineNumbers": "ソースコードモードで行番号を表示"

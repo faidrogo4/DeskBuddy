@@ -1,0 +1,95 @@
+/* Checklist sections (see components/editorWithTabs/checklistSections.ts).
+   Everything here is drawn by pseudo-elements so the editable DOM and the
+   Markdown are untouched. */
+
+.editor-component .mu-task-list[data-checklist-progress] {
+  --checklist-bar: var(--themeColor);
+  position: relative;
+  margin: 1.1em 0;
+  /* The header (label + bar) lives in the top padding; the list keeps its own
+     30px marker gutter inside the box's 16px inset. */
+  padding: 56px 16px 12px 46px;
+  border: 1px solid var(--editorColor10);
+  border-radius: 10px;
+  background: var(--editorColor04);
+}
+
+.editor-component .mu-task-list[data-checklist-progress]::before {
+  content: attr(data-checklist-progress);
+  position: absolute;
+  top: 12px;
+  left: 16px;
+  right: 16px;
+  padding-bottom: 14px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  color: var(--editorColor60);
+  /* Two layers drawn under the label: the filled share, then the track. */
+  background:
+    linear-gradient(var(--checklist-bar), var(--checklist-bar)) left bottom / var(--checklist-progress, 0%) 6px
+      no-repeat,
+    linear-gradient(var(--editorColor10), var(--editorColor10)) left bottom / 100% 6px no-repeat;
+  border-radius: 3px;
+  transition: background-size 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  pointer-events: none;
+  user-select: none;
+}
+
+/* 100%: a warm gold bar and a single shimmer, a small reward without noise. */
+.editor-component .mu-task-list[data-checklist-complete] {
+  border-color: rgba(232, 145, 58, 0.45);
+}
+.editor-component .mu-task-list[data-checklist-complete]::before {
+  color: #9a5410;
+  background:
+    linear-gradient(90deg, #f6c453, #e8913a) left bottom / 100% 6px no-repeat,
+    linear-gradient(var(--editorColor10), var(--editorColor10)) left bottom / 100% 6px no-repeat;
+  animation: checklist-celebrate 0.9s ease-out 1;
+}
+body.dark .editor-component .mu-task-list[data-checklist-complete]::before {
+  color: #f6c453;
+}
+
+@keyframes checklist-celebrate {
+  0% {
+    filter: brightness(1);
+  }
+  35% {
+    filter: brightness(1.35) saturate(1.2);
+  }
+  100% {
+    filter: brightness(1);
+  }
+}
+
+/* "Completed" divider above the first checked item. It sits in the item's top
+   margin (absolutely placed) because the checkbox is positioned from the
+   item's top edge and must not move. */
+.editor-component .mu-task-list > li[data-checklist-first-done] {
+  margin-top: 34px;
+}
+.editor-component .mu-task-list > li[data-checklist-first-done]::before {
+  content: var(--checklist-done-label);
+  position: absolute;
+  top: -26px;
+  left: -30px;
+  right: 0;
+  padding-top: 6px;
+  border-top: 1px dashed var(--editorColor30);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--editorColor50);
+  pointer-events: none;
+  user-select: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .editor-component .mu-task-list[data-checklist-progress]::before {
+    transition: none;
+    animation: none;
+  }
+}

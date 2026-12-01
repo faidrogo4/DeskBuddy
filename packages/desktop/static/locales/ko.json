@@ -236,9 +236,38 @@
       "splitVertical": "Vertical (Side by Side)",
       "splitHorizontal": "Horizontal (Top and Bottom)",
       "closeSplitView": "Close Split View",
+      "addToNewGroup": "새 그룹에 탭 추가",
+      "addToGroup": "그룹에 탭 추가",
+      "removeFromGroup": "그룹에서 삭제",
       "selectSplitFile": "Select file for this pane",
       "resizeSplitView": "Resize split view"
     }
+  },
+  "tabGroups": {
+    "editGroup": "탭 그룹 편집",
+    "namePlaceholder": "그룹 이름 지정",
+    "color": "그룹 색상",
+    "unnamed": "{color} 그룹",
+    "ungroup": "그룹 해제",
+    "closeGroup": "그룹 닫기",
+    "expand": "클릭하여 펼치기",
+    "collapse": "클릭하여 접기",
+    "colors": {
+      "grey": "회색",
+      "blue": "파란색",
+      "red": "빨간색",
+      "yellow": "노란색",
+      "green": "초록색",
+      "pink": "분홍색",
+      "purple": "보라색",
+      "cyan": "청록색",
+      "orange": "주황색"
+    }
+  },
+  "checklist": {
+    "progress": "{total}개 중 {done}개 완료 · {percent}%",
+    "complete": "모두 완료 · {total}개 중 {total}개",
+    "completed": "완료됨"
   },
   "search": {
     "searchPlaceholder": "검색",
@@ -597,6 +626,8 @@
         "hideQuickInsertHint": "빠른 삽입 힌트 숨기기",
         "hideLinkPopup": "링크 팝업 숨기기",
         "autoCheck": "자동 확인",
+        "checklistSections": "체크리스트 섹션",
+        "checklistSectionsNotes": "각 체크리스트를 진행률 막대가 있는 상자로 표시하고, 체크한 항목을 아래쪽 완료 영역으로 옮깁니다. 끄면 항목이 제자리에 남습니다.",
         "autoNormalizeLineEndings": "열 때 줄 바꿈을 자동으로 LF로 정규화",
         "wrapCodeBlocks": "코드 블록 줄바꿈",
         "sourceCodeLineNumbers": "소스 코드 모드에서 줄 번호 표시"

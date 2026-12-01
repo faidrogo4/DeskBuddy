@@ -180,6 +180,12 @@
           :on-change="(value) => onSelectChange('autoCheck', value)"
         />
         <bool
+          :description="t('preferences.editor.misc.checklistSections')"
+          :notes="t('preferences.editor.misc.checklistSectionsNotes')"
+          :bool="checklistSections"
+          :on-change="(value) => onSelectChange('checklistSections', value)"
+        />
+        <bool
           :description="t('preferences.editor.misc.sourceCodeLineNumbers')"
           :bool="sourceCodeLineNumbers"
           :on-change="(value) => onSelectChange('sourceCodeLineNumbers', value)"
@@ -230,6 +236,7 @@ const {
   hideQuickInsertHint,
   hideLinkPopup,
   autoCheck,
+  checklistSections,
   sourceCodeLineNumbers,
   autoNormalizeLineEndings,
   wrapCodeBlocks,

@@ -236,9 +236,38 @@
       "splitVertical": "Vertical (Side by Side)",
       "splitHorizontal": "Horizontal (Top and Bottom)",
       "closeSplitView": "Close Split View",
+      "addToNewGroup": "将标签页添加到新组",
+      "addToGroup": "将标签页添加到组",
+      "removeFromGroup": "从组中移除",
       "selectSplitFile": "Select file for this pane",
       "resizeSplitView": "Resize split view"
     }
+  },
+  "tabGroups": {
+    "editGroup": "编辑标签页组",
+    "namePlaceholder": "为此组命名",
+    "color": "组颜色",
+    "unnamed": "{color}组",
+    "ungroup": "取消分组",
+    "closeGroup": "关闭组",
+    "expand": "点击展开",
+    "collapse": "点击折叠",
+    "colors": {
+      "grey": "灰色",
+      "blue": "蓝色",
+      "red": "红色",
+      "yellow": "黄色",
+      "green": "绿色",
+      "pink": "粉色",
+      "purple": "紫色",
+      "cyan": "青色",
+      "orange": "橙色"
+    }
+  },
+  "checklist": {
+    "progress": "已完成 {done} / {total} · {percent}%",
+    "complete": "全部完成 · {total} / {total}",
+    "completed": "已完成"
   },
   "search": {
     "searchPlaceholder": "搜索",
@@ -597,6 +626,8 @@
         "hideQuickInsertHint": "隐藏快速插入提示",
         "hideLinkPopup": "隐藏链接弹出窗口",
         "autoCheck": "自动检查",
+        "checklistSections": "清单分区",
+        "checklistSectionsNotes": "将每个清单显示为带进度条的方框，并把已勾选的项目移到底部的“已完成”区域。关闭后项目保持原位。",
         "autoNormalizeLineEndings": "打开时自动将行尾规范化为 LF",
         "wrapCodeBlocks": "换行代码块",
         "sourceCodeLineNumbers": "在源码模式中显示行号"

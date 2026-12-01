@@ -236,9 +236,38 @@
       "splitVertical": "Vertical (Side by Side)",
       "splitHorizontal": "Horizontal (Top and Bottom)",
       "closeSplitView": "Close Split View",
+      "addToNewGroup": "將分頁新增至新群組",
+      "addToGroup": "將分頁新增至群組",
+      "removeFromGroup": "從群組中移除",
       "selectSplitFile": "Select file for this pane",
       "resizeSplitView": "Resize split view"
     }
+  },
+  "tabGroups": {
+    "editGroup": "編輯分頁群組",
+    "namePlaceholder": "為此群組命名",
+    "color": "群組顏色",
+    "unnamed": "{color}群組",
+    "ungroup": "取消群組",
+    "closeGroup": "關閉群組",
+    "expand": "按一下展開",
+    "collapse": "按一下收合",
+    "colors": {
+      "grey": "灰色",
+      "blue": "藍色",
+      "red": "紅色",
+      "yellow": "黃色",
+      "green": "綠色",
+      "pink": "粉紅色",
+      "purple": "紫色",
+      "cyan": "青色",
+      "orange": "橘色"
+    }
+  },
+  "checklist": {
+    "progress": "已完成 {done} / {total} · {percent}%",
+    "complete": "全部完成 · {total} / {total}",
+    "completed": "已完成"
   },
   "search": {
     "searchPlaceholder": "搜尋",
@@ -597,6 +626,8 @@
         "hideQuickInsertHint": "隱藏快速插入提示",
         "hideLinkPopup": "隱藏連結彈出視窗",
         "autoCheck": "自動檢查",
+        "checklistSections": "清單分區",
+        "checklistSectionsNotes": "將每個清單顯示為附進度列的方框，並把已勾選的項目移到底部的「已完成」區域。關閉後項目保持原位。",
         "autoNormalizeLineEndings": "開啟時自動將行尾標準化為 LF",
         "wrapCodeBlocks": "換行程式碼區塊",
         "sourceCodeLineNumbers": "在原始碼模式中顯示行號"

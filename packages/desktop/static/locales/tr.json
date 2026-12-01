@@ -236,9 +236,38 @@
       "splitVertical": "Vertical (Side by Side)",
       "splitHorizontal": "Horizontal (Top and Bottom)",
       "closeSplitView": "Close Split View",
+      "addToNewGroup": "Sekmeyi yeni gruba ekle",
+      "addToGroup": "Sekmeyi gruba ekle",
+      "removeFromGroup": "Gruptan çıkar",
       "selectSplitFile": "Select file for this pane",
       "resizeSplitView": "Resize split view"
     }
+  },
+  "tabGroups": {
+    "editGroup": "Sekme grubunu düzenle",
+    "namePlaceholder": "Bu gruba ad verin",
+    "color": "Grup rengi",
+    "unnamed": "{color} grup",
+    "ungroup": "Grubu çöz",
+    "closeGroup": "Grubu kapat",
+    "expand": "Genişletmek için tıklayın",
+    "collapse": "Daraltmak için tıklayın",
+    "colors": {
+      "grey": "Gri",
+      "blue": "Mavi",
+      "red": "Kırmızı",
+      "yellow": "Sarı",
+      "green": "Yeşil",
+      "pink": "Pembe",
+      "purple": "Mor",
+      "cyan": "Camgöbeği",
+      "orange": "Turuncu"
+    }
+  },
+  "checklist": {
+    "progress": "{total} öğeden {done} tamam · %{percent}",
+    "complete": "Hepsi tamam · {total} / {total}",
+    "completed": "Tamamlandı"
   },
   "search": {
     "searchPlaceholder": "Ara",
@@ -597,6 +626,8 @@
         "hideQuickInsertHint": "Hızlı ekleme ipucunu gizle",
         "hideLinkPopup": "Bağlantı açılır penceresini gizle",
         "autoCheck": "Otomatik işaretle",
+        "checklistSections": "Kontrol listesi bölümleri",
+        "checklistSectionsNotes": "Her kontrol listesini ilerleme çubuklu bir kutu olarak gösterir ve işaretlenen öğeleri alttaki Tamamlandı alanına taşır. Kapalıyken öğeler yerinde kalır.",
         "autoNormalizeLineEndings": "Açılışta satır sonlarını LF'ye otomatik normalleştir",
         "wrapCodeBlocks": "Kod bloklarını kaydır",
         "sourceCodeLineNumbers": "Kaynak kod modunda satır numaralarını göster"

@@ -236,9 +236,38 @@
       "splitVertical": "Vertical (Side by Side)",
       "splitHorizontal": "Horizontal (Top and Bottom)",
       "closeSplitView": "Close Split View",
+      "addToNewGroup": "Tabblad toevoegen aan nieuwe groep",
+      "addToGroup": "Tabblad toevoegen aan groep",
+      "removeFromGroup": "Uit groep verwijderen",
       "selectSplitFile": "Select file for this pane",
       "resizeSplitView": "Resize split view"
     }
+  },
+  "tabGroups": {
+    "editGroup": "Tabbladgroep bewerken",
+    "namePlaceholder": "Geef deze groep een naam",
+    "color": "Groepskleur",
+    "unnamed": "Groep {color}",
+    "ungroup": "Groep opheffen",
+    "closeGroup": "Groep sluiten",
+    "expand": "Klik om uit te klappen",
+    "collapse": "Klik om in te klappen",
+    "colors": {
+      "grey": "Grijs",
+      "blue": "Blauw",
+      "red": "Rood",
+      "yellow": "Geel",
+      "green": "Groen",
+      "pink": "Roze",
+      "purple": "Paars",
+      "cyan": "Cyaan",
+      "orange": "Oranje"
+    }
+  },
+  "checklist": {
+    "progress": "{done} van {total} klaar · {percent}%",
+    "complete": "Alles klaar · {total} van {total}",
+    "completed": "Voltooid"
   },
   "search": {
     "searchPlaceholder": "Zoeken",
@@ -597,6 +626,8 @@
         "hideQuickInsertHint": "Hint snel invoegen verbergen",
         "hideLinkPopup": "Link-popup verbergen",
         "autoCheck": "Automatisch aanvinken",
+        "checklistSections": "Checklistsecties",
+        "checklistSectionsNotes": "Toont elke checklist als een kader met voortgangsbalk en verplaatst afgevinkte items naar een Voltooid-gedeelte onderaan. Uitgeschakeld blijven items op hun plek.",
         "autoNormalizeLineEndings": "Regeleindes automatisch normaliseren naar LF bij openen",
         "wrapCodeBlocks": "Codeblokken terugloopbaar",
         "sourceCodeLineNumbers": "Regelnummers tonen in broncodeweergave"

@@ -236,9 +236,38 @@
       "splitVertical": "Vertical (Side by Side)",
       "splitHorizontal": "Horizontal (Top and Bottom)",
       "closeSplitView": "Close Split View",
+      "addToNewGroup": "Добавить вкладку в новую группу",
+      "addToGroup": "Добавить вкладку в группу",
+      "removeFromGroup": "Удалить из группы",
       "selectSplitFile": "Select file for this pane",
       "resizeSplitView": "Resize split view"
     }
+  },
+  "tabGroups": {
+    "editGroup": "Изменить группу вкладок",
+    "namePlaceholder": "Назовите группу",
+    "color": "Цвет группы",
+    "unnamed": "Группа: {color}",
+    "ungroup": "Разгруппировать",
+    "closeGroup": "Закрыть группу",
+    "expand": "Нажмите, чтобы развернуть",
+    "collapse": "Нажмите, чтобы свернуть",
+    "colors": {
+      "grey": "Серый",
+      "blue": "Синий",
+      "red": "Красный",
+      "yellow": "Жёлтый",
+      "green": "Зелёный",
+      "pink": "Розовый",
+      "purple": "Фиолетовый",
+      "cyan": "Бирюзовый",
+      "orange": "Оранжевый"
+    }
+  },
+  "checklist": {
+    "progress": "Выполнено {done} из {total} · {percent}%",
+    "complete": "Всё готово · {total} из {total}",
+    "completed": "Выполнено"
   },
   "search": {
     "searchPlaceholder": "Поиск",
@@ -597,6 +626,8 @@
         "hideQuickInsertHint": "Скрыть подсказку быстрой вставки",
         "hideLinkPopup": "Скрыть всплывающее окно ссылки",
         "autoCheck": "Автопроверка",
+        "checklistSections": "Разделы чек-листов",
+        "checklistSectionsNotes": "Показывает каждый чек-лист в рамке с индикатором прогресса и переносит отмеченные пункты в область «Выполнено» внизу. Если выключено, пункты остаются на месте.",
         "autoNormalizeLineEndings": "Автонормализация концов строк в LF при открытии",
         "wrapCodeBlocks": "Переносить блоки кода",
         "sourceCodeLineNumbers": "Показывать номера строк в режиме исходного кода"
