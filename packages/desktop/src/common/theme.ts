@@ -1,3 +1,5 @@
+import { ANIMATED_THEMES } from './animatedThemes'
+
 export const railscastsThemes: readonly string[] = Object.freeze([
   'dark',
   'material-dark',
@@ -24,7 +26,8 @@ export const railscastsThemes: readonly string[] = Object.freeze([
   'cyberdream',
   // DeskBuddy custom dark themes
   'caret-dark',
-  'spine-dark'
+  'spine-dark',
+  ...ANIMATED_THEMES.filter((def) => def.dark).map((def) => def.id)
 ])
 
 export const oneDarkThemes: readonly string[] = Object.freeze(['one-dark'])
@@ -77,7 +80,9 @@ const themeBackgroundColors: ReadonlyMap<string, string> = new Map([
   ['tokyo-night', '#1a1b26'],
   ['tokyo-night-light', '#d5d6db'],
   ['tokyo-night-storm', '#24283b'],
-  ['ulysses', '#f3f3f3']
+  ['ulysses', '#f3f3f3'],
+  // Animated themes open on their scene's sky until the first frame paints.
+  ...ANIMATED_THEMES.map((def): [string, string] => [def.id, def.sky])
 ])
 
 const DARK_FALLBACK_BACKGROUND = '#282828'

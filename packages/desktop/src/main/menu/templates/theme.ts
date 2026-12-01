@@ -2,6 +2,7 @@ import { type MenuItemConstructorOptions } from 'electron'
 import * as actions from '../actions/theme'
 import { t } from '../../i18n'
 import type Preference from '../../preferences'
+import { ANIMATED_THEMES } from 'common/animatedThemes'
 
 // [i18nLabelKey, themeId] for each selectable theme. The menu label is
 // `menu.theme.<labelKey>`; `themeId` is both the menu item id and the value
@@ -52,6 +53,10 @@ const CUSTOM_THEMES: ReadonlyArray<readonly [string, string]> = [
   ['spineLight', 'spine-light'],
   ['spineDark', 'spine-dark']
 ]
+
+const ANIMATED_THEME_ITEMS: ReadonlyArray<readonly [string, string]> = ANIMATED_THEMES.map(
+  (def) => [def.labelKey, def.id] as const
+)
 
 export default function(userPreference: Preference): MenuItemConstructorOptions {
   const preferences = userPreference.getAll() as { theme?: string; followSystemTheme?: boolean }
@@ -104,6 +109,10 @@ export default function(userPreference: Preference): MenuItemConstructorOptions 
     {
       label: t('menu.theme.customThemes'),
       submenu: CUSTOM_THEMES.map(themeRadio)
+    },
+    {
+      label: t('menu.theme.animatedThemes'),
+      submenu: ANIMATED_THEME_ITEMS.map(themeRadio)
     }
   )
 

@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import bus from '../bus'
 import { setLanguage } from '../i18n'
+import type { ThemeCustomizations } from '../util/themeCustomization'
 
 // Finite-value unions where the runtime currently constrains the field.
 // We keep these as plain strings everywhere else to avoid forcing prematurely
@@ -96,6 +97,8 @@ export interface PreferencesState {
   lightModeTheme: string
   darkModeTheme: string
   customCss: string
+  themeCustomizations: ThemeCustomizations
+  animateThemeBackground: boolean
 
   // ----- Spellchecker -----
   spellcheckerEnabled: boolean
@@ -221,6 +224,8 @@ export const usePreferencesStore = defineStore('preferences', {
     lightModeTheme: 'light',
     darkModeTheme: 'dark',
     customCss: '',
+    themeCustomizations: {},
+    animateThemeBackground: true,
 
     spellcheckerEnabled: true,
     spellcheckerNoUnderline: false,

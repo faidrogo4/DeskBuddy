@@ -20,13 +20,28 @@
               disabled: followSystemTheme
             }
           ]"
+          :style="animatedCardStyle(themeItem.name)"
           @click="!followSystemTheme && onSelectChange('theme', themeItem.name)"
         >
-          <!-- eslint-disable-next-line vue/no-v-html -->
-          <div v-html="themeItem.html" />
+          <!-- The preview is rendered from the bundled theme.md, not user input. -->
+          <!-- eslint-disable vue/no-v-html -->
+          <div
+            :class="{ 'animated-card-surface': themeItem.group === 'animated' }"
+            :style="animatedSurfaceStyle(themeItem.name)"
+            v-html="themeItem.html"
+          />
+          <!-- eslint-enable vue/no-v-html -->
         </div>
       </section>
+      <Bool
+        v-if="group.id === 'animated'"
+        :description="t('preferences.theme.animateBackground')"
+        :notes="t('preferences.theme.animateBackgroundNotes')"
+        :bool="animateThemeBackground"
+        :on-change="(value) => onSelectChange('animateThemeBackground', value)"
+      />
     </template>
+    <theme-customizer />
     <separator />
 
     <Bool
@@ -95,13 +110,13 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { computed, ref, onMounted } from 'vue'
 import { usePreferencesStore } from '@/store/preferences'
 import type { PreferencesState } from '@/store/preferences'
 import { storeToRefs } from 'pinia'
 import { useI18n } from 'vue-i18n'
 import themeMd from './theme.md?raw'
-import { themes as configThemes } from './config'
+import { themes as configThemes, getThemeLabelKey } from './config'
 import type { ThemeGroup } from './config'
 import markdownToHtml from '@/util/markdownToHtml'
 import Bool from '../common/bool/index.vue'
@@ -109,6 +124,8 @@ import CurSelect from '../common/select/index.vue'
 import Separator from '../common/separator/index.vue'
 import Compound from '../common/compound/index.vue'
 import type { PrefSelectOption } from '../common/types'
+import { getAnimatedTheme } from 'common/animatedThemes'
+import ThemeCustomizer from './ThemeCustomizer.vue'
 
 interface ThemePreview {
   name: string
@@ -119,7 +136,8 @@ interface ThemePreview {
 const themeGroups: ReadonlyArray<{ id: ThemeGroup; labelKey: string }> = [
   { id: 'light', labelKey: 'preferences.theme.lightThemes' },
   { id: 'dark', labelKey: 'preferences.theme.darkThemes' },
-  { id: 'custom', labelKey: 'preferences.theme.customThemes' }
+  { id: 'custom', labelKey: 'preferences.theme.customThemes' },
+  { id: 'animated', labelKey: 'preferences.theme.animatedThemes' }
 ]
 
 const themes = ref<ThemePreview[]>([])
@@ -127,17 +145,44 @@ const themes = ref<ThemePreview[]>([])
 const { t } = useI18n()
 const preferenceStore = usePreferencesStore()
 
-const { followSystemTheme, lightModeTheme, darkModeTheme, theme, customCss } =
-  storeToRefs(preferenceStore)
+const {
+  followSystemTheme,
+  lightModeTheme,
+  darkModeTheme,
+  theme,
+  customCss,
+  animateThemeBackground
+} = storeToRefs(preferenceStore)
 
 // Generate dropdown options from configThemes
-const themeOptions: PrefSelectOption<string>[] = configThemes.map((theme) => ({
-  label: theme.name
-    .split('-')
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(' '),
-  value: theme.name
-}))
+const themeOptions = computed<PrefSelectOption<string>[]>(() =>
+  configThemes.map((theme) => ({
+    label: t(`menu.theme.${getThemeLabelKey(theme.name)}`),
+    value: theme.name
+  }))
+)
+
+const rgba = (hex: string, alpha: number): string => {
+  const n = parseInt(hex.slice(1), 16)
+  return `rgba(${n >> 16}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`
+}
+
+// Animated cards show the scene's palette behind a small reading surface,
+// the same layering the editor uses, so the preview reads like the real thing.
+const animatedCardStyle = (id: string): Record<string, string> | undefined => {
+  const def = getAnimatedTheme(id)
+  return def ? { background: def.preview, padding: '10px' } : undefined
+}
+
+const animatedSurfaceStyle = (id: string): Record<string, string> | undefined => {
+  const def = getAnimatedTheme(id)
+  if (!def) return undefined
+  return {
+    background: rgba(def.surface, def.surfaceAlpha),
+    color: def.text,
+    '--preview-link': def.link
+  }
+}
 
 onMounted(async () => {
   const newThemes: ThemePreview[] = []
@@ -447,6 +492,21 @@ const onSelectChange = (type: keyof PreferencesState, value: unknown): void => {
       background: #161b28;
       & a {
         color: #f5b544;
+      }
+    }
+
+    /* Animated themes: inner reading surface over the scene gradient */
+    & .animated-card-surface {
+      height: 100%;
+      padding: 6px 12px;
+      border-radius: 6px;
+      box-sizing: border-box;
+      overflow: hidden;
+      & a {
+        color: var(--preview-link);
+      }
+      & h3::before {
+        display: none;
       }
     }
 

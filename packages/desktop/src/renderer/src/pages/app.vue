@@ -1,5 +1,6 @@
 <template>
   <div class="editor-container">
+    <animated-background />
     <side-bar v-if="init" />
 
     <div class="editor-middle">
@@ -42,11 +43,18 @@
 import { computed, watch, nextTick, onMounted, ref } from 'vue'
 import { useMainStore } from '@/store'
 import { storeToRefs } from 'pinia'
-import { addStyles, addThemeStyle, addCustomStyle, type AddStylesOptions } from '@/util/theme'
+import {
+  addStyles,
+  addThemeStyle,
+  addCustomStyle,
+  addThemeCustomizationStyle,
+  type AddStylesOptions
+} from '@/util/theme'
 import Recent from '@/components/recent/index.vue'
 import EditorWithTabs from '@/components/editorWithTabs/index.vue'
 import TitleBar from '@/components/titleBar/index.vue'
 import SideBar from '@/components/sideBar/index.vue'
+import AnimatedBackground from '@/components/animatedBackground/index.vue'
 import AboutDialog from '@/components/about/index.vue'
 import CommandPalette from '@/components/commandPalette/index.vue'
 import ExportSettingDialog from '@/components/exportSettings/index.vue'
@@ -77,7 +85,8 @@ const timer = ref<ReturnType<typeof setTimeout> | null>(null)
 
 const { windowActive, platform, init } = storeToRefs(mainStore)
 const { showTabBar } = storeToRefs(layoutStore)
-const { sourceCode, theme, customCss, textDirection, zoom } = storeToRefs(preferencesStore)
+const { sourceCode, theme, customCss, themeCustomizations, textDirection, zoom } =
+  storeToRefs(preferencesStore)
 const { projectTree } = storeToRefs(projectStore)
 const { currentFile, selectionWordCount } = storeToRefs(editorStore)
 
@@ -107,6 +116,15 @@ watch(theme, (value, oldValue) => {
     addThemeStyle(value)
   }
 })
+
+// Deep: the reset and every color pick replace one theme's entry in place.
+watch(
+  [theme, themeCustomizations],
+  ([themeId, customizations]) => {
+    addThemeCustomizationStyle(themeId, customizations?.[themeId])
+  },
+  { deep: true }
+)
 
 watch(customCss, (value, oldValue) => {
   if (value !== oldValue) {

@@ -21,7 +21,7 @@ import { usePreferencesStore } from '@/store/preferences'
 import { storeToRefs } from 'pinia'
 import TitleBar from '@/prefComponents/common/titlebar.vue'
 import SideBar from '@/prefComponents/sideBar/index.vue'
-import { addThemeStyle } from '@/util/theme'
+import { addThemeStyle, addThemeCustomizationStyle } from '@/util/theme'
 import { DEFAULT_STYLE } from '@/config'
 import { isMac } from '@/util'
 
@@ -29,7 +29,7 @@ import { isMac } from '@/util'
 const preferencesStore = usePreferencesStore()
 
 // Computed properties
-const { theme, titleBarStyle } = storeToRefs(preferencesStore)
+const { theme, titleBarStyle, themeCustomizations } = storeToRefs(preferencesStore)
 
 const showCustomTitleBar = computed<boolean>(() => {
   // Always show the custom title bar on macOS to provide a close button
@@ -45,6 +45,15 @@ watch(theme, (newValue, oldValue) => {
     addThemeStyle(newValue)
   }
 })
+
+// Keeps the Preferences window's own colors in step with what is being customized.
+watch(
+  [theme, themeCustomizations],
+  ([themeId, customizations]) => {
+    addThemeCustomizationStyle(themeId, customizations?.[themeId])
+  },
+  { deep: true }
+)
 
 // Lifecycle
 onMounted(() => {

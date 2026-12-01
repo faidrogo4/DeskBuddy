@@ -70,6 +70,8 @@
   "lightModeTheme": "light",
   "darkModeTheme": "dark",
   "customCss": "",
+  "themeCustomizations": {},
+  "animateThemeBackground": true,
 
   "spellcheckerEnabled": true,
   "spellcheckerNoUnderline": false,

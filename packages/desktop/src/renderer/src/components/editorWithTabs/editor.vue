@@ -148,6 +148,7 @@ import { usePreferencesStore } from '@/store/preferences'
 import { useEditorStore } from '@/store/editor'
 import { useProjectStore } from '@/store/project'
 import { storeToRefs } from 'pinia'
+import { getCuratedFontFamily } from '@/util/themeCustomization'
 import { useI18n } from 'vue-i18n'
 // Importing the engine entrypoint auto-injects its editor CSS (the muya.ts
 // module imports its stylesheets at load time). Desktop themes still target the
@@ -222,6 +223,7 @@ const {
   codeBlockLineNumbers,
   trimUnnecessaryCodeBlockEmptyLines,
   editorFontFamily,
+  themeCustomizations,
   hideQuickInsertHint,
   hideLinkPopup,
   autoCheck,
@@ -522,7 +524,14 @@ watch(lineHeight, (value, oldValue) => {
   }
 })
 
-watch(editorFontFamily, (value, oldValue) => {
+// The current theme's font override wins over the Editor preference, so a
+// reset (which drops the override) falls back to the user's general choice.
+const effectiveEditorFont = computed<string>(
+  () =>
+    getCuratedFontFamily(themeCustomizations.value?.[theme.value]?.fontId) ?? editorFontFamily.value
+)
+
+watch(effectiveEditorFont, (value, oldValue) => {
   if (value !== oldValue && editor.value) {
     editor.value.setOptions({ editorFontFamily: resolveEditorFont(value) })
   }
@@ -1842,7 +1851,7 @@ onMounted(() => {
     tabSize: tabSize.value,
     fontSize: fontSize.value,
     lineHeight: lineHeight.value,
-    editorFontFamily: resolveEditorFont(editorFontFamily.value),
+    editorFontFamily: resolveEditorFont(effectiveEditorFont.value),
     codeFontSize: codeFontSize.value,
     codeFontFamily: resolveCodeFont(codeFontFamily.value),
     wrapCodeBlocks: wrapCodeBlocks.value,
