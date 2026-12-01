@@ -8,25 +8,58 @@
         ref="tabDropContainer"
         class="tabs-container"
       >
+        <!-- One flat keyed list: dragula moves these <li>s directly, so group
+             chips must be siblings of the tabs rather than Vue fragments. -->
         <li
-          v-for="file of tabs"
-          :key="file.id"
-          :title="file.pathname"
-          :class="{ active: currentFile?.id === file.id, unsaved: !file.isSaved }"
-          :data-id="file.id"
-          @click.stop="selectFile(file)"
-          @click.middle="closeTab(file.id)"
-          @contextmenu.prevent="handleContextMenu($event, file)"
+          v-for="item of stripItems"
+          v-show="item.kind === 'chip' || !item.group?.collapsed"
+          :key="item.key"
+          :title="item.kind === 'chip' ? chipTitle(item.group) : item.file.pathname"
+          :class="
+            item.kind === 'chip'
+              ? ['tab-group-chip', { collapsed: item.group.collapsed }]
+              : {
+                active: currentFile?.id === item.file.id,
+                unsaved: !item.file.isSaved,
+                'in-group': !!item.group,
+                'group-end': item.groupEnd
+              }
+          "
+          :style="item.group ? { '--group-color': TAB_GROUP_HEX[item.group.color], '--group-text': readableOn(TAB_GROUP_HEX[item.group.color]) } : undefined"
+          :data-id="item.kind === 'tab' ? item.file.id : undefined"
+          :data-group-id="item.kind === 'chip' ? item.group.id : undefined"
+          @click.stop="item.kind === 'chip' ? toggleGroup(item.group) : selectFile(item.file)"
+          @click.middle="item.kind === 'tab' && closeTab(item.file.id)"
+          @dblclick.stop="item.kind === 'chip' && openGroupEditor(item.group.id)"
+          @contextmenu.prevent="
+            item.kind === 'chip' ? openGroupEditor(item.group.id) : handleContextMenu($event, item.file)
+          "
         >
-          <span>{{ file.filename }}</span>
-          <span class="unsaved-dot" />
-          <el-icon
-            class="close-icon"
-            :size="12"
-            @click.stop="removeFileInTab(file)"
-          >
-            <Close />
-          </el-icon>
+          <template v-if="item.kind === 'chip'">
+            <span
+              v-if="item.group.name"
+              class="chip-name"
+            >{{ item.group.name }}</span>
+            <span
+              v-else
+              class="chip-dot"
+            />
+            <span
+              v-if="item.group.collapsed"
+              class="chip-count"
+            >{{ item.count }}</span>
+          </template>
+          <template v-else>
+            <span>{{ item.file.filename }}</span>
+            <span class="unsaved-dot" />
+            <el-icon
+              class="close-icon"
+              :size="12"
+              @click.stop="removeFileInTab(item.file)"
+            >
+              <Close />
+            </el-icon>
+          </template>
         </li>
       </ul>
     </div>
@@ -38,11 +71,19 @@
         <Plus />
       </el-icon>
     </div>
+    <tab-group-editor
+      v-if="editingGroup && editingAnchor"
+      :key="editingGroup.id"
+      :group="editingGroup"
+      :anchor="editingAnchor"
+      @close="closeGroupEditor"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
+import { computed, ref, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useEditorStore } from '@/store/editor'
 import { useLayoutStore } from '@/store/layout'
 import { storeToRefs } from 'pinia'
@@ -52,11 +93,88 @@ import { Plus, Close } from '@element-plus/icons-vue'
 import { showContextMenu } from '../../contextMenu/tabs'
 import bus from '../../bus'
 import type { IFileState } from '@shared/types/files'
+import { TAB_GROUP_HEX, type TabGroup } from '@/store/tabGroups'
+import { readableOn } from '@/util/themeCustomization'
+import TabGroupEditor from './TabGroupEditor.vue'
 
 const editorStore = useEditorStore()
 const layoutStore = useLayoutStore()
 
-const { currentFile, tabs } = storeToRefs(editorStore)
+const { currentFile, tabs, tabGroups, tabGroupOf } = storeToRefs(editorStore)
+const { t } = useI18n()
+
+type StripItem =
+  | { kind: 'chip'; key: string; group: TabGroup; count: number }
+  | { kind: 'tab'; key: string; file: IFileState; group: TabGroup | null; groupEnd: boolean }
+
+// Tabs in order, with a chip ahead of each group's first tab. The store keeps
+// each group's tabs contiguous, so a group starts wherever the group changes.
+const stripItems = computed<StripItem[]>(() => {
+  const groupsById = new Map(tabGroups.value.map((group) => [group.id, group]))
+  const groupOf = (file: IFileState | undefined): TabGroup | null =>
+    (file && groupsById.get(tabGroupOf.value[file.id] ?? '')) ?? null
+  const items: StripItem[] = []
+  tabs.value.forEach((file, index) => {
+    const group = groupOf(file)
+    if (group && groupOf(tabs.value[index - 1]) !== group) {
+      const count = tabs.value.filter((tab) => tabGroupOf.value[tab.id] === group.id).length
+      items.push({ kind: 'chip', key: `group-${group.id}`, group, count })
+    }
+    items.push({
+      kind: 'tab',
+      key: file.id,
+      file,
+      group,
+      groupEnd: !!group && groupOf(tabs.value[index + 1]) !== group
+    })
+  })
+  return items
+})
+
+const chipTitle = (group: TabGroup): string =>
+  `${group.name || t('tabGroups.unnamed', { color: t(`tabGroups.colors.${group.color}`) })} · ${t(
+    group.collapsed ? 'tabGroups.expand' : 'tabGroups.collapse'
+  )}`
+
+const toggleGroup = (group: TabGroup): void => {
+  editorStore.SET_TAB_GROUP_COLLAPSED({ id: group.id, collapsed: !group.collapsed })
+}
+
+const editingGroupId = ref<string | null>(null)
+const editingAnchor = ref<DOMRect | null>(null)
+const editingGroup = computed(() => tabGroups.value.find((group) => group.id === editingGroupId.value) ?? null)
+
+const openGroupEditor = (groupId: unknown): void => {
+  if (typeof groupId !== 'string') return
+  nextTick(() => {
+    const chip = tabDropContainer.value?.querySelector<HTMLElement>(`[data-group-id="${groupId}"]`)
+    if (!chip) return
+    chip.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+    editingAnchor.value = chip.getBoundingClientRect()
+    editingGroupId.value = groupId
+  })
+}
+
+const closeGroupEditor = (): void => {
+  editingGroupId.value = null
+  editingAnchor.value = null
+}
+
+// Closing tabs can empty a group; tidy up whenever the set of open tabs changes.
+// Keyed on the id list so rearranging (same ids) does not retrigger itself.
+watch(
+  () => tabs.value.map((tab) => tab.id).join('|'),
+  () => editorStore.ARRANGE_TAB_GROUPS()
+)
+
+// Reaching a tab inside a collapsed group (keyboard, sidebar) expands it.
+watch(
+  () => currentFile.value?.id,
+  (id) => {
+    const group = tabGroups.value.find((item) => item.id === tabGroupOf.value[id ?? ''])
+    if (group?.collapsed) editorStore.SET_TAB_GROUP_COLLAPSED({ id: group.id, collapsed: false })
+  }
+)
 
 interface AutoScroller {
   readonly down: boolean
@@ -175,6 +293,26 @@ const showInFolder = (tabId: unknown) => {
   }
 }
 
+/**
+ * The open group a dropped tab would sit inside on one side: a tab's own
+ * group, or a chip's group when the tab lands just after that chip. A chip on
+ * the right begins a different group, and collapsed groups never take drops.
+ */
+const neighborGroup = (node: Element | null, side: 'prev' | 'next'): string | null => {
+  let current = node
+  while (current && current.classList.contains('gu-mirror')) {
+    current = side === 'prev' ? current.previousElementSibling : current.nextElementSibling
+  }
+  if (!current) return null
+  const groupId = current.classList.contains('tab-group-chip')
+    ? side === 'prev'
+      ? current.getAttribute('data-group-id')
+      : null
+    : tabGroupOf.value[current.getAttribute('data-id') ?? '']
+  const group = tabGroups.value.find((item) => item.id === groupId)
+  return group && !group.collapsed ? group.id : null
+}
+
 const handleContextMenu = (event: MouseEvent, tab: IFileState) => {
   if (tab.id) {
     showContextMenu(event, tab)
@@ -196,6 +334,7 @@ onMounted(() => {
   bus.on('TABS::rename', rename)
   bus.on('TABS::copy-path', copyPath)
   bus.on('TABS::show-in-folder', showInFolder)
+  bus.on('TABS::edit-group', openGroupEditor)
   bus.on('EDITOR_TABS::change-max-width', changeMaxWidth)
 
   const tabsEl = tabContainer.value
@@ -216,23 +355,32 @@ onMounted(() => {
     // before the browser can retarget — so `selectFile` never runs and the tab
     // refuses to activate (#4895). Require a deliberate movement instead.
     slideFactorX: DRAG_THRESHOLD_PX,
-    slideFactorY: DRAG_THRESHOLD_PX
+    slideFactorY: DRAG_THRESHOLD_PX,
+    moves: (el) => !el?.classList.contains('tab-group-chip')
   }).on('drop', (el, _target, _source, sibling) => {
     // Current tab that was dropped and need to be reordered.
     const droppedId = el?.getAttribute('data-id')
-    // This should be the next tab (tab | ... | el | sibling | tab | ...) but may be
-    // the mirror image or null (tab | ... | el | sibling or null) if last tab.
-    const nextTabId = sibling ? sibling.getAttribute('data-id') : null
-    const isLastTab = !sibling || sibling.classList.contains('gu-mirror')
-    if (!droppedId || (sibling && !nextTabId)) {
+    // The next element may be a tab, a group chip, the drag mirror, or null at
+    // the end. A chip stands for the first tab of its group.
+    const nextTab =
+      sibling && sibling.classList.contains('tab-group-chip')
+        ? sibling.nextElementSibling
+        : sibling
+    const nextTabId = nextTab ? nextTab.getAttribute('data-id') : null
+    const isLastTab = !nextTab || nextTab.classList.contains('gu-mirror')
+    if (!droppedId || (nextTab && !isLastTab && !nextTabId)) {
       console.error('Tab reorder error: invalid tab IDs')
       return
     }
+
+    const prevGroup = neighborGroup(el.previousElementSibling, 'prev')
+    const nextGroup = neighborGroup(sibling, 'next')
 
     editorStore.EXCHANGE_TABS_BY_ID({
       fromId: droppedId,
       toId: isLastTab ? null : nextTabId
     })
+    editorStore.SETTLE_DROPPED_TAB({ tabId: droppedId, prevGroup, nextGroup })
   })
 
   // Scroll when dragging a tab to the beginning or end of the tab container.
@@ -268,6 +416,7 @@ onBeforeUnmount(() => {
   bus.off('TABS::rename', rename)
   bus.off('TABS::copy-path', copyPath)
   bus.off('TABS::show-in-folder', showInFolder)
+  bus.off('TABS::edit-group', openGroupEditor)
   bus.off('EDITOR_TABS::change-max-width', changeMaxWidth)
 })
 </script>
@@ -413,6 +562,55 @@ onBeforeUnmount(() => {
   & > svg {
     fill: var(--focusColor);
   }
+}
+
+/* Tab groups: a chip in the group's color, then a matching line across its tabs. */
+.tabs-container > li.tab-group-chip {
+  margin: 0 2px 0 6px;
+  padding: 0;
+  cursor: pointer;
+  &:hover {
+    background: transparent !important;
+  }
+  & > .chip-name,
+  & > .chip-dot {
+    display: inline-flex;
+    align-items: center;
+    height: 18px;
+    padding: 0 8px;
+    border-radius: 9px;
+    background: var(--group-color);
+    color: var(--group-text);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 18px;
+    max-width: 140px;
+    margin-right: 0;
+  }
+  & > .chip-dot {
+    width: 10px;
+    height: 10px;
+    padding: 0;
+    border-radius: 50%;
+  }
+  & > .chip-count {
+    margin-left: 4px;
+    margin-right: 0;
+    font-size: 11px;
+    color: var(--editorColor50);
+  }
+}
+.tabs-container > li.in-group::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 2px;
+  background: var(--group-color);
+}
+.tabs-container > li.group-end {
+  margin-right: 6px;
 }
 
 /* dragula effects */
