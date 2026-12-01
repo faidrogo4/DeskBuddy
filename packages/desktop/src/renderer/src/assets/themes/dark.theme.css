@@ -1,18 +1,18 @@
 :root {
-  /*editor*/
-  --themeColor: #409eff;
-  --themeColor90: rgba(64, 158, 255, 0.9);
-  --themeColor80: rgba(64, 158, 255, 0.8);
-  --themeColor70: rgba(64, 158, 255, 0.7);
-  --themeColor60: rgba(64, 158, 255, 0.6);
-  --themeColor50: rgba(64, 158, 255, 0.5);
-  --themeColor40: rgba(64, 158, 255, 0.4);
-  --themeColor30: rgba(64, 158, 255, 0.3);
-  --themeColor20: rgba(64, 158, 255, 0.2);
-  --themeColor10: rgba(64, 158, 255, 0.1);
+  /*editor - Buddy Dark theme*/
+  --themeColor: #ff8a70;
+  --themeColor90: rgba(255, 138, 112, 0.9);
+  --themeColor80: rgba(255, 138, 112, 0.8);
+  --themeColor70: rgba(255, 138, 112, 0.7);
+  --themeColor60: rgba(255, 138, 112, 0.6);
+  --themeColor50: rgba(255, 138, 112, 0.5);
+  --themeColor40: rgba(255, 138, 112, 0.4);
+  --themeColor30: rgba(255, 138, 112, 0.3);
+  --themeColor20: rgba(255, 138, 112, 0.2);
+  --themeColor10: rgba(255, 138, 112, 0.1);
 
-  --highlightColor: rgba(102, 177, 255, 0.6);
-  --selectionColor: rgba(102, 177, 255, 0.3);
+  --highlightColor: rgba(255, 138, 112, 0.45);
+  --selectionColor: rgba(255, 138, 112, 0.25);
   --editorColor: rgba(255, 255, 255, 0.7);
   --editorColor80: rgba(255, 255, 255, 0.8);
   --editorColor60: rgba(255, 255, 255, 0.6);
@@ -21,69 +21,69 @@
   --editorColor30: rgba(255, 255, 255, 0.3);
   --editorColor10: rgba(255, 255, 255, 0.1);
   --editorColor04: rgba(255, 255, 255, 0.04);
-  --editorBgColor: #282828;
-  --deleteColor: #409eff;
+  --editorBgColor: #221d1c;
+  --deleteColor: #ff8a70;
   --iconColor: rgba(255, 255, 255, 0.56);
-  --codeBgColor: #424344;
-  --codeBlockBgColor: #424344;
+  --codeBgColor: #332b29;
+  --codeBlockBgColor: #332b29;
   --codeBlockColor: #f8f8f2;
-  --footnoteBgColor: rgba(66, 67, 68, 0.3);
-  --inputBgColor: #2f3336;
+  --footnoteBgColor: rgba(51, 43, 41, 0.5);
+  --inputBgColor: #2b2422;
 
   --focusColor: var(--themeColor);
 
-  --buttonFontColor: rgba(255, 255, 255, 0.6);
-  --buttonBgColor: #424344;
+  --buttonFontColor: rgba(255, 255, 255, 0.65);
+  --buttonBgColor: #332b29;
   --buttonBorder: 1px solid rgba(0, 0, 0, 0.2);
   --buttonShadow: none;
   --buttonFontColorHover: var(--buttonFontColor);
-  --buttonBgColorHover: #4f5051;
-  --buttonBorderHover: 1px solid rgba(0, 0, 0, 0.3);
+  --buttonBgColorHover: #3d3432;
+  --buttonBorderHover: var(--buttonBorder);
   --buttonFontColorActive: var(--buttonFontColor);
-  --buttonBgColorActive: #333434;
+  --buttonBgColorActive: #2a2321;
   --buttonBorderActive: var(--buttonBorder);
 
-  --buttonPrimaryFontColor: #ffffff;
-  --buttonPrimaryBgColor: var(--themeColor);
+  --buttonPrimaryFontColor: #2a0f08;
+  --buttonPrimaryBgColor: #ff8a70;
   --buttonPrimaryBorder: none;
   --buttonPrimaryShadow: none;
   --buttonPrimaryFontColorHover: var(--buttonPrimaryFontColor);
-  --buttonPrimaryBgColorHover: #5aabff;
+  --buttonPrimaryBgColorHover: #ff9d87;
   --buttonPrimaryBorderHover: var(--buttonPrimaryBorder);
   --buttonPrimaryFontColorActive: var(--buttonPrimaryFontColor);
-  --buttonPrimaryBgColorActive: #2791ff;
+  --buttonPrimaryBgColorActive: #f07457;
   --buttonPrimaryBorderActive: var(--buttonPrimaryBorder);
   --buttonPrimaryFocusBorder: none;
-  --buttonPrimaryFocusShadow: inset 0 0 0 1px rgba(24, 26, 31, 0.5), 0 0 0 1px var(--themeColor);
-  --tableBorderColor: #363839;
+  --buttonPrimaryFocusShadow: inset 0 0 0 1px rgba(34, 29, 28, 0.5), 0 0 0 1px var(--themeColor);
+  --tableBorderColor: #3a302e;
 
   /* Markdown element colors */
-  --headingColor: rgba(255, 255, 255, 0.8);
-  --h1Color: var(--editorColor80);
-  --h2Color: var(--editorColor80);
-  --h3Color: var(--editorColor80);
-  --h4Color: var(--editorColor80);
-  --h5Color: var(--editorColor80);
-  --h6Color: var(--editorColor80);
-  --blockquoteTextColor: rgba(255, 255, 255, 0.5);
-  --blockquoteBorderColor: #409eff;
+  --headingColor: rgba(255, 255, 255, 0.82);
+  --h1Color: var(--headingColor);
+  --h2Color: var(--headingColor);
+  --h3Color: var(--headingColor);
+  --h4Color: var(--headingColor);
+  --h5Color: var(--headingColor);
+  --h6Color: var(--headingColor);
+  --blockquoteTextColor: rgba(255, 255, 255, 0.55);
+  --blockquoteBorderColor: #ff8a70;
   --hrColor: rgba(255, 255, 255, 0.1);
-  --linkColor: #409eff;
-  --strongColor: rgba(255, 255, 255, 0.8);
-  --emColor: #66b1ff;
-  --listMarkerColor: #409eff;
+  --linkColor: #ff8a70;
+  --strongColor: rgba(255, 255, 255, 0.82);
+  --emColor: #ffa894;
+  --listMarkerColor: #ff8a70;
 
   /*deskbuddy*/
   --sideBarColor: rgba(255, 255, 255, 0.6);
   --sideBarIconColor: var(--iconColor);
   --sideBarTitleColor: rgba(255, 255, 255, 0.8);
   --sideBarTextColor: rgba(255, 255, 255, 0.4);
-  --sideBarBgColor: #232323;
+  --sideBarBgColor: #1c1817;
   --sideBarItemHoverBgColor: rgba(255, 255, 255, 0.03);
-  --itemBgColor: #3f3f3f;
+  --itemBgColor: #332b29;
 
   --floatFontColor: rgba(255, 255, 255, 0.7);
-  --floatBgColor: #3f3f3f;
+  --floatBgColor: #332b29;
   --floatHoverColor: rgba(255, 255, 255, 0.04);
   --floatBorderColor: rgba(0, 0, 0, 0.05);
   --floatShadow: rgba(0, 0, 0, 0.2);
@@ -153,11 +153,11 @@
 }
 .title-bar .frameless-titlebar-minimize:hover,
 .title-bar .frameless-titlebar-toggle:hover {
-  background-color: rgb(255, 255, 255, 0.05);
+  background-color: rgba(255, 255, 255, 0.05);
 }
 
 .side-bar {
-  border-right: 1px solid #1d1d1d !important;
+  border-right: 1px solid #171312 !important;
 }
 
 .recent-files-projects a,
@@ -171,7 +171,7 @@
 .editor-tabs:after {
   position: absolute;
   content: '';
-  border-bottom: 1px solid #1d1d1d;
+  border-bottom: 1px solid #171312;
   bottom: 0;
   left: 0;
   right: 0;
@@ -180,7 +180,7 @@
 .editor-tabs ul.tabs-container:after {
   position: absolute;
   content: '';
-  border-bottom: 1px solid #1d1d1d;
+  border-bottom: 1px solid #171312;
   bottom: 0;
   left: 0;
   right: 0;
@@ -214,9 +214,3 @@ figure.mu-active.mu-math-block > div.mu-math-preview,
 figure.mu-active.mu-diagram-block > div.mu-diagram-preview {
   box-shadow: 0 3px 8px 0 var(--floatShadow) !important;
 }
-
-/*
- * Prism.js theme (override light theme)
- */
-
-/* @import url("prismjs/dark.theme.css"); */

@@ -39,7 +39,12 @@ import {
   solarizedLight,
   ayuLight,
   everforestLight,
-  rosePineDawn
+  rosePineDawn,
+  // DeskBuddy custom themes
+  caretLight,
+  caretDark,
+  spineLight,
+  spineDark
 } from './themeColor'
 import { isLinux } from './index'
 
@@ -70,7 +75,7 @@ export const addThemeStyle = (theme: string): void => {
   switch (theme) {
     case 'light':
       themeStyleEle.innerHTML = patchTheme(
-        ':root {\n  --link-color: var(--linkColor);\n  --blockquote-border-color: var(--blockquoteBorderColor);\n}'
+        ':root {\n  --theme-color: var(--themeColor);\n  --highlight-color: var(--highlightColor);\n  --link-color: var(--linkColor);\n  --blockquote-border-color: var(--blockquoteBorderColor);\n}'
       )
       break
     case 'dark':
@@ -170,6 +175,19 @@ export const addThemeStyle = (theme: string): void => {
       break
     case 'rose-pine-dawn':
       themeStyleEle.innerHTML = patchTheme(rosePineDawn())
+      break
+    // DeskBuddy custom themes
+    case 'caret-light':
+      themeStyleEle.innerHTML = patchTheme(caretLight())
+      break
+    case 'caret-dark':
+      themeStyleEle.innerHTML = patchTheme(caretDark())
+      break
+    case 'spine-light':
+      themeStyleEle.innerHTML = patchTheme(spineLight())
+      break
+    case 'spine-dark':
+      themeStyleEle.innerHTML = patchTheme(spineDark())
       break
     default:
       break

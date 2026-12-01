@@ -5,19 +5,19 @@
 
   /*editor*/
   /*Theme color cluster*/
-  --themeColor: rgba(33, 181, 111, 1);
-  --themeColor90: rgba(33, 181, 111, 0.9);
-  --themeColor80: rgba(33, 181, 111, 0.8);
-  --themeColor70: rgba(33, 181, 111, 0.7);
-  --themeColor60: rgba(33, 181, 111, 0.6);
-  --themeColor50: rgba(33, 181, 111, 0.5);
-  --themeColor40: rgba(33, 181, 111, 0.4);
-  --themeColor30: rgba(33, 181, 111, 0.3);
-  --themeColor20: rgba(33, 181, 111, 0.2);
-  --themeColor10: rgba(33, 181, 111, 0.1);
+  --themeColor: rgba(201, 62, 40, 1);
+  --themeColor90: rgba(201, 62, 40, 0.9);
+  --themeColor80: rgba(201, 62, 40, 0.8);
+  --themeColor70: rgba(201, 62, 40, 0.7);
+  --themeColor60: rgba(201, 62, 40, 0.6);
+  --themeColor50: rgba(201, 62, 40, 0.5);
+  --themeColor40: rgba(201, 62, 40, 0.4);
+  --themeColor30: rgba(201, 62, 40, 0.3);
+  --themeColor20: rgba(201, 62, 40, 0.2);
+  --themeColor10: rgba(201, 62, 40, 0.1);
   --highlightThemeColor: var(--themeColor);
 
-  --highlightColor: rgba(33, 181, 111, 0.4);
+  --highlightColor: rgba(201, 62, 40, 0.25);
   --selectionColor: rgba(0, 0, 0, 0.1);
   --editorColor: #4d4d4d;
   --editorColor80: #333333;
@@ -59,7 +59,7 @@
   --buttonPrimaryBgColorActive: var(--buttonPrimaryBgColor);
   --buttonPrimaryBorderActive: var(--buttonPrimaryBorder);
   --buttonPrimaryFocusBorder: none;
-  --buttonPrimaryFocusShadow: inset 0 0 0 1px rgba(13, 91, 55, 0.5), 0 0 0 1px var(--themeColor);
+  --buttonPrimaryFocusShadow: inset 0 0 0 1px rgba(110, 30, 18, 0.5), 0 0 0 1px var(--themeColor);
   --tableBorderColor: #e5e5e5;
 
   /* Markdown element colors */
@@ -83,7 +83,7 @@
   --sideBarIconColor: var(--iconColor);
   --sideBarTitleColor: rgba(0, 0, 0, 1);
   --sideBarTextColor: rgba(0, 0, 0, 0.4);
-  --sideBarBgColor: rgba(242, 242, 242, 0.9);
+  --sideBarBgColor: rgba(249, 242, 239, 0.9);
   --sideBarItemHoverBgColor: rgba(0, 0, 0, 0.03);
   --itemBgColor: rgba(255, 255, 255, 0.6);
 

@@ -1,43 +1,51 @@
+export type ThemeGroup = 'light' | 'dark' | 'custom'
+
 export interface ThemeDescriptor {
   name: string
+  group: ThemeGroup
 }
 
 export const themes: ReadonlyArray<ThemeDescriptor> = [
   // Light Themes (alphabetical)
-  { name: 'ayu-light' },
-  { name: 'light' },
-  { name: 'catppuccin-latte' },
-  { name: 'everforest-light' },
-  { name: 'graphite' },
-  { name: 'gruvbox-light' },
-  { name: 'rose-pine-dawn' },
-  { name: 'solarized-light' },
-  { name: 'tokyo-night-light' },
-  { name: 'ulysses' },
+  { name: 'ayu-light', group: 'light' },
+  { name: 'light', group: 'light' },
+  { name: 'catppuccin-latte', group: 'light' },
+  { name: 'everforest-light', group: 'light' },
+  { name: 'graphite', group: 'light' },
+  { name: 'gruvbox-light', group: 'light' },
+  { name: 'rose-pine-dawn', group: 'light' },
+  { name: 'solarized-light', group: 'light' },
+  { name: 'tokyo-night-light', group: 'light' },
+  { name: 'ulysses', group: 'light' },
   // Dark Themes (alphabetical)
-  { name: 'ayu-dark' },
-  { name: 'ayu-mirage' },
-  { name: 'dark' },
-  { name: 'catppuccin-mocha' },
-  { name: 'cyberdream' },
-  { name: 'dracula' },
-  { name: 'everforest-dark' },
-  { name: 'gruvbox-dark' },
-  { name: 'horizon-dark' },
-  { name: 'kanagawa' },
-  { name: 'material-dark' },
-  { name: 'monokai-pro' },
-  { name: 'nightfox' },
-  { name: 'nord' },
-  { name: 'one-dark' },
-  { name: 'oxocarbon-dark' },
-  { name: 'palenight' },
-  { name: 'rose-pine' },
-  { name: 'rose-pine-moon' },
-  { name: 'solarized-dark' },
-  { name: 'synthwave-84' },
-  { name: 'tokyo-night' },
-  { name: 'tokyo-night-storm' }
+  { name: 'ayu-dark', group: 'dark' },
+  { name: 'ayu-mirage', group: 'dark' },
+  { name: 'dark', group: 'dark' },
+  { name: 'catppuccin-mocha', group: 'dark' },
+  { name: 'cyberdream', group: 'dark' },
+  { name: 'dracula', group: 'dark' },
+  { name: 'everforest-dark', group: 'dark' },
+  { name: 'gruvbox-dark', group: 'dark' },
+  { name: 'horizon-dark', group: 'dark' },
+  { name: 'kanagawa', group: 'dark' },
+  { name: 'material-dark', group: 'dark' },
+  { name: 'monokai-pro', group: 'dark' },
+  { name: 'nightfox', group: 'dark' },
+  { name: 'nord', group: 'dark' },
+  { name: 'one-dark', group: 'dark' },
+  { name: 'oxocarbon-dark', group: 'dark' },
+  { name: 'palenight', group: 'dark' },
+  { name: 'rose-pine', group: 'dark' },
+  { name: 'rose-pine-moon', group: 'dark' },
+  { name: 'solarized-dark', group: 'dark' },
+  { name: 'synthwave-84', group: 'dark' },
+  { name: 'tokyo-night', group: 'dark' },
+  { name: 'tokyo-night-storm', group: 'dark' },
+  // DeskBuddy custom themes
+  { name: 'caret-light', group: 'custom' },
+  { name: 'caret-dark', group: 'custom' },
+  { name: 'spine-light', group: 'custom' },
+  { name: 'spine-dark', group: 'custom' }
 ]
 
 // getAutoSwitchThemeOptions removed - no longer needed
