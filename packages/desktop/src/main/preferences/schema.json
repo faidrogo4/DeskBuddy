@@ -357,6 +357,16 @@
     "type": "string",
     "default": ""
   },
+  "themeCustomizations": {
+    "description": "Theme--Per-theme overrides of font and colors, keyed by theme id.--internal",
+    "type": "object",
+    "default": {}
+  },
+  "animateThemeBackground": {
+    "description": "Theme--Animate the background of animated themes.",
+    "type": "boolean",
+    "default": true
+  },
   "spellcheckerEnabled": {
     "description": "Spelling--Whether spell checking is enabled.",
     "type": "boolean",

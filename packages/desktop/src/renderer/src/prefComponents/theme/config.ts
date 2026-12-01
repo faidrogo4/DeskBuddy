@@ -1,4 +1,6 @@
-export type ThemeGroup = 'light' | 'dark' | 'custom'
+import { ANIMATED_THEMES } from 'common/animatedThemes'
+
+export type ThemeGroup = 'light' | 'dark' | 'custom' | 'animated'
 
 export interface ThemeDescriptor {
   name: string
@@ -45,8 +47,21 @@ export const themes: ReadonlyArray<ThemeDescriptor> = [
   { name: 'caret-light', group: 'custom' },
   { name: 'caret-dark', group: 'custom' },
   { name: 'spine-light', group: 'custom' },
-  { name: 'spine-dark', group: 'custom' }
+  { name: 'spine-dark', group: 'custom' },
+  ...ANIMATED_THEMES.map((def): ThemeDescriptor => ({ name: def.id, group: 'animated' }))
 ]
+
+// Ids whose menu label key isn't their camelCased id (historical names).
+const LABEL_KEY_OVERRIDES: Readonly<Record<string, string>> = {
+  light: 'cadmiumLight',
+  dark: 'cadmiumDark',
+  graphite: 'graphiteLight',
+  ulysses: 'ulyssesLight'
+}
+
+/** The `menu.theme.*` i18n key naming `themeId`, shared by the menu and Preferences. */
+export const getThemeLabelKey = (themeId: string): string =>
+  LABEL_KEY_OVERRIDES[themeId] ?? themeId.replace(/-([a-z0-9])/g, (_, c: string) => c.toUpperCase())
 
 // getAutoSwitchThemeOptions removed - no longer needed
 // We now use a boolean toggle for followSystemTheme instead of a dropdown

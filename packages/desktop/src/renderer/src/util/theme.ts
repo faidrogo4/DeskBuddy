@@ -47,6 +47,9 @@ import {
   spineDark
 } from './themeColor'
 import { isLinux } from './index'
+import { buildCustomizationCss } from './themeCustomization'
+import { getAnimatedTheme } from 'common/animatedThemes'
+import { buildAnimatedThemeCss } from '../animatedThemes/themeCss'
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 const ORIGINAL_THEME = '#409EFF'
@@ -189,8 +192,13 @@ export const addThemeStyle = (theme: string): void => {
     case 'spine-dark':
       themeStyleEle.innerHTML = patchTheme(spineDark())
       break
-    default:
+    default: {
+      const animated = getAnimatedTheme(theme)
+      if (animated) {
+        themeStyleEle.innerHTML = patchTheme(buildAnimatedThemeCss(animated))
+      }
       break
+    }
   }
 
   // workaround: use dark icons
@@ -296,4 +304,23 @@ export const addStyles = (options: AddStylesOptions): void => {
   const { theme } = options
   addThemeStyle(theme)
   addCommonStyle(options)
+}
+
+const CUSTOMIZATION_STYLE_ID = 'theme-customizations'
+
+/** Apply (or clear) the user's overrides for `theme`, layered over the theme sheet. */
+export const addThemeCustomizationStyle = (theme: string, customization: unknown): void => {
+  const css = buildCustomizationCss(theme, customization)
+  let styleEle = document.querySelector(`#${CUSTOMIZATION_STYLE_ID}`) as HTMLStyleElement | null
+  if (!css) {
+    styleEle?.remove()
+    return
+  }
+  if (!styleEle) {
+    styleEle = document.createElement('style')
+    styleEle.id = CUSTOMIZATION_STYLE_ID
+  }
+  styleEle.innerHTML = css
+  // Re-append so the overrides always follow the theme sheet in the cascade.
+  document.head.appendChild(styleEle)
 }
