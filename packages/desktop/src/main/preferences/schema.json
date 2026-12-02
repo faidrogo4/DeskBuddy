@@ -216,6 +216,11 @@
     "type": "boolean",
     "default": false
   },
+  "checklistSections": {
+    "description": "Editor--Show checklists as sections with a progress bar, and move checked items to a Completed area.",
+    "type": "boolean",
+    "default": true
+  },
   "autoCheck": {
     "description": "Editor--Whether to automatically check related task.",
     "type": "boolean",

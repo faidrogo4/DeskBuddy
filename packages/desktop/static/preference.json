@@ -42,6 +42,7 @@
   "imageRelativeDirectoryBase": "file",
   "imageRelativeDirectoryName": "assets",
   "hideLinkPopup": false,
+  "checklistSections": true,
   "autoCheck": false,
 
   "preferLooseListItem": true,

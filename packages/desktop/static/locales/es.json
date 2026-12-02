@@ -236,9 +236,38 @@
       "splitVertical": "Vertical (Side by Side)",
       "splitHorizontal": "Horizontal (Top and Bottom)",
       "closeSplitView": "Close Split View",
+      "addToNewGroup": "Añadir pestaña a un grupo nuevo",
+      "addToGroup": "Añadir pestaña a un grupo",
+      "removeFromGroup": "Quitar del grupo",
       "selectSplitFile": "Select file for this pane",
       "resizeSplitView": "Resize split view"
     }
+  },
+  "tabGroups": {
+    "editGroup": "Editar grupo de pestañas",
+    "namePlaceholder": "Nombra este grupo",
+    "color": "Color del grupo",
+    "unnamed": "Grupo {color}",
+    "ungroup": "Desagrupar",
+    "closeGroup": "Cerrar grupo",
+    "expand": "Haz clic para expandir",
+    "collapse": "Haz clic para contraer",
+    "colors": {
+      "grey": "Gris",
+      "blue": "Azul",
+      "red": "Rojo",
+      "yellow": "Amarillo",
+      "green": "Verde",
+      "pink": "Rosa",
+      "purple": "Morado",
+      "cyan": "Cian",
+      "orange": "Naranja"
+    }
+  },
+  "checklist": {
+    "progress": "{done} de {total} hechas · {percent}%",
+    "complete": "Todo listo · {total} de {total}",
+    "completed": "Completado"
   },
   "search": {
     "searchPlaceholder": "Buscar",
@@ -597,6 +626,8 @@
         "hideQuickInsertHint": "Ocultar sugerencia de inserción rápida",
         "hideLinkPopup": "Ocultar popup de enlace",
         "autoCheck": "Verificación automática",
+        "checklistSections": "Secciones de listas de tareas",
+        "checklistSectionsNotes": "Muestra cada lista de tareas como un recuadro con barra de progreso y mueve los elementos marcados a una zona Completado al final. Si lo desactivas, los elementos se quedan donde están.",
         "autoNormalizeLineEndings": "Normalizar automáticamente los finales de línea a LF al abrir",
         "wrapCodeBlocks": "Ajustar bloques de código",
         "sourceCodeLineNumbers": "Mostrar números de línea en el modo código fuente"

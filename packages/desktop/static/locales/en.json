@@ -236,9 +236,38 @@
       "splitVertical": "Vertical (Side by Side)",
       "splitHorizontal": "Horizontal (Top and Bottom)",
       "closeSplitView": "Close Split View",
+      "addToNewGroup": "Add tab to new group",
+      "addToGroup": "Add tab to group",
+      "removeFromGroup": "Remove from group",
       "selectSplitFile": "Select file for this pane",
       "resizeSplitView": "Resize split view"
     }
+  },
+  "tabGroups": {
+    "editGroup": "Edit tab group",
+    "namePlaceholder": "Name this group",
+    "color": "Group color",
+    "unnamed": "{color} group",
+    "ungroup": "Ungroup",
+    "closeGroup": "Close group",
+    "expand": "Click to expand",
+    "collapse": "Click to collapse",
+    "colors": {
+      "grey": "Grey",
+      "blue": "Blue",
+      "red": "Red",
+      "yellow": "Yellow",
+      "green": "Green",
+      "pink": "Pink",
+      "purple": "Purple",
+      "cyan": "Cyan",
+      "orange": "Orange"
+    }
+  },
+  "checklist": {
+    "progress": "{done} of {total} done · {percent}%",
+    "complete": "All done · {total} of {total}",
+    "completed": "Completed"
   },
   "search": {
     "searchPlaceholder": "Search",
@@ -597,6 +626,8 @@
         "hideQuickInsertHint": "Hide quick insert hint",
         "hideLinkPopup": "Hide link popup",
         "autoCheck": "Auto check",
+        "checklistSections": "Checklist sections",
+        "checklistSectionsNotes": "Draws each checklist as a box with a progress bar, and moves checked items into a Completed area at the bottom. Turning this off keeps items where they are.",
         "autoNormalizeLineEndings": "Auto-normalize line endings to LF on open",
         "wrapCodeBlocks": "Wrap code blocks",
         "sourceCodeLineNumbers": "Show line numbers in source code mode"

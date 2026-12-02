@@ -236,9 +236,38 @@
       "splitVertical": "Vertical (Side by Side)",
       "splitHorizontal": "Horizontal (Top and Bottom)",
       "closeSplitView": "Close Split View",
+      "addToNewGroup": "Ajouter l'onglet à un nouveau groupe",
+      "addToGroup": "Ajouter l'onglet à un groupe",
+      "removeFromGroup": "Retirer du groupe",
       "selectSplitFile": "Select file for this pane",
       "resizeSplitView": "Resize split view"
     }
+  },
+  "tabGroups": {
+    "editGroup": "Modifier le groupe d'onglets",
+    "namePlaceholder": "Nommer ce groupe",
+    "color": "Couleur du groupe",
+    "unnamed": "Groupe {color}",
+    "ungroup": "Dissocier",
+    "closeGroup": "Fermer le groupe",
+    "expand": "Cliquer pour développer",
+    "collapse": "Cliquer pour réduire",
+    "colors": {
+      "grey": "Gris",
+      "blue": "Bleu",
+      "red": "Rouge",
+      "yellow": "Jaune",
+      "green": "Vert",
+      "pink": "Rose",
+      "purple": "Violet",
+      "cyan": "Cyan",
+      "orange": "Orange"
+    }
+  },
+  "checklist": {
+    "progress": "{done} sur {total} faites · {percent}%",
+    "complete": "Tout est fait · {total} sur {total}",
+    "completed": "Terminé"
   },
   "search": {
     "searchPlaceholder": "Rechercher",
@@ -597,6 +626,8 @@
         "hideQuickInsertHint": "Masquer l'indice d'insertion rapide",
         "hideLinkPopup": "Masquer la popup de lien",
         "autoCheck": "Vérification automatique",
+        "checklistSections": "Sections de listes de tâches",
+        "checklistSectionsNotes": "Affiche chaque liste de tâches dans un encadré avec une barre de progression et déplace les éléments cochés dans une zone Terminé en bas. Désactivé, les éléments restent en place.",
         "autoNormalizeLineEndings": "Normaliser automatiquement les fins de ligne en LF à l'ouverture",
         "wrapCodeBlocks": "Retour à la ligne des blocs de code",
         "sourceCodeLineNumbers": "Afficher les numéros de ligne en mode code source"

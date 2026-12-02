@@ -21,6 +21,16 @@ import { useLayoutStore } from './layout'
 import { useMainStore } from '.'
 import { t } from '../i18n'
 import { debouncedSendBufferedState, sendBufferedState } from './bufferedState'
+import {
+  arrangeTabIds,
+  groupAfterDrop,
+  nextGroupColor,
+  pruneTabGroups,
+  sanitizeTabGroups,
+  type TabGroup,
+  type TabGroupColor,
+  type TabGroupMembership
+} from './tabGroups'
 import type {
   IFileState,
   FileNotification,
@@ -168,6 +178,8 @@ export interface EditorState {
   // Heading the cursor is inside, for the TOC highlight; null above the first.
   activeHeadingSlug: string | null
   selectionWordCount: FileWordCount | null
+  tabGroups: TabGroup[]
+  tabGroupOf: TabGroupMembership
 }
 
 const autoSaveTimers = new Map<string, ReturnType<typeof setTimeout>>()
@@ -186,7 +198,9 @@ export const useEditorStore = defineStore('editor', {
     listToc: [], // Used for equal check and for searching for the correct github-slug to jump to
     toc: [],
     activeHeadingSlug: null,
-    selectionWordCount: null
+    selectionWordCount: null,
+    tabGroups: [],
+    tabGroupOf: {}
   }),
 
   getters: {
@@ -259,6 +273,13 @@ export const useEditorStore = defineStore('editor', {
         s.listToc = []
         s.toc = []
         s.selectionWordCount = null
+        // Tabs get fresh ids on restore, so carry each tab's group across.
+        s.tabGroups = bufferedEditorState.tabGroups
+        s.tabGroupOf = Object.fromEntries(
+          Object.entries(bufferedEditorState.tabGroupOf).flatMap(([oldId, groupId]) =>
+            oldIdToNewId[oldId] ? [[oldIdToNewId[oldId], groupId]] : []
+          )
+        )
       })
 
       this.updateTabIdToIndex()
@@ -1287,6 +1308,119 @@ export const useEditorStore = defineStore('editor', {
       debouncedSendBufferedState()
     },
 
+    // ----- Tab groups -----
+
+    /** Drop empty groups, then pull each group's tabs together and persist. */
+    ARRANGE_TAB_GROUPS(): void {
+      const ids = this.tabs.map((tab) => tab.id)
+      const pruned = pruneTabGroups(ids, this.tabGroups, this.tabGroupOf)
+      this.tabGroups = pruned.groups
+      this.tabGroupOf = pruned.membership
+      const byId = new Map(this.tabs.map((tab) => [tab.id, tab]))
+      this.tabs = arrangeTabIds(ids, pruned.membership).flatMap((id) => {
+        const tab = byId.get(id)
+        return tab ? [tab] : []
+      })
+      this.updateTabIdToIndex()
+      debouncedSendBufferedState()
+    },
+
+    /** Move a tab to sit right after the last tab of `groupId`'s run. */
+    moveTabToGroupEnd(tabId: string, groupId: string): void {
+      const lastMember = [...this.tabs]
+        .reverse()
+        .find((tab) => tab.id !== tabId && this.tabGroupOf[tab.id] === groupId)
+      if (!lastMember) return
+      const lastIndex = this.tabs.findIndex((tab) => tab.id === lastMember.id)
+      const next = this.tabs[lastIndex + 1]
+      this.EXCHANGE_TABS_BY_ID({ fromId: tabId, toId: next ? next.id : null })
+    },
+
+    CREATE_TAB_GROUP(tabId: string): string {
+      const id = getUniqueId()
+      this.tabGroups.push({ id, name: '', color: nextGroupColor(this.tabGroups), collapsed: false })
+      this.tabGroupOf[tabId] = id
+      this.ARRANGE_TAB_GROUPS()
+      return id
+    },
+
+    ADD_TAB_TO_GROUP({ tabId, groupId }: { tabId: string; groupId: string }): void {
+      const group = this.tabGroups.find((item) => item.id === groupId)
+      if (!group) return
+      this.moveTabToGroupEnd(tabId, groupId)
+      this.tabGroupOf[tabId] = groupId
+      group.collapsed = false
+      this.ARRANGE_TAB_GROUPS()
+    },
+
+    REMOVE_TAB_FROM_GROUP(tabId: string): void {
+      const groupId = this.tabGroupOf[tabId]
+      if (!groupId) return
+      // Like Chrome, the tab lands just to the right of the group it left.
+      this.moveTabToGroupEnd(tabId, groupId)
+      delete this.tabGroupOf[tabId]
+      this.ARRANGE_TAB_GROUPS()
+    },
+
+    UPDATE_TAB_GROUP({ id, name, color }: { id: string; name?: string; color?: TabGroupColor }): void {
+      const group = this.tabGroups.find((item) => item.id === id)
+      if (!group) return
+      if (typeof name === 'string') group.name = name.trim()
+      if (color) group.color = color
+      debouncedSendBufferedState()
+    },
+
+    /**
+     * Collapse or expand a group. Collapsing a group that holds the active tab
+     * first moves to the nearest tab outside it; with no such tab it stays open.
+     */
+    SET_TAB_GROUP_COLLAPSED({ id, collapsed }: { id: string; collapsed: boolean }): boolean {
+      const group = this.tabGroups.find((item) => item.id === id)
+      if (!group) return false
+      if (collapsed && this.currentFile && this.tabGroupOf[this.currentFile.id] === id) {
+        const index = this.tabs.findIndex((tab) => tab.id === this.currentFile?.id)
+        const outside = (tab: IFileState): boolean => this.tabGroupOf[tab.id] !== id
+        const fallback =
+          this.tabs.slice(index + 1).find(outside) ?? [...this.tabs.slice(0, index)].reverse().find(outside)
+        if (!fallback) return false
+        this.UPDATE_CURRENT_FILE(fallback)
+      }
+      group.collapsed = collapsed
+      debouncedSendBufferedState()
+      return true
+    },
+
+    UNGROUP_TABS(groupId: string): void {
+      for (const [tabId, id] of Object.entries(this.tabGroupOf)) {
+        if (id === groupId) delete this.tabGroupOf[tabId]
+      }
+      this.ARRANGE_TAB_GROUPS()
+    },
+
+    CLOSE_TAB_GROUP(groupId: string): void {
+      this.tabs
+        .filter((tab) => this.tabGroupOf[tab.id] === groupId)
+        .forEach((tab) => {
+          this.CLOSE_TAB(tab)
+        })
+    },
+
+    /** After a drag-reorder: join, keep or leave a group based on the tab's new neighbors. */
+    SETTLE_DROPPED_TAB({
+      tabId,
+      prevGroup,
+      nextGroup
+    }: {
+      tabId: string
+      prevGroup: string | null
+      nextGroup: string | null
+    }): void {
+      const group = groupAfterDrop(this.tabGroupOf[tabId] ?? null, prevGroup, nextGroup)
+      if (group) this.tabGroupOf[tabId] = group
+      else delete this.tabGroupOf[tabId]
+      this.ARRANGE_TAB_GROUPS()
+    },
+
     RENAME_FILE(file: IFileState): void {
       this.UPDATE_CURRENT_FILE(file)
       bus.emit('rename')
@@ -2267,6 +2401,8 @@ interface BufferedEditorState {
   currentFileId: string | null
   tabs: BufferedTabState[]
   restoreWarnings: BufferedRestoreWarning[]
+  tabGroups: TabGroup[]
+  tabGroupOf: TabGroupMembership
 }
 
 const createBufferedEditorState = (state: unknown): BufferedEditorState | null => {
@@ -2276,6 +2412,8 @@ const createBufferedEditorState = (state: unknown): BufferedEditorState | null =
       currentFileId?: string
       currentFile?: { id?: string } | null
       restoreWarnings?: unknown
+      tabGroups?: unknown
+      tabGroupOf?: unknown
     }
     | null
     | undefined
@@ -2290,6 +2428,15 @@ const createBufferedEditorState = (state: unknown): BufferedEditorState | null =
       ? (s.restoreWarnings as RestoreWarning[])
         .map(createBufferedRestoreWarning)
         .filter((w): w is BufferedRestoreWarning => w !== null)
-      : []
+      : [],
+    tabGroups: sanitizeTabGroups(s.tabGroups),
+    tabGroupOf:
+      s.tabGroupOf && typeof s.tabGroupOf === 'object'
+        ? Object.fromEntries(
+          Object.entries(s.tabGroupOf as Record<string, unknown>).filter(
+            (entry): entry is [string, string] => typeof entry[1] === 'string'
+          )
+        )
+        : {}
   }
 }

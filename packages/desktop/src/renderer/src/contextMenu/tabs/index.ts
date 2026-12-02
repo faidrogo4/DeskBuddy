@@ -11,6 +11,7 @@ import {
 import { popupContextMenu } from '../popupMenu'
 import { useEditorStore } from '@/store/editor'
 import { t } from '@/i18n'
+import bus from '@/bus'
 
 type MenuItemShape = {
   type?: string
@@ -59,6 +60,38 @@ export const showContextMenu = (event: ContextMenuClickEvent, tab: TabLike): voi
     label: t('contextMenu.tabs.closeSplitView'),
     click: () => editorStore.CLOSE_SPLIT_VIEW(tab.id)
   }
+  const currentGroupId = editorStore.tabGroupOf[tab.id]
+  const groupLabel = (group: { name: string; color: string }): string =>
+    group.name || t('tabGroups.unnamed', { color: t(`tabGroups.colors.${group.color}`) })
+  const otherGroups = editorStore.tabGroups.filter((group) => group.id !== currentGroupId)
+  const groupItems: MenuItemShape[] = [
+    {
+      id: 'addToNewGroup',
+      label: t('contextMenu.tabs.addToNewGroup'),
+      click: () => {
+        const groupId = editorStore.CREATE_TAB_GROUP(tab.id)
+        bus.emit('TABS::edit-group', groupId)
+      }
+    },
+    {
+      id: 'addToGroup',
+      label: t('contextMenu.tabs.addToGroup'),
+      enabled: otherGroups.length > 0,
+      submenu: otherGroups.map((group) => ({
+        label: groupLabel(group),
+        click: () => editorStore.ADD_TAB_TO_GROUP({ tabId: tab.id, groupId: group.id })
+      }))
+    },
+    ...(currentGroupId
+      ? [
+        {
+          id: 'removeFromGroup',
+          label: t('contextMenu.tabs.removeFromGroup'),
+          click: () => editorStore.REMOVE_TAB_FROM_GROUP(tab.id)
+        }
+      ]
+      : [])
+  ]
   const { pathname } = tab
   const closeThis = getCloseThis()
   const closeOthers = getCloseOthers()
@@ -73,6 +106,8 @@ export const showContextMenu = (event: ContextMenuClickEvent, tab: TabLike): voi
   })
 
   const items = [
+    ...groupItems,
+    SEPARATOR,
     splitView,
     ...(editorStore.splitView ? [closeSplitView] : []),
     SEPARATOR,

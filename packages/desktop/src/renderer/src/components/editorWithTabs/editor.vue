@@ -149,6 +149,7 @@ import { useEditorStore } from '@/store/editor'
 import { useProjectStore } from '@/store/project'
 import { storeToRefs } from 'pinia'
 import { getCuratedFontFamily } from '@/util/themeCustomization'
+import { observeChecklists, type ChecklistLabels } from './checklistSections'
 import { useI18n } from 'vue-i18n'
 // Importing the engine entrypoint auto-injects its editor CSS (the muya.ts
 // module imports its stylesheets at load time). Desktop themes still target the
@@ -227,6 +228,7 @@ const {
   hideQuickInsertHint,
   hideLinkPopup,
   autoCheck,
+  checklistSections,
   editorLineWidth,
   wrapCodeBlocks,
   imageInsertAction,
@@ -716,6 +718,28 @@ watch(hideLinkPopup, (value, oldValue) => {
   if (value !== oldValue && editor.value) {
     editor.value.setOptions({ hideLinkPopup: value })
   }
+})
+
+const checklistLabels = (): ChecklistLabels => ({
+  progress: (done, total, percent) => t('checklist.progress', { done, total, percent }),
+  complete: (total) => t('checklist.complete', { total }),
+  completed: t('checklist.completed')
+})
+let stopChecklists: (() => void) | null = null
+
+const syncChecklistSections = (enabled: boolean): void => {
+  stopChecklists?.()
+  stopChecklists = null
+  // muya swaps the mount element for its own container, so watch `domNode`,
+  // not `editorRef`.
+  const root = editor.value?.domNode
+  if (enabled && root) stopChecklists = observeChecklists(root, checklistLabels)
+}
+
+watch(checklistSections, (value, oldValue) => {
+  if (value === oldValue) return
+  editor.value?.setOptions({ autoMoveCheckedToEnd: value })
+  syncChecklistSections(value)
 })
 
 watch(autoCheck, (value, oldValue) => {
@@ -1872,6 +1896,7 @@ onMounted(() => {
     hideQuickInsertHint: hideQuickInsertHint.value,
     hideLinkPopup: hideLinkPopup.value,
     autoCheck: autoCheck.value,
+    autoMoveCheckedToEnd: checklistSections.value,
     sequenceTheme: toSequenceTheme(sequenceTheme.value),
     plantumlServer: preferencesStore.plantumlServer,
     spellcheckEnabled: spellcheckerEnabled.value,
@@ -1915,6 +1940,7 @@ onMounted(() => {
     focus: isActive.value && editorStore.TAKE_OPEN_INTENT(currentFile.value?.pathname) !== false
   })
   editor.value = muya
+  syncChecklistSections(checklistSections.value)
   if (currentFile.value) handleFileChange(currentFile.value)
   // The first document's content is set via constructor options, so no
   // `file-loaded` / `setMarkdownToEditor` runs for it — seed its TOC here.
@@ -2120,6 +2146,8 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  stopChecklists?.()
+  stopChecklists = null
   bus.off('file-loaded', setMarkdownToEditor)
   bus.off('invalidate-image-cache', handleInvalidateImageCache)
   bus.off('undo', handleUndo)
