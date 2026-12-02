@@ -12,6 +12,7 @@ import {
   getInsertAfter
 } from './menuItems'
 import spellcheckMenuBuilder, { buildMisspelledWordItems } from './spellcheck'
+import { getDeskBuddyMenuItem, type DeskBuddyMenuState } from './deskBuddy'
 import { t } from '../../i18n'
 import { isOsx } from '../../config'
 
@@ -68,7 +69,8 @@ export const showEditorContextMenu = (
   win: BrowserWindow,
   event: ContextMenuEvent,
   params: ContextMenuParams,
-  isSpellcheckerEnabled: boolean
+  isSpellcheckerEnabled: boolean,
+  deskBuddy?: DeskBuddyMenuState
 ): void => {
   const {
     isEditable,
@@ -124,6 +126,10 @@ export const showEditorContextMenu = (
       }
       menu.append(new MenuItem(item))
     })
+    if (deskBuddy) {
+      menu.append(new MenuItem(SEPARATOR))
+      menu.append(new MenuItem(getDeskBuddyMenuItem(deskBuddy)))
+    }
     // The original JS passes an array literal here, which Electron treats as
     // the options object. Cast to satisfy the typed overload.
     // The original JS passed an array literal — Electron tolerated it. The

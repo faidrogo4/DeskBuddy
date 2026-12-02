@@ -101,6 +101,12 @@ export interface PreferencesState {
   themeCustomizations: ThemeCustomizations
   animateThemeBackground: boolean
 
+  // ----- Desk buddy -----
+  deskBuddyVisible: boolean
+  deskBuddyName: string
+  deskBuddyColor: string
+  deskBuddySounds: boolean
+
   // ----- Spellchecker -----
   spellcheckerEnabled: boolean
   spellcheckerNoUnderline: boolean
@@ -127,6 +133,8 @@ export interface PreferencesState {
   typewriter: boolean
   focus: boolean
   sourceCode: boolean
+  /** Whether this window has received the user's settings from the main process yet. */
+  preferencesLoaded: boolean
 
   // ----- User config -----
   imageFolderPath: string
@@ -229,6 +237,11 @@ export const usePreferencesStore = defineStore('preferences', {
     themeCustomizations: {},
     animateThemeBackground: true,
 
+    deskBuddyVisible: true,
+    deskBuddyName: 'Buddy',
+    deskBuddyColor: '#6fc2a0',
+    deskBuddySounds: true,
+
     spellcheckerEnabled: true,
     spellcheckerNoUnderline: false,
     spellcheckerLanguage: 'en-US',
@@ -255,6 +268,7 @@ export const usePreferencesStore = defineStore('preferences', {
     typewriter: false, // typewriter mode
     focus: false,
     sourceCode: false, // source code mode
+    preferencesLoaded: false,
 
     // user configration
     imageFolderPath: '',
@@ -304,6 +318,7 @@ export const usePreferencesStore = defineStore('preferences', {
 
       window.electron.ipcRenderer.on('mt::user-preference', (_e, preferences) => {
         this.SET_USER_PREFERENCE(preferences as Partial<PreferencesState>)
+        this.preferencesLoaded = true
       })
     },
 

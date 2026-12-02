@@ -420,7 +420,8 @@
         "searcher": "Searcher",
         "watcher": "Watcher",
         "spelling": "Spelling",
-        "custom css": "Custom CSS"
+        "custom css": "Custom CSS",
+        "buddy": "Desk Buddy"
       },
       "items": {
         "autoSave": "Automatically save the content being edited",
@@ -490,7 +491,11 @@
         "imageRelativeDirectoryName": "The relative image folder name",
         "autoNormalizeLineEndings": "Automatically normalize line endings when opening files. When disabled, files are opened as-is.",
         "fileSortOrder": "Sort order for files in opened folders: ascending or descending.",
-        "openedFilesInSidebar": "Whether to show opened files in the sidebar."
+        "openedFilesInSidebar": "Whether to show opened files in the sidebar.",
+        "deskBuddyVisible": "Show the desk buddy companion",
+        "deskBuddyName": "The desk buddy's name",
+        "deskBuddyColor": "The desk buddy's main color",
+        "deskBuddySounds": "Play the desk buddy's sounds when you interact with it"
       }
     },
     "categories": {
@@ -500,7 +505,8 @@
       "spelling": "Spelling",
       "theme": "Theme",
       "image": "Image",
-      "keybindings": "Keybindings"
+      "keybindings": "Keybindings",
+      "buddy": "Desk Buddy"
     },
     "general": {
       "title": "General",
@@ -843,6 +849,17 @@
         "wordCompletion": "Suggest word completions",
         "wordCompletionDetail": "Shows longer words from the document, your dictionary and a common English word list while you type. Press Tab to accept, arrow keys to choose, Esc to dismiss."
       }
+    },
+    "deskBuddy": {
+      "title": "Desk Buddy",
+      "hint": "Pet it, tickle it, or drag it around. Right-click your buddy to customize it, or right-click the page to hide or show it.",
+      "show": "Show the desk buddy",
+      "name": "Name",
+      "color": "Color",
+      "defaultColor": "Default",
+      "customColor": "Custom color",
+      "sounds": "Play sounds",
+      "soundsNotes": "Short chirps when you click, tickle or pet the buddy. It never makes sounds on its own."
     }
   },
   "about": {
@@ -1097,6 +1114,59 @@
       "languageMissing": "Spellcheck language missing {languageCode}",
       "switchError": "Spellcheck switch error for {languageCode}, {error}",
       "title": "Spellcheck"
+    }
+  },
+  "deskBuddy": {
+    "menu": {
+      "title": "{name} - Desk Buddy",
+      "hide": "Hide {name}",
+      "show": "Show {name}",
+      "customize": "Customize {name}…"
+    },
+    "customize": {
+      "title": "Customize {name}",
+      "name": "Name",
+      "color": "Color",
+      "customColor": "Custom color",
+      "sounds": "Play sounds",
+      "done": "Done"
+    },
+    "speech": {
+      "hello1": "Hi!",
+      "hello2": "Hello there!",
+      "bye1": "Bye!",
+      "bye2": "See ya!",
+      "boop1": "Boop!",
+      "boop2": "Hm?",
+      "boop3": "Hi!",
+      "giggle1": "Hehe!",
+      "giggle2": "Tee-hee!",
+      "giggle3": "Hehehe~",
+      "laugh1": "Hahaha!",
+      "laugh2": "Ahaha, stop!",
+      "laugh3": "That tickles!",
+      "mercy1": "Mercy! Mercy!",
+      "mercy2": "Okay okay, I give up!",
+      "phew1": "Phew!",
+      "phew2": "Hah, escaped!",
+      "petted1": "Purr~",
+      "petted2": "♥",
+      "petted3": "Mmm, nice~",
+      "pushed1": "Whoa!",
+      "pushed2": "Hey!",
+      "bonk1": "Oof!",
+      "bonk2": "Ow!",
+      "whee1": "Wheee!",
+      "whee2": "Up we go!",
+      "putMeDown1": "Put me down!",
+      "annoyed1": "Hey!",
+      "annoyed2": "Okay, okay!",
+      "dizzy1": "×_×",
+      "dizzy2": "So… dizzy…",
+      "yawn1": "*yawn*",
+      "yawn2": "Oh, hi!",
+      "renamed1": "{name}? I love it!",
+      "recolored1": "Ooh, fancy!"
     }
   }
 }

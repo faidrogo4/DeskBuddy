@@ -420,7 +420,8 @@
         "searcher": "검색기",
         "watcher": "감시자",
         "spelling": "맞춤법",
-        "custom css": "사용자 정의 CSS"
+        "custom css": "사용자 정의 CSS",
+        "buddy": "Desk Buddy"
       },
       "items": {
         "autoSave": "편집 중인 내용을 자동으로 저장",
@@ -490,7 +491,11 @@
         "imageRelativeDirectoryBase": "상대 이미지가 복사되는 위치",
         "imageRelativeDirectoryName": "상대 이미지 폴더 이름",
         "fileSortOrder": "열린 폴더의 파일 정렬 순서: 오름차순 또는 내림차순",
-        "openedFilesInSidebar": "사이드바에 열린 파일을 표시할지 여부"
+        "openedFilesInSidebar": "사이드바에 열린 파일을 표시할지 여부",
+        "deskBuddyVisible": "Desk Buddy 컴패니언 보이기",
+        "deskBuddyName": "Desk Buddy의 이름",
+        "deskBuddyColor": "Desk Buddy의 기본 색상",
+        "deskBuddySounds": "상호작용할 때 Desk Buddy 소리 재생"
       }
     },
     "categories": {
@@ -500,7 +505,8 @@
       "spelling": "맞춤법",
       "theme": "테마",
       "image": "이미지",
-      "keybindings": "키 바인딩"
+      "keybindings": "키 바인딩",
+      "buddy": "Desk Buddy"
     },
     "general": {
       "title": "일반",
@@ -843,6 +849,17 @@
         "wordCompletion": "단어 자동 완성 제안",
         "wordCompletionDetail": "입력하는 동안 문서, 사전, 영어 단어 목록에서 더 긴 단어를 보여 줍니다. Tab으로 선택, 화살표 키로 이동, Esc로 닫습니다."
       }
+    },
+    "deskBuddy": {
+      "title": "Desk Buddy",
+      "hint": "쓰다듬거나 간지럽히거나 끌어서 옮길 수 있어요. 버디를 오른쪽 클릭하면 꾸미기, 페이지를 오른쪽 클릭하면 숨기거나 보이게 할 수 있어요.",
+      "show": "Desk Buddy 보이기",
+      "name": "이름",
+      "color": "색상",
+      "defaultColor": "기본값",
+      "customColor": "사용자 지정 색상",
+      "sounds": "소리 재생",
+      "soundsNotes": "클릭하거나 간지럽히거나 쓰다듬을 때 짧은 소리를 내요. 스스로 소리를 내지는 않아요."
     }
   },
   "about": {
@@ -1097,6 +1114,59 @@
       "languageMissing": "맞춤법 검사 언어 누락 {languageCode}",
       "switchError": "{languageCode} 맞춤법 검사 전환 오류, {error}",
       "title": "맞춤법 검사"
+    }
+  },
+  "deskBuddy": {
+    "menu": {
+      "title": "{name} - Desk Buddy",
+      "hide": "{name} 숨기기",
+      "show": "{name} 보이기",
+      "customize": "{name} 꾸미기…"
+    },
+    "customize": {
+      "title": "{name} 꾸미기",
+      "name": "이름",
+      "color": "색상",
+      "customColor": "사용자 지정 색상",
+      "sounds": "소리 재생",
+      "done": "완료"
+    },
+    "speech": {
+      "hello1": "안녕!",
+      "hello2": "반가워!",
+      "bye1": "안녕~",
+      "bye2": "또 봐!",
+      "boop1": "콕!",
+      "boop2": "응?",
+      "boop3": "안녕!",
+      "giggle1": "히히!",
+      "giggle2": "킥킥!",
+      "giggle3": "헤헤~",
+      "laugh1": "하하하!",
+      "laugh2": "하하, 그만!",
+      "laugh3": "간지러워!",
+      "mercy1": "살려줘! 살려줘!",
+      "mercy2": "알았어, 항복!",
+      "phew1": "휴!",
+      "phew2": "헤헤, 탈출 성공!",
+      "petted1": "그르릉~",
+      "petted2": "♥",
+      "petted3": "음, 좋아~",
+      "pushed1": "으앗!",
+      "pushed2": "야!",
+      "bonk1": "아야!",
+      "bonk2": "아얏!",
+      "whee1": "야호!",
+      "whee2": "높다!",
+      "putMeDown1": "내려줘!",
+      "annoyed1": "야!",
+      "annoyed2": "알았어, 알았어!",
+      "dizzy1": "×_×",
+      "dizzy2": "어지러워…",
+      "yawn1": "*하암*",
+      "yawn2": "아, 안녕!",
+      "renamed1": "{name}? 마음에 들어!",
+      "recolored1": "오, 멋진데!"
     }
   }
 }

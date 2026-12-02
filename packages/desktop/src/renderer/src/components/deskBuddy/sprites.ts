@@ -1,0 +1,306 @@
+// Pixel-art sprites for the desk buddy. A sprite is composed from layers
+// (body, eyes, mouth, arms, legs, extras) so any expression can pair with any
+// pose without drawing every combination by hand. Grids face right; the
+// renderer mirrors them for a left-facing buddy.
+
+/**
+ * Palette slot a pixel is painted with. Only `body` follows the user's chosen
+ * color directly; `highlight` and `shade` are derived from it, the rest are
+ * fixed so the face stays readable on any body color.
+ */
+export type PixelRole = 'body' | 'highlight' | 'shade' | 'ink' | 'blush' | 'tongue' | 'drop'
+
+export type EyeKind =
+  | 'open'
+  | 'blink'
+  | 'happy'
+  | 'squint'
+  | 'wide'
+  | 'dizzy'
+  | 'lidded'
+export type MouthKind = 'none' | 'smile' | 'laugh' | 'o' | 'flat' | 'wobble'
+export type ArmKind = 'down' | 'up' | 'wave' | 'out'
+export type LegKind = 'stand' | 'stepLeft' | 'stepRight' | 'dangle' | 'tuck'
+
+export interface Pose {
+  eyes: EyeKind
+  /** Pupil offset in pixels toward what the buddy is looking at: -1 left, 1 right (before mirroring). */
+  lookX: -1 | 0 | 1
+  /** -1 looks up. */
+  lookY: -1 | 0
+  mouth: MouthKind
+  arms: ArmKind
+  /** Alternates the raised arm while waving. */
+  armPhase: 0 | 1
+  legs: LegKind
+  blush: boolean
+  sweat: boolean
+  /** Antenna tips lean outward (0) or inward (1); alternating reads as a bounce. */
+  antennaPhase: 0 | 1
+}
+
+export type Pixel = readonly [x: number, y: number, role: PixelRole]
+
+export interface Species {
+  id: string
+  /** Grid size in pixels. */
+  width: number
+  height: number
+  compose: (pose: Pose) => Pixel[]
+}
+
+const ROLE_BY_CHAR: Record<string, PixelRole> = {
+  B: 'body',
+  H: 'highlight',
+  S: 'shade',
+  E: 'ink',
+  C: 'blush',
+  R: 'tongue',
+  D: 'drop'
+}
+
+/**
+ * Turns rows of characters into pixels, offset by (dx, dy). `.` and spaces
+ * are transparent; every other character must be a key of ROLE_BY_CHAR.
+ */
+export const stamp = (rows: readonly string[], dx = 0, dy = 0): Pixel[] => {
+  const pixels: Pixel[] = []
+  rows.forEach((row, y) => {
+    for (let x = 0; x < row.length; x++) {
+      const role = ROLE_BY_CHAR[row.charAt(x)]
+      if (role) pixels.push([x + dx, y + dy, role])
+    }
+  })
+  return pixels
+}
+
+const at = (role: PixelRole, ...points: Array<[number, number]>): Pixel[] =>
+  points.map(([x, y]) => [x, y, role] as const)
+
+// ---------------------------------------------------------------------------
+// "Buddy": a round little critter with two antennae. 16 × 14 grid; the body
+// spans x 2–13 and rows 2–10, so pairs of features mirror around x = 7.5.
+// ---------------------------------------------------------------------------
+
+const BUDDY_ANTENNA: Record<0 | 1, string[]> = {
+  0: ['...BB......BB...', '....S......S....'],
+  1: ['....BB....BB....', '....S......S....']
+}
+
+const BUDDY_BODY = [
+  '...BBBBBBBBBB...',
+  '..BHHBBBBBBBBB..',
+  '..BHBBBBBBBBBB..',
+  '..BBBBBBBBBBBB..',
+  '..BBBBBBBBBBBB..',
+  '..BBBBBBBBBBBB..',
+  '..BBBBBBBBBBBB..',
+  '..BBBBBBBBBBBB..',
+  '...SSSSSSSSSS...'
+]
+
+const buddyEyes = (kind: EyeKind, lookX: number, lookY: number): Pixel[] => {
+  switch (kind) {
+    case 'open':
+      return at(
+        'ink',
+        [4 + lookX, 5 + lookY],
+        [5 + lookX, 5 + lookY],
+        [4 + lookX, 6 + lookY],
+        [5 + lookX, 6 + lookY],
+        [10 + lookX, 5 + lookY],
+        [11 + lookX, 5 + lookY],
+        [10 + lookX, 6 + lookY],
+        [11 + lookX, 6 + lookY]
+      )
+    case 'blink':
+      return at('ink', [4, 6], [5, 6], [10, 6], [11, 6])
+    case 'happy':
+      return at('ink', [3, 6], [4, 5], [5, 5], [6, 6], [9, 6], [10, 5], [11, 5], [12, 6])
+    case 'squint':
+      return at('ink', [4, 4], [5, 5], [4, 6], [11, 4], [10, 5], [11, 6])
+    case 'wide':
+      return at(
+        'ink',
+        [4, 4], [5, 4], [4, 5], [5, 5], [4, 6], [5, 6],
+        [10, 4], [11, 4], [10, 5], [11, 5], [10, 6], [11, 6]
+      )
+    case 'dizzy':
+      return at(
+        'ink',
+        [3, 4], [5, 4], [4, 5], [3, 6], [5, 6],
+        [10, 4], [12, 4], [11, 5], [10, 6], [12, 6]
+      )
+    case 'lidded':
+      return [
+        ...at('shade', [4, 5], [5, 5], [10, 5], [11, 5]),
+        ...at('ink', [4 + lookX, 6], [5 + lookX, 6], [10 + lookX, 6], [11 + lookX, 6])
+      ]
+  }
+}
+
+const buddyMouth = (kind: MouthKind): Pixel[] => {
+  switch (kind) {
+    case 'none':
+      return []
+    case 'smile':
+      return at('ink', [6, 8], [7, 9], [8, 9], [9, 8])
+    case 'laugh':
+      return [...at('ink', [6, 8], [7, 8], [8, 8], [9, 8]), ...at('tongue', [7, 9], [8, 9])]
+    case 'o':
+      return at('ink', [7, 8], [8, 8], [7, 9], [8, 9])
+    case 'flat':
+      return at('ink', [7, 9], [8, 9])
+    case 'wobble':
+      return at('ink', [6, 9], [7, 8], [8, 9], [9, 8])
+  }
+}
+
+const buddyArms = (kind: ArmKind, phase: 0 | 1): Pixel[] => {
+  const leftDown: Array<[number, number]> = [[1, 7], [1, 8]]
+  const rightDown: Array<[number, number]> = [[14, 7], [14, 8]]
+  switch (kind) {
+    case 'down':
+      return at('body', ...leftDown, ...rightDown)
+    case 'up':
+      return at('body', [1, 2], [1, 3], [1, 4], [14, 2], [14, 3], [14, 4])
+    case 'wave':
+      return at(
+        'body',
+        ...leftDown,
+        ...(phase === 0
+          ? ([[14, 2], [14, 3], [14, 4]] as Array<[number, number]>)
+          : ([[15, 2], [15, 3], [14, 4]] as Array<[number, number]>))
+      )
+    case 'out':
+      return at('body', [0, 5], [1, 6], [15, 5], [14, 6])
+  }
+}
+
+const buddyLegs = (kind: LegKind): Pixel[] => {
+  switch (kind) {
+    case 'stand':
+      return stamp(['.....S....S.....', '.....SS...SS....'], 0, 11)
+    case 'stepLeft':
+      return stamp(['.....SS...S.....', '..........SS....'], 0, 11)
+    case 'stepRight':
+      return stamp(['.....S....SS....', '.....SS.........'], 0, 11)
+    case 'dangle':
+      return stamp(['.....S....S.....', '.....S....S.....', '.....S....S.....'], 0, 11)
+    case 'tuck':
+      return stamp(['...SS......SS...'], 0, 11)
+  }
+}
+
+const composeBuddy = (pose: Pose): Pixel[] => {
+  const pixels: Pixel[] = [
+    ...stamp(BUDDY_ANTENNA[pose.antennaPhase]),
+    ...stamp(BUDDY_BODY, 0, 2),
+    ...buddyLegs(pose.legs),
+    ...buddyArms(pose.arms, pose.armPhase)
+  ]
+  if (pose.blush) pixels.push(...at('blush', [3, 7], [4, 7], [11, 7], [12, 7]))
+  pixels.push(...buddyEyes(pose.eyes, pose.lookX, pose.lookY))
+  pixels.push(...buddyMouth(pose.mouth))
+  if (pose.sweat) pixels.push(...at('drop', [14, 1], [14, 2], [13, 2]))
+  return pixels
+}
+
+export const BUDDY: Species = {
+  id: 'buddy',
+  width: 16,
+  height: 14,
+  compose: composeBuddy
+}
+
+export const SPECIES: Record<string, Species> = { buddy: BUDDY }
+
+export const DEFAULT_POSE: Pose = {
+  eyes: 'open',
+  lookX: 0,
+  lookY: 0,
+  mouth: 'none',
+  arms: 'down',
+  armPhase: 0,
+  legs: 'stand',
+  blush: false,
+  sweat: false,
+  antennaPhase: 0
+}
+
+/**
+ * Collapses pixels into one SVG path per role (later pixels win where two
+ * overlap), so a frame renders as a handful of elements instead of ~150 rects.
+ */
+export const toPaths = (pixels: readonly Pixel[]): Partial<Record<PixelRole, string>> => {
+  const top = new Map<string, Pixel>()
+  for (const pixel of pixels) top.set(`${pixel[0]},${pixel[1]}`, pixel)
+  const paths: Partial<Record<PixelRole, string>> = {}
+  for (const [x, y, role] of top.values()) {
+    paths[role] = (paths[role] ?? '') + `M${x} ${y}h1v1h-1z`
+  }
+  return paths
+}
+
+// ---------------------------------------------------------------------------
+// Colors
+// ---------------------------------------------------------------------------
+
+export const DEFAULT_BUDDY_COLOR = '#6fc2a0'
+
+/** Swatches offered in the color pickers; any other hex color is allowed too. */
+export const BUDDY_COLOR_PRESETS = [
+  '#6fc2a0',
+  '#f2a65a',
+  '#ef6f6c',
+  '#f4c95d',
+  '#5dade2',
+  '#8e8cf0',
+  '#f28db2',
+  '#8a9ba8'
+] as const
+
+const HEX_COLOR = /^#[0-9a-f]{6}$/i
+
+/** The color if it is a `#rrggbb` hex string, otherwise the default color. */
+export const normalizeColor = (color: unknown): string =>
+  typeof color === 'string' && HEX_COLOR.test(color) ? color.toLowerCase() : DEFAULT_BUDDY_COLOR
+
+const mix = (hex: string, target: number, amount: number): string => {
+  const channels = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
+  return (
+    '#' +
+    channels
+      .map((c) => Math.round(c + (target - c) * amount).toString(16).padStart(2, '0'))
+      .join('')
+  )
+}
+
+export const paletteFor = (color: string): Record<PixelRole, string> => {
+  const body = normalizeColor(color)
+  return {
+    body,
+    highlight: mix(body, 255, 0.45),
+    shade: mix(body, 0, 0.3),
+    ink: '#2a2420',
+    blush: '#ff8fa3',
+    tongue: '#e8566b',
+    drop: '#8fd3ff'
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Emotes: tiny icons that pop above the buddy's head.
+// ---------------------------------------------------------------------------
+
+export type EmoteKind = 'heart' | 'exclaim' | 'question' | 'note' | 'sparkle' | 'zzz'
+
+/** Each emote is a grid in one color, drawn above the head. */
+export const EMOTES: Record<EmoteKind, { rows: string[]; color: string }> = {
+  heart: { rows: ['.B.B.', 'BBBBB', 'BBBBB', '.BBB.', '..B..'], color: '#ff6b8a' },
+  exclaim: { rows: ['BB', 'BB', 'BB', '..', 'BB'], color: '#ffb02e' },
+  question: { rows: ['BBB.', '...B', '.BB.', '....', '.B..'], color: '#5dade2' },
+  note: { rows: ['..BBB', '..B.B', '..B.B', 'BBB.B', 'BB...'], color: '#a78bfa' },
+  sparkle: { rows: ['..B..', '.BBB.', 'BBBBB', '.BBB.', '..B..'], color: '#f4c95d' },
+  zzz: { rows: ['BBBB', '..B.', '.B..', 'BBBB'], color: '#8a9ba8' }
+}

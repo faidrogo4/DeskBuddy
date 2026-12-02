@@ -420,7 +420,8 @@
         "searcher": "検索",
         "watcher": "ウォッチャー",
         "spelling": "スペリング",
-        "custom css": "カスタム CSS"
+        "custom css": "カスタム CSS",
+        "buddy": "Desk Buddy"
       },
       "items": {
         "autoSave": "編集中のコンテンツを自動保存",
@@ -490,7 +491,11 @@
         "imageRelativeDirectoryBase": "相対画像のコピー先",
         "imageRelativeDirectoryName": "相対画像フォルダー名",
         "fileSortOrder": "開いたフォルダー内のファイルの並べ替え順、昇順または降順",
-        "openedFilesInSidebar": "開いているファイルをサイドバーに表示するかどうか"
+        "openedFilesInSidebar": "開いているファイルをサイドバーに表示するかどうか",
+        "deskBuddyVisible": "Desk Buddy コンパニオンを表示",
+        "deskBuddyName": "Desk Buddy の名前",
+        "deskBuddyColor": "Desk Buddy のメインカラー",
+        "deskBuddySounds": "操作したときに Desk Buddy のサウンドを再生"
       }
     },
     "categories": {
@@ -500,7 +505,8 @@
       "spelling": "スペルチェック",
       "theme": "テーマ",
       "image": "画像",
-      "keybindings": "キーバインド"
+      "keybindings": "キーバインド",
+      "buddy": "Desk Buddy"
     },
     "general": {
       "title": "全般",
@@ -843,6 +849,17 @@
         "wordCompletion": "単語の補完候補を表示",
         "wordCompletionDetail": "入力中に、文書・辞書・英単語リストからより長い単語を表示します。Tab で確定、矢印キーで選択、Esc で閉じます。"
       }
+    },
+    "deskBuddy": {
+      "title": "Desk Buddy",
+      "hint": "なでたり、くすぐったり、ドラッグで動かしたりできます。右クリックでカスタマイズ、ページを右クリックで表示・非表示を切り替えます。",
+      "show": "Desk Buddy を表示",
+      "name": "名前",
+      "color": "色",
+      "defaultColor": "デフォルト",
+      "customColor": "カスタムカラー",
+      "sounds": "サウンドを再生",
+      "soundsNotes": "クリック、くすぐり、なでたときに短い鳴き声を出します。自分から音を出すことはありません。"
     }
   },
   "about": {
@@ -1097,6 +1114,59 @@
       "languageMissing": "スペルチェック言語が見つかりません {languageCode}",
       "switchError": "{languageCode} のスペルチェック切り替えエラー、{error}",
       "title": "スペルチェック"
+    }
+  },
+  "deskBuddy": {
+    "menu": {
+      "title": "{name} - Desk Buddy",
+      "hide": "{name}を隠す",
+      "show": "{name}を表示",
+      "customize": "{name}をカスタマイズ…"
+    },
+    "customize": {
+      "title": "{name}をカスタマイズ",
+      "name": "名前",
+      "color": "色",
+      "customColor": "カスタムカラー",
+      "sounds": "サウンドを再生",
+      "done": "完了"
+    },
+    "speech": {
+      "hello1": "やあ！",
+      "hello2": "こんにちは！",
+      "bye1": "バイバイ！",
+      "bye2": "またね！",
+      "boop1": "ぽちっ！",
+      "boop2": "ん？",
+      "boop3": "やあ！",
+      "giggle1": "えへへ！",
+      "giggle2": "くすくす！",
+      "giggle3": "ふふっ～",
+      "laugh1": "あはは！",
+      "laugh2": "あはは、やめて！",
+      "laugh3": "くすぐったい！",
+      "mercy1": "まいった！まいった！",
+      "mercy2": "わかった、降参！",
+      "phew1": "ふう！",
+      "phew2": "へへ、逃げきった！",
+      "petted1": "ごろごろ～",
+      "petted2": "♥",
+      "petted3": "きもちいい～",
+      "pushed1": "わっ！",
+      "pushed2": "ちょっと！",
+      "bonk1": "いてっ！",
+      "bonk2": "いたた！",
+      "whee1": "わーい！",
+      "whee2": "たかーい！",
+      "putMeDown1": "おろして！",
+      "annoyed1": "もう！",
+      "annoyed2": "わかったってば！",
+      "dizzy1": "×_×",
+      "dizzy2": "目が…回る…",
+      "yawn1": "ふわぁ～",
+      "yawn2": "あ、やあ！",
+      "renamed1": "{name}？気に入った！",
+      "recolored1": "おお、おしゃれ！"
     }
   }
 }

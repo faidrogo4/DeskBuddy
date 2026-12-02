@@ -420,7 +420,8 @@
         "searcher": "搜尋器",
         "watcher": "監聽器",
         "spelling": "拼字",
-        "custom css": "自訂 CSS"
+        "custom css": "自訂 CSS",
+        "buddy": "Desk Buddy"
       },
       "items": {
         "autoSave": "自動儲存正在編輯的內容",
@@ -490,7 +491,11 @@
         "imageRelativeDirectoryBase": "相對圖片的複製位置",
         "imageRelativeDirectoryName": "相對圖片資料夾名稱",
         "fileSortOrder": "開啟資料夾中檔案的排序順序：遞增或遞減",
-        "openedFilesInSidebar": "是否在側邊欄中顯示已開啟的檔案"
+        "openedFilesInSidebar": "是否在側邊欄中顯示已開啟的檔案",
+        "deskBuddyVisible": "顯示 Desk Buddy 夥伴",
+        "deskBuddyName": "Desk Buddy 的名字",
+        "deskBuddyColor": "Desk Buddy 的主色",
+        "deskBuddySounds": "與 Desk Buddy 互動時播放音效"
       }
     },
     "categories": {
@@ -500,7 +505,8 @@
       "spelling": "拼字",
       "theme": "主題",
       "image": "圖片",
-      "keybindings": "按鍵綁定"
+      "keybindings": "按鍵綁定",
+      "buddy": "Desk Buddy"
     },
     "general": {
       "title": "一般",
@@ -843,6 +849,17 @@
         "wordCompletion": "顯示單字自動完成建議",
         "wordCompletionDetail": "輸入時顯示來自文件、字典和常用英文單字表的較長單字。按 Tab 接受，方向鍵選擇，Esc 關閉。"
       }
+    },
+    "deskBuddy": {
+      "title": "Desk Buddy",
+      "hint": "可以撫摸、搔癢或拖曳你的夥伴。在它身上按右鍵可自訂，在頁面上按右鍵可隱藏或顯示它。",
+      "show": "顯示 Desk Buddy",
+      "name": "名字",
+      "color": "顏色",
+      "defaultColor": "預設",
+      "customColor": "自訂顏色",
+      "sounds": "播放音效",
+      "soundsNotes": "在你點擊、搔癢或撫摸時發出簡短的聲音。它從不自己發出聲音。"
     }
   },
   "about": {
@@ -1097,6 +1114,59 @@
       "languageMissing": "拼字檢查語言缺失 {languageCode}",
       "switchError": "{languageCode} 拼字檢查切換錯誤，{error}",
       "title": "拼字檢查"
+    }
+  },
+  "deskBuddy": {
+    "menu": {
+      "title": "{name} - Desk Buddy",
+      "hide": "隱藏 {name}",
+      "show": "顯示 {name}",
+      "customize": "自訂 {name}…"
+    },
+    "customize": {
+      "title": "自訂 {name}",
+      "name": "名字",
+      "color": "顏色",
+      "customColor": "自訂顏色",
+      "sounds": "播放音效",
+      "done": "完成"
+    },
+    "speech": {
+      "hello1": "嗨！",
+      "hello2": "你好呀！",
+      "bye1": "掰掰！",
+      "bye2": "待會見！",
+      "boop1": "戳！",
+      "boop2": "嗯？",
+      "boop3": "嗨！",
+      "giggle1": "嘻嘻！",
+      "giggle2": "嘿嘿！",
+      "giggle3": "嘻嘻嘻~",
+      "laugh1": "哈哈哈！",
+      "laugh2": "哈哈，別鬧！",
+      "laugh3": "好癢！",
+      "mercy1": "饒命！饒命！",
+      "mercy2": "好啦好啦，我投降！",
+      "phew1": "呼！",
+      "phew2": "嘿，逃出來了！",
+      "petted1": "呼嚕~",
+      "petted2": "♥",
+      "petted3": "嗯，好舒服~",
+      "pushed1": "哇！",
+      "pushed2": "喂！",
+      "bonk1": "哎喲！",
+      "bonk2": "好痛！",
+      "whee1": "嗚呼~！",
+      "whee2": "飛起來啦！",
+      "putMeDown1": "放我下來！",
+      "annoyed1": "喂！",
+      "annoyed2": "好啦好啦！",
+      "dizzy1": "×_×",
+      "dizzy2": "好…暈…",
+      "yawn1": "*哈欠*",
+      "yawn2": "啊，嗨！",
+      "renamed1": "{name}？我喜歡！",
+      "recolored1": "哇，好漂亮！"
     }
   }
 }

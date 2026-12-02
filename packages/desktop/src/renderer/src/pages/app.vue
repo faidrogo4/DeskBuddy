@@ -3,7 +3,10 @@
     <animated-background />
     <side-bar v-if="init" />
 
-    <div class="editor-middle">
+    <div
+      class="editor-middle"
+      @contextmenu="onMainAreaContextMenu"
+    >
       <title-bar
         :project="projectTree"
         :pathname="pathname"
@@ -36,6 +39,7 @@
       <rename />
       <import-modal />
     </div>
+    <desk-buddy />
   </div>
 </template>
 
@@ -60,6 +64,8 @@ import CommandPalette from '@/components/commandPalette/index.vue'
 import ExportSettingDialog from '@/components/exportSettings/index.vue'
 import Rename from '@/components/rename/index.vue'
 import ImportModal from '@/components/import/index.vue'
+import DeskBuddy from '@/components/deskBuddy/index.vue'
+import { showMainAreaContextMenu, wantsMainAreaMenu } from '@/contextMenu/deskBuddy'
 import bus from '@/bus'
 import { DEFAULT_STYLE } from '@/config'
 import { useLayoutStore } from '@/store/layout'
@@ -109,6 +115,12 @@ const muyaIndexCursor = computed<Record<string, unknown> | undefined>(
 const hasCurrentFile = computed<boolean>(() => {
   return currentFile.value?.markdown !== undefined
 })
+
+const onMainAreaContextMenu = (event: MouseEvent): void => {
+  if (!wantsMainAreaMenu(event)) return
+  event.preventDefault()
+  showMainAreaContextMenu(event)
+}
 
 // Watchers
 watch(theme, (value, oldValue) => {
