@@ -420,7 +420,8 @@
         "searcher": "Zoeker",
         "watcher": "Watcher",
         "spelling": "Spelling",
-        "custom css": "Aangepaste CSS"
+        "custom css": "Aangepaste CSS",
+        "buddy": "Desk Buddy"
       },
       "items": {
         "autoSave": "Automatisch de bewerkte inhoud opslaan",
@@ -490,7 +491,11 @@
         "imageRelativeDirectoryName": "Naam van de relatieve afbeeldingsmap",
         "autoNormalizeLineEndings": "Regeleindes automatisch normaliseren bij het openen van bestanden. Indien uitgeschakeld worden bestanden ongewijzigd geopend.",
         "fileSortOrder": "Sorteervolgorde voor bestanden in geopende mappen: oplopend of aflopend.",
-        "openedFilesInSidebar": "Geopende bestanden tonen in de zijbalk."
+        "openedFilesInSidebar": "Geopende bestanden tonen in de zijbalk.",
+        "deskBuddyVisible": "De Desk Buddy-metgezel tonen",
+        "deskBuddyName": "De naam van de Desk Buddy",
+        "deskBuddyColor": "De hoofdkleur van de Desk Buddy",
+        "deskBuddySounds": "Geluiden van de Desk Buddy afspelen als je ermee speelt"
       }
     },
     "categories": {
@@ -500,7 +505,8 @@
       "spelling": "Spelling",
       "theme": "Thema",
       "image": "Afbeelding",
-      "keybindings": "Sneltoetsen"
+      "keybindings": "Sneltoetsen",
+      "buddy": "Desk Buddy"
     },
     "general": {
       "title": "Algemeen",
@@ -843,6 +849,17 @@
         "wordCompletion": "Woordaanvulling voorstellen",
         "wordCompletionDetail": "Toont tijdens het typen langere woorden uit het document, je woordenboek en een Engelse woordenlijst. Tab om te accepteren, pijltjestoetsen om te kiezen, Esc om te sluiten."
       }
+    },
+    "deskBuddy": {
+      "title": "Desk Buddy",
+      "hint": "Aai, kietel of sleep je buddy rond. Klik er met rechts op om hem aan te passen, of klik met rechts op de pagina om hem te verbergen of te tonen.",
+      "show": "Desk Buddy tonen",
+      "name": "Naam",
+      "color": "Kleur",
+      "defaultColor": "Standaard",
+      "customColor": "Eigen kleur",
+      "sounds": "Geluiden afspelen",
+      "soundsNotes": "Korte piepjes als je de buddy aanklikt, kietelt of aait. Uit zichzelf maakt hij nooit geluid."
     }
   },
   "about": {
@@ -1097,6 +1114,59 @@
       "languageMissing": "Spellingcontroletaal ontbreekt {languageCode}",
       "switchError": "Spellingcontrole wisselfout voor {languageCode}, {error}",
       "title": "Spellingcontrole"
+    }
+  },
+  "deskBuddy": {
+    "menu": {
+      "title": "{name} - Desk Buddy",
+      "hide": "{name} verbergen",
+      "show": "{name} tonen",
+      "customize": "{name} aanpassen…"
+    },
+    "customize": {
+      "title": "{name} aanpassen",
+      "name": "Naam",
+      "color": "Kleur",
+      "customColor": "Eigen kleur",
+      "sounds": "Geluiden afspelen",
+      "done": "Klaar"
+    },
+    "speech": {
+      "hello1": "Hoi!",
+      "hello2": "Hallo daar!",
+      "bye1": "Doei!",
+      "bye2": "Tot zo!",
+      "boop1": "Boep!",
+      "boop2": "Hm?",
+      "boop3": "Hoi!",
+      "giggle1": "Hihi!",
+      "giggle2": "Giechel!",
+      "giggle3": "Hihihi~",
+      "laugh1": "Hahaha!",
+      "laugh2": "Haha, stop!",
+      "laugh3": "Dat kietelt!",
+      "mercy1": "Genade! Genade!",
+      "mercy2": "Oké oké, ik geef me over!",
+      "phew1": "Pfoe!",
+      "phew2": "Ha, ontsnapt!",
+      "petted1": "Spin~",
+      "petted2": "♥",
+      "petted3": "Mmm, lekker~",
+      "pushed1": "Hola!",
+      "pushed2": "Hé!",
+      "bonk1": "Oef!",
+      "bonk2": "Au!",
+      "whee1": "Wiee!",
+      "whee2": "Daar gaan we!",
+      "putMeDown1": "Zet me neer!",
+      "annoyed1": "Hé!",
+      "annoyed2": "Oké, oké!",
+      "dizzy1": "×_×",
+      "dizzy2": "Zo… duizelig…",
+      "yawn1": "*geeuw*",
+      "yawn2": "O, hoi!",
+      "renamed1": "{name}? Geweldig!",
+      "recolored1": "Ooh, chic!"
     }
   }
 }

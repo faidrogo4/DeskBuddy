@@ -372,6 +372,27 @@
     "type": "boolean",
     "default": true
   },
+  "deskBuddyVisible": {
+    "description": "Desk Buddy--Show the desk buddy companion.",
+    "type": "boolean",
+    "default": true
+  },
+  "deskBuddyName": {
+    "description": "Desk Buddy--The desk buddy's name.",
+    "type": "string",
+    "maxLength": 64,
+    "default": "Buddy"
+  },
+  "deskBuddyColor": {
+    "description": "Desk Buddy--The desk buddy's main color.",
+    "type": "string",
+    "default": "#6fc2a0"
+  },
+  "deskBuddySounds": {
+    "description": "Desk Buddy--Play the desk buddy's sounds when you interact with it.",
+    "type": "boolean",
+    "default": true
+  },
   "spellcheckerEnabled": {
     "description": "Spelling--Whether spell checking is enabled.",
     "type": "boolean",

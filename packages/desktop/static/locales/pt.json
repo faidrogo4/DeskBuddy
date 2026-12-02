@@ -420,7 +420,8 @@
         "searcher": "Pesquisador",
         "watcher": "Observador",
         "spelling": "Ortografia",
-        "custom css": "CSS personalizado"
+        "custom css": "CSS personalizado",
+        "buddy": "Desk Buddy"
       },
       "items": {
         "autoSave": "Salvar automaticamente o conteúdo sendo editado",
@@ -490,7 +491,11 @@
         "imageRelativeDirectoryBase": "Onde as imagens relativas são copiadas",
         "imageRelativeDirectoryName": "O nome da pasta de imagem relativa",
         "fileSortOrder": "Ordem de classificação dos arquivos nas pastas abertas: ascendente ou descendente.",
-        "openedFilesInSidebar": "Se os arquivos abertos são mostrados na barra lateral."
+        "openedFilesInSidebar": "Se os arquivos abertos são mostrados na barra lateral.",
+        "deskBuddyVisible": "Mostrar o companheiro Desk Buddy",
+        "deskBuddyName": "O nome do Desk Buddy",
+        "deskBuddyColor": "A cor principal do Desk Buddy",
+        "deskBuddySounds": "Tocar os sons do Desk Buddy quando você interage com ele"
       }
     },
     "categories": {
@@ -500,7 +505,8 @@
       "spelling": "Ortografia",
       "theme": "Tema",
       "image": "Imagem",
-      "keybindings": "Atalhos de Teclado"
+      "keybindings": "Atalhos de Teclado",
+      "buddy": "Desk Buddy"
     },
     "general": {
       "title": "Geral",
@@ -843,6 +849,17 @@
         "wordCompletion": "Sugerir conclusão de palavras",
         "wordCompletionDetail": "Mostra palavras mais longas do documento, do seu dicionário e de uma lista de palavras em inglês enquanto você digita. Tab para aceitar, setas para escolher, Esc para fechar."
       }
+    },
+    "deskBuddy": {
+      "title": "Desk Buddy",
+      "hint": "Faça carinho, cócegas ou arraste seu companheiro. Clique com o botão direito nele para personalizar, ou na página para ocultá-lo ou mostrá-lo.",
+      "show": "Mostrar o Desk Buddy",
+      "name": "Nome",
+      "color": "Cor",
+      "defaultColor": "Padrão",
+      "customColor": "Cor personalizada",
+      "sounds": "Tocar sons",
+      "soundsNotes": "Sons curtinhos quando você clica, faz cócegas ou carinho. Ele nunca faz barulho sozinho."
     }
   },
   "about": {
@@ -1097,6 +1114,59 @@
       "languageMissing": "Idioma do corretor não encontrado {languageCode}",
       "switchError": "Erro ao alternar corretor para {languageCode}, {error}",
       "title": "Verificação Ortográfica"
+    }
+  },
+  "deskBuddy": {
+    "menu": {
+      "title": "{name} - Desk Buddy",
+      "hide": "Ocultar {name}",
+      "show": "Mostrar {name}",
+      "customize": "Personalizar {name}…"
+    },
+    "customize": {
+      "title": "Personalizar {name}",
+      "name": "Nome",
+      "color": "Cor",
+      "customColor": "Cor personalizada",
+      "sounds": "Tocar sons",
+      "done": "Concluído"
+    },
+    "speech": {
+      "hello1": "Oi!",
+      "hello2": "Olá!",
+      "bye1": "Tchau!",
+      "bye2": "Até mais!",
+      "boop1": "Bup!",
+      "boop2": "Hm?",
+      "boop3": "Oi!",
+      "giggle1": "Hihi!",
+      "giggle2": "Hihihi!",
+      "giggle3": "Hehe~",
+      "laugh1": "Hahaha!",
+      "laugh2": "Haha, para!",
+      "laugh3": "Que cócegas!",
+      "mercy1": "Piedade! Piedade!",
+      "mercy2": "Tá bom, eu desisto!",
+      "phew1": "Ufa!",
+      "phew2": "Ha, escapei!",
+      "petted1": "Ronrom~",
+      "petted2": "♥",
+      "petted3": "Hmm, que bom~",
+      "pushed1": "Opa!",
+      "pushed2": "Ei!",
+      "bonk1": "Ai!",
+      "bonk2": "Ui!",
+      "whee1": "Iupii!",
+      "whee2": "Lá vamos nós!",
+      "putMeDown1": "Me põe no chão!",
+      "annoyed1": "Ei!",
+      "annoyed2": "Tá bom, tá bom!",
+      "dizzy1": "×_×",
+      "dizzy2": "Que… tontura…",
+      "yawn1": "*bocejo*",
+      "yawn2": "Ah, oi!",
+      "renamed1": "{name}? Adorei!",
+      "recolored1": "Uau, que chique!"
     }
   }
 }

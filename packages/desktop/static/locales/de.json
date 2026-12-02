@@ -420,7 +420,8 @@
         "searcher": "Suche",
         "watcher": "Watcher",
         "spelling": "Rechtschreibung",
-        "custom css": "Benutzerdefiniertes CSS"
+        "custom css": "Benutzerdefiniertes CSS",
+        "buddy": "Desk Buddy"
       },
       "items": {
         "autoSave": "Den bearbeiteten Inhalt automatisch speichern",
@@ -490,7 +491,11 @@
         "imageRelativeDirectoryBase": "Wohin relative Bilder kopiert werden",
         "imageRelativeDirectoryName": "Der relative Bildordner-Name",
         "fileSortOrder": "Sortierreihenfolge für Dateien in geöffneten Ordnern: aufsteigend oder absteigend.",
-        "openedFilesInSidebar": "Ob geöffnete Dateien in der Seitenleiste angezeigt werden sollen."
+        "openedFilesInSidebar": "Ob geöffnete Dateien in der Seitenleiste angezeigt werden sollen.",
+        "deskBuddyVisible": "Den Desk-Buddy-Begleiter anzeigen",
+        "deskBuddyName": "Der Name des Desk Buddy",
+        "deskBuddyColor": "Die Hauptfarbe des Desk Buddy",
+        "deskBuddySounds": "Töne des Desk Buddy abspielen, wenn du mit ihm interagierst"
       }
     },
     "categories": {
@@ -500,7 +505,8 @@
       "spelling": "Rechtschreibung",
       "theme": "Design",
       "image": "Bild",
-      "keybindings": "Tastenkürzel"
+      "keybindings": "Tastenkürzel",
+      "buddy": "Desk Buddy"
     },
     "general": {
       "title": "Allgemein",
@@ -843,6 +849,17 @@
         "wordCompletion": "Wortvervollständigung vorschlagen",
         "wordCompletionDetail": "Zeigt beim Tippen längere Wörter aus dem Dokument, deinem Wörterbuch und einer englischen Wortliste an. Tab übernimmt, Pfeiltasten wählen aus, Esc schließt."
       }
+    },
+    "deskBuddy": {
+      "title": "Desk Buddy",
+      "hint": "Streichle, kitzle oder ziehe deinen Buddy herum. Rechtsklick auf ihn zum Anpassen, Rechtsklick auf die Seite zum Aus- oder Einblenden.",
+      "show": "Desk Buddy anzeigen",
+      "name": "Name",
+      "color": "Farbe",
+      "defaultColor": "Standard",
+      "customColor": "Eigene Farbe",
+      "sounds": "Töne abspielen",
+      "soundsNotes": "Kurze Zwitscherlaute, wenn du den Buddy anklickst, kitzelst oder streichelst. Von sich aus macht er keine Geräusche."
     }
   },
   "about": {
@@ -1097,6 +1114,59 @@
       "languageMissing": "Rechtschreibprüfungssprache fehlt {languageCode}",
       "switchError": "Rechtschreibprüfung-Wechselfehler für {languageCode}, {error}",
       "title": "Rechtschreibprüfung"
+    }
+  },
+  "deskBuddy": {
+    "menu": {
+      "title": "{name} - Desk Buddy",
+      "hide": "{name} ausblenden",
+      "show": "{name} anzeigen",
+      "customize": "{name} anpassen…"
+    },
+    "customize": {
+      "title": "{name} anpassen",
+      "name": "Name",
+      "color": "Farbe",
+      "customColor": "Eigene Farbe",
+      "sounds": "Töne abspielen",
+      "done": "Fertig"
+    },
+    "speech": {
+      "hello1": "Hallo!",
+      "hello2": "Hi, da bin ich!",
+      "bye1": "Tschüss!",
+      "bye2": "Bis bald!",
+      "boop1": "Stups!",
+      "boop2": "Hm?",
+      "boop3": "Hi!",
+      "giggle1": "Hihi!",
+      "giggle2": "Kicher!",
+      "giggle3": "Hihihi~",
+      "laugh1": "Hahaha!",
+      "laugh2": "Haha, hör auf!",
+      "laugh3": "Das kitzelt!",
+      "mercy1": "Gnade! Gnade!",
+      "mercy2": "Okay, okay, ich gebe auf!",
+      "phew1": "Puh!",
+      "phew2": "Ha, entkommen!",
+      "petted1": "Schnurr~",
+      "petted2": "♥",
+      "petted3": "Mmh, schön~",
+      "pushed1": "Huch!",
+      "pushed2": "Hey!",
+      "bonk1": "Autsch!",
+      "bonk2": "Au!",
+      "whee1": "Juhuu!",
+      "whee2": "Und hoch!",
+      "putMeDown1": "Lass mich runter!",
+      "annoyed1": "Hey!",
+      "annoyed2": "Ist ja gut!",
+      "dizzy1": "×_×",
+      "dizzy2": "So… schwindelig…",
+      "yawn1": "*gähn*",
+      "yawn2": "Oh, hallo!",
+      "renamed1": "{name}? Gefällt mir!",
+      "recolored1": "Ooh, schick!"
     }
   }
 }

@@ -73,6 +73,10 @@
   "customCss": "",
   "themeCustomizations": {},
   "animateThemeBackground": true,
+  "deskBuddyVisible": true,
+  "deskBuddyName": "Buddy",
+  "deskBuddyColor": "#6fc2a0",
+  "deskBuddySounds": true,
 
   "spellcheckerEnabled": true,
   "spellcheckerNoUnderline": false,

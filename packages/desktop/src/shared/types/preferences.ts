@@ -77,6 +77,10 @@ export interface IUserPreferences {
   autoNormalizeLineEndings?: boolean
   watcherUsePolling?: boolean
   treePathExcludePatterns?: string[]
+  deskBuddyVisible?: boolean
+  deskBuddyName?: string
+  deskBuddyColor?: string
+  deskBuddySounds?: boolean
   [key: string]: unknown
 }
 

@@ -420,7 +420,8 @@
         "searcher": "Arayıcı",
         "watcher": "İzleyici",
         "spelling": "Yazım",
-        "custom css": "Özel CSS"
+        "custom css": "Özel CSS",
+        "buddy": "Desk Buddy"
       },
       "items": {
         "autoSave": "Düzenlenen içeriği otomatik olarak kaydet",
@@ -490,7 +491,11 @@
         "plantumlServer": "PlantUML sunucu URL'si",
         "autoNormalizeLineEndings": "Dosyaları açarken yeni satır karakterlerini otomatik olarak normalleştir. Devre dışı bırakıldığında dosyalar olduğu gibi açılır.",
         "fileSortOrder": "Açık klasörlerdeki dosyaların sıralama düzeni: artan veya azalan.",
-        "openedFilesInSidebar": "Açık dosyaların kenar çubuğunda gösterilip gösterilmeyeceği."
+        "openedFilesInSidebar": "Açık dosyaların kenar çubuğunda gösterilip gösterilmeyeceği.",
+        "deskBuddyVisible": "Desk Buddy arkadaşını göster",
+        "deskBuddyName": "Desk Buddy'nin adı",
+        "deskBuddyColor": "Desk Buddy'nin ana rengi",
+        "deskBuddySounds": "Etkileşimde Desk Buddy seslerini çal"
       }
     },
     "categories": {
@@ -500,7 +505,8 @@
       "spelling": "Yazım",
       "theme": "Tema",
       "image": "Görsel",
-      "keybindings": "Kısayol Tuşları"
+      "keybindings": "Kısayol Tuşları",
+      "buddy": "Desk Buddy"
     },
     "general": {
       "title": "Genel",
@@ -843,6 +849,17 @@
         "wordCompletion": "Kelime tamamlama öner",
         "wordCompletionDetail": "Yazarken belgeden, sözlüğünüzden ve İngilizce kelime listesinden daha uzun kelimeler gösterir. Kabul etmek için Tab, seçmek için ok tuşları, kapatmak için Esc."
       }
+    },
+    "deskBuddy": {
+      "title": "Desk Buddy",
+      "hint": "Arkadaşını sev, gıdıkla ya da sürükle. Özelleştirmek için üzerine sağ tıkla; gizlemek ya da göstermek için sayfaya sağ tıkla.",
+      "show": "Desk Buddy'yi göster",
+      "name": "Ad",
+      "color": "Renk",
+      "defaultColor": "Varsayılan",
+      "customColor": "Özel renk",
+      "sounds": "Ses çal",
+      "soundsNotes": "Tıkladığında, gıdıkladığında ya da sevdiğinde kısa sesler çıkarır. Kendi kendine asla ses çıkarmaz."
     }
   },
   "about": {
@@ -1097,6 +1114,59 @@
       "languageMissing": "Yazım denetimi dili eksik {languageCode}",
       "switchError": "{languageCode} için yazım denetimi değiştirme hatası, {error}",
       "title": "Yazım Denetimi"
+    }
+  },
+  "deskBuddy": {
+    "menu": {
+      "title": "{name} - Desk Buddy",
+      "hide": "Gizle: {name}",
+      "show": "Göster: {name}",
+      "customize": "Özelleştir: {name}…"
+    },
+    "customize": {
+      "title": "Özelleştir: {name}",
+      "name": "Ad",
+      "color": "Renk",
+      "customColor": "Özel renk",
+      "sounds": "Ses çal",
+      "done": "Tamam"
+    },
+    "speech": {
+      "hello1": "Merhaba!",
+      "hello2": "Selam!",
+      "bye1": "Hoşça kal!",
+      "bye2": "Görüşürüz!",
+      "boop1": "Dıt!",
+      "boop2": "Hı?",
+      "boop3": "Selam!",
+      "giggle1": "Hihi!",
+      "giggle2": "Kıkır kıkır!",
+      "giggle3": "Hehe~",
+      "laugh1": "Hahaha!",
+      "laugh2": "Haha, dur!",
+      "laugh3": "Gıdıklanıyorum!",
+      "mercy1": "Aman! Aman!",
+      "mercy2": "Tamam tamam, pes ediyorum!",
+      "phew1": "Oh be!",
+      "phew2": "Ha, kaçtım!",
+      "petted1": "Mır~",
+      "petted2": "♥",
+      "petted3": "Mmm, güzel~",
+      "pushed1": "Hoppala!",
+      "pushed2": "Hey!",
+      "bonk1": "Of!",
+      "bonk2": "Ay!",
+      "whee1": "Yuppii!",
+      "whee2": "Uçuyoruz!",
+      "putMeDown1": "İndir beni!",
+      "annoyed1": "Hey!",
+      "annoyed2": "Tamam, tamam!",
+      "dizzy1": "×_×",
+      "dizzy2": "Başım… dönüyor…",
+      "yawn1": "*esner*",
+      "yawn2": "Aa, selam!",
+      "renamed1": "{name} mi? Bayıldım!",
+      "recolored1": "Vay, çok şık!"
     }
   }
 }
