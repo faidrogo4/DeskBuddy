@@ -214,6 +214,8 @@
     "ignoreWord": "Negeren",
     "noSuggestions": "Geen suggesties",
     "editDictionary": "Woordenboek bewerken...",
+    "closeOutList": "Deze lijst afsluiten ({count} open)",
+    "closeOutBeforeToday": "Alles vóór vandaag afsluiten ({count} open)",
     "sideBar": {
       "newFile": "Nieuw bestand",
       "newDirectory": "Nieuwe map",
@@ -267,7 +269,8 @@
   "checklist": {
     "progress": "{done} van {total} klaar · {percent}%",
     "complete": "Alles klaar · {total} van {total}",
-    "completed": "Voltooid"
+    "completed": "Voltooid",
+    "closedOut": "{count} afgesloten"
   },
   "search": {
     "searchPlaceholder": "Zoeken",

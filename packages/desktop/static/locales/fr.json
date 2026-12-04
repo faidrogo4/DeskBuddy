@@ -214,6 +214,8 @@
     "ignoreWord": "Ignorer",
     "noSuggestions": "Aucune suggestion",
     "editDictionary": "Modifier le dictionnaire...",
+    "closeOutList": "Clore cette liste ({count} ouvertes)",
+    "closeOutBeforeToday": "Clore tout ce qui précède aujourd'hui ({count} ouvertes)",
     "sideBar": {
       "newFile": "Nouveau fichier",
       "newDirectory": "Nouveau dossier",
@@ -267,7 +269,8 @@
   "checklist": {
     "progress": "{done} sur {total} faites · {percent}%",
     "complete": "Tout est fait · {total} sur {total}",
-    "completed": "Terminé"
+    "completed": "Terminé",
+    "closedOut": "{count} closes"
   },
   "search": {
     "searchPlaceholder": "Rechercher",

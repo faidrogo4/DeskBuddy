@@ -13,6 +13,8 @@ import {
 } from './menuItems'
 import spellcheckMenuBuilder, { buildMisspelledWordItems } from './spellcheck'
 import { getDeskBuddyMenuItem, type DeskBuddyMenuState } from './deskBuddy'
+import { getCloseOutMenuItems } from './checklist'
+import type { ChecklistMenuContext } from '@shared/types/ipc'
 import { t } from '../../i18n'
 import { isOsx } from '../../config'
 
@@ -70,7 +72,8 @@ export const showEditorContextMenu = (
   event: ContextMenuEvent,
   params: ContextMenuParams,
   isSpellcheckerEnabled: boolean,
-  deskBuddy?: DeskBuddyMenuState
+  deskBuddy?: DeskBuddyMenuState,
+  checklist?: ChecklistMenuContext | null
 ): void => {
   const {
     isEditable,
@@ -126,6 +129,11 @@ export const showEditorContextMenu = (
       }
       menu.append(new MenuItem(item))
     })
+    const closeOutItems = getCloseOutMenuItems(checklist ?? null)
+    if (closeOutItems.length) {
+      menu.append(new MenuItem(SEPARATOR))
+      for (const item of closeOutItems) menu.append(new MenuItem(item))
+    }
     if (deskBuddy) {
       menu.append(new MenuItem(SEPARATOR))
       menu.append(new MenuItem(getDeskBuddyMenuItem(deskBuddy)))

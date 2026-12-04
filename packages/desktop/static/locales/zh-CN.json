@@ -214,6 +214,8 @@
     "ignoreWord": "忽略",
     "noSuggestions": "无建议",
     "editDictionary": "编辑词典…",
+    "closeOutList": "结束此清单（{count} 项未完成）",
+    "closeOutBeforeToday": "结束今天之前的全部事项（{count} 项未完成）",
     "sideBar": {
       "newFile": "新建文件",
       "newDirectory": "新建目录",
@@ -267,7 +269,8 @@
   "checklist": {
     "progress": "已完成 {done} / {total} · {percent}%",
     "complete": "全部完成 · {total} / {total}",
-    "completed": "已完成"
+    "completed": "已完成",
+    "closedOut": "已结束 {count} 项"
   },
   "search": {
     "searchPlaceholder": "搜索",

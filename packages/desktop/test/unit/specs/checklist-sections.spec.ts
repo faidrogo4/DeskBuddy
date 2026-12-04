@@ -33,7 +33,7 @@ describe('checklist sections', () => {
     container.innerHTML = list(
       item('a', false) + item('b', true, list(item('b1', true) + item('b2', false))) + item('c', false)
     )
-    expect(countChecklist(root())).toEqual({ done: 2, total: 5 })
+    expect(countChecklist(root())).toEqual({ done: 2, total: 5, closed: 0 })
   })
 
   it('labels the outermost list with its progress and leaves nested lists plain', () => {
@@ -83,5 +83,32 @@ describe('checklist sections', () => {
     expect(root().getAttributeNames().filter((name) => name.startsWith('data-checklist'))).toEqual([])
     expect(root().getAttribute('style') ?? '').toBe('')
     expect(root().querySelector('[data-checklist-first-done]')).toBeNull()
+  })
+})
+
+describe('closed-out items', () => {
+  const closed = (text: string): string =>
+    `<li class="mu-task-list-item mu-task-list-item-closed"><input class="mu-task-list-checkbox" type="checkbox"><p class="mu-paragraph">${text}</p></li>`
+  const withClosedOut: ChecklistLabels = { ...labels, closedOut: (count) => `${count} closed` }
+
+  it('leaves closed items out of the progress and names them', () => {
+    container.innerHTML = list(item('a', true) + item('b', false) + closed('c') + closed('d'))
+    expect(countChecklist(root())).toEqual({ done: 1, total: 2, closed: 2 })
+    decorateChecklists(container, withClosedOut)
+    expect(root().getAttribute('data-checklist-progress')).toBe('1/2 50% · 2 closed')
+  })
+
+  it('marks a list complete once everything left open is checked', () => {
+    container.innerHTML = list(item('a', true) + closed('b'))
+    decorateChecklists(container, withClosedOut)
+    expect(root().getAttribute('data-checklist-progress')).toBe('all 1 · 1 closed')
+    expect(root().hasAttribute('data-checklist-complete')).toBe(true)
+  })
+
+  it('labels a list that is all closed out', () => {
+    container.innerHTML = list(closed('a') + closed('b'))
+    decorateChecklists(container, withClosedOut)
+    expect(root().getAttribute('data-checklist-progress')).toBe('2 closed')
+    expect(root().hasAttribute('data-checklist-complete')).toBe(false)
   })
 })

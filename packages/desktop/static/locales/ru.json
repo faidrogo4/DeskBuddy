@@ -214,6 +214,8 @@
     "ignoreWord": "Пропустить",
     "noSuggestions": "Нет вариантов",
     "editDictionary": "Редактировать словарь...",
+    "closeOutList": "Закрыть этот список (открыто: {count})",
+    "closeOutBeforeToday": "Закрыть всё до сегодняшнего дня (открыто: {count})",
     "sideBar": {
       "newFile": "Новый файл",
       "newDirectory": "Новая папка",
@@ -267,7 +269,8 @@
   "checklist": {
     "progress": "Выполнено {done} из {total} · {percent}%",
     "complete": "Всё готово · {total} из {total}",
-    "completed": "Выполнено"
+    "completed": "Выполнено",
+    "closedOut": "закрыто: {count}"
   },
   "search": {
     "searchPlaceholder": "Поиск",

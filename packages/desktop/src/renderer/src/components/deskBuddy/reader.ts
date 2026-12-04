@@ -7,6 +7,7 @@ import type { ChecklistItemInfo, DocumentSnapshot, TargetRef } from './commentar
 
 const TASK_LIST = '.mu-task-list'
 const TASK_ITEM = 'li.mu-task-list-item'
+const CLOSED_ITEM = 'mu-task-list-item-closed'
 const HEADING = '.mu-atx-heading, .mu-setext-heading'
 const CODE_BLOCK = 'pre.mu-code-block'
 const TABLE = 'figure.mu-table'
@@ -54,7 +55,7 @@ export const readableText = (element: Element): string => {
 const isChecked = (item: Element): boolean =>
   !!item.querySelector(':scope > .mu-task-list-checkbox.mu-checkbox-checked')
 
-const itemTextElement = (item: Element): Element =>
+export const itemTextElement = (item: Element): Element =>
   item.querySelector(':scope > .mu-paragraph .mu-paragraph-content') ?? item
 
 const outermostLists = (root: Element): Element[] =>
@@ -62,7 +63,9 @@ const outermostLists = (root: Element): Element[] =>
     (list) => !list.parentElement?.closest(TASK_LIST)
   )
 
-const listItems = (list: Element): Element[] => Array.from(list.querySelectorAll(TASK_ITEM))
+/** A list's items, nested ones included, leaving out items closed out with `- [-]`. */
+const listItems = (list: Element): Element[] =>
+  Array.from(list.querySelectorAll(TASK_ITEM)).filter((item) => !item.classList.contains(CLOSED_ITEM))
 
 /** Every checklist item in the document, in order, for spotting checks and unchecks. */
 export const readChecklistItems = (root: Element): ChecklistItemInfo[] =>
@@ -94,7 +97,8 @@ export const readDocument = (root: HTMLElement): ReadResult => {
         checked: isChecked(item)
       }))
       const done = items.filter((item) => item.checked).length
-      return { items, done, total: items.length, visible: visible(list) }
+      // A list that is all closed out has nothing to talk about.
+      return { items, done, total: items.length, visible: items.length > 0 && visible(list) }
     }),
     headings: headings.map((heading) => ({
       level: Number(heading.tagName.slice(1)) || 1,

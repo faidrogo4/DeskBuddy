@@ -118,6 +118,9 @@ export interface ITableState {
 
 export interface ITaskListItemMeta {
     checked: boolean;
+    // Closed out: left unfinished on purpose (`- [-]`). Absent rather than
+    // `false` on open items, so ordinary task states are unchanged.
+    closed?: boolean;
     orderMarker?: string; // e.g. "1.", "007.", "10)"
 }
 

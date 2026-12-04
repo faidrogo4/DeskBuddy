@@ -214,6 +214,8 @@
     "ignoreWord": "忽略",
     "noSuggestions": "沒有建議",
     "editDictionary": "編輯字典…",
+    "closeOutList": "結束此清單（{count} 項未完成）",
+    "closeOutBeforeToday": "結束今天之前的所有事項（{count} 項未完成）",
     "sideBar": {
       "newFile": "新建檔案",
       "newDirectory": "新建資料夾",
@@ -267,7 +269,8 @@
   "checklist": {
     "progress": "已完成 {done} / {total} · {percent}%",
     "complete": "全部完成 · {total} / {total}",
-    "completed": "已完成"
+    "completed": "已完成",
+    "closedOut": "已結束 {count} 項"
   },
   "search": {
     "searchPlaceholder": "搜尋",

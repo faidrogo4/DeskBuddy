@@ -12,24 +12,37 @@
 const TASK_LIST = '.mu-task-list'
 const TASK_ITEM = 'li.mu-task-list-item'
 const CHECKED = 'mu-checkbox-checked'
+/** An item closed out with `- [-]`: kept in the list but not counted toward it. */
+const CLOSED = 'mu-task-list-item-closed'
 
 export interface ChecklistLabels {
   progress: (done: number, total: number, percent: number) => string
   complete: (total: number) => string
   completed: string
+  /** Appended to the progress when some items are closed out. */
+  closedOut?: (count: number) => string
 }
 
 const isChecked = (item: Element): boolean =>
   !!item.querySelector(`:scope > .mu-task-list-checkbox.${CHECKED}`)
 
-/** Every task item inside `list`, sub-items included, and how many are checked. */
-export const countChecklist = (list: Element): { done: number; total: number } => {
-  const items = list.querySelectorAll(TASK_ITEM)
+/**
+ * The task items inside `list`, sub-items included: how many count toward it,
+ * how many of those are checked, and how many are closed out.
+ */
+export const countChecklist = (list: Element): { done: number; total: number; closed: number } => {
   let done = 0
-  items.forEach((item) => {
+  let total = 0
+  let closed = 0
+  list.querySelectorAll(TASK_ITEM).forEach((item) => {
+    if (item.classList.contains(CLOSED)) {
+      closed++
+      return
+    }
+    total++
     if (isChecked(item)) done++
   })
-  return { done, total: items.length }
+  return { done, total, closed }
 }
 
 const setAttr = (el: Element, name: string, value: string | null): void => {
@@ -60,10 +73,12 @@ export const decorateChecklists = (container: Element, labels: ChecklistLabels):
       clear(list)
       return
     }
-    const { done, total } = countChecklist(list)
+    const { done, total, closed } = countChecklist(list)
     const percent = total ? Math.round((done / total) * 100) : 0
     const complete = total > 0 && done === total
-    setAttr(list, 'data-checklist-progress', complete ? labels.complete(total) : labels.progress(done, total, percent))
+    let label = complete ? labels.complete(total) : labels.progress(done, total, percent)
+    if (closed && labels.closedOut) label = total ? `${label} · ${labels.closedOut(closed)}` : labels.closedOut(closed)
+    setAttr(list, 'data-checklist-progress', label)
     setAttr(list, 'data-checklist-complete', complete ? '' : null)
     setVar(list, '--checklist-progress', `${percent}%`)
     setVar(list, '--checklist-done-label', JSON.stringify(labels.completed))

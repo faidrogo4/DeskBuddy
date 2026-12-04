@@ -214,6 +214,8 @@
     "ignoreWord": "무시",
     "noSuggestions": "추천 단어 없음",
     "editDictionary": "사전 편집...",
+    "closeOutList": "이 목록 마감 (미완료 {count}개)",
+    "closeOutBeforeToday": "오늘 이전 항목 모두 마감 (미완료 {count}개)",
     "sideBar": {
       "newFile": "새 파일",
       "newDirectory": "새 디렉터리",
@@ -267,7 +269,8 @@
   "checklist": {
     "progress": "{total}개 중 {done}개 완료 · {percent}%",
     "complete": "모두 완료 · {total}개 중 {total}개",
-    "completed": "완료됨"
+    "completed": "완료됨",
+    "closedOut": "{count}개 마감됨"
   },
   "search": {
     "searchPlaceholder": "검색",

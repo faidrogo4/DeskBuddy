@@ -120,6 +120,7 @@ import { ScriptedCommentator } from './commentary/scripted'
 import type { FileInfo } from './commentary/types'
 import { findActiveEditor, readDocument } from './reader'
 import { ChecklistWatcher } from './watch'
+import { greetWithToday } from './greeting'
 
 /** Screen px per sprite pixel. */
 const CELL = 4
@@ -469,10 +470,42 @@ const hide = (): void => {
 
 // Settings arrive from the main process after mount. Until then nothing is
 // shown, so a buddy the user hid doesn't flash up and wave goodbye at launch.
+// At launch, once the restored tabs have settled, the buddy walks through
+// what's open today.
+const GREETING_DELAY_MS = ARRIVAL_GRACE_MS + 600
+let greetingTimer: ReturnType<typeof setTimeout> | null = null
+
+const greetLater = (): void => {
+  greetingTimer = setTimeout(() => {
+    greetingTimer = null
+    if (!brain) return
+    greetWithToday({
+      brain,
+      size: { width: WIDTH, height: HEIGHT },
+      bounds: readBounds,
+      highlight,
+      enabled: () =>
+        present.value && phase.value !== 'leaving' && commentaryEnabled.value && !customizing.value,
+      tabs: () => editorStore.tabs.map((tab) => ({ id: tab.id, name: tab.filename, markdown: tab.markdown })),
+      activeId: () => activeFile.value?.id ?? null,
+      switchTo: (id) => {
+        const tab = editorStore.tabs.find((entry) => entry.id === id)
+        if (!tab || editorStore.splitView) return false
+        // Counts as part of arriving, so the switch itself isn't commented on.
+        shownAt = performance.now()
+        editorStore.UPDATE_CURRENT_FILE(tab)
+        return true
+      }
+    })
+  }, GREETING_DELAY_MS)
+}
+
 watch(
   preferencesLoaded,
   (loaded) => {
-    if (loaded && deskBuddyVisible.value) show(true)
+    if (!loaded || !deskBuddyVisible.value) return
+    show(true)
+    greetLater()
   },
   { immediate: true }
 )
@@ -522,6 +555,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
   stopLoop()
   clearPhaseTimer()
+  if (greetingTimer) clearTimeout(greetingTimer)
   checklistWatcher?.stop()
   director?.dispose()
   window.removeEventListener('pointermove', onWindowPointerMove, true)

@@ -23,6 +23,9 @@ export type ListItemToken = Tokens.ListItem & {
     listItemType: 'order' | 'bullet' | 'task';
     bulletMarkerOrDelimiter: '.' | ')' | '*' | '+' | '-' | '';
     orderMarker?: string;
+    // `[-]`: a task closed out unfinished. marked doesn't know this marker,
+    // so `normalizeEmptyTaskItem` sets it.
+    closed?: boolean;
 };
 
 export type ListToken = Tokens.List & {

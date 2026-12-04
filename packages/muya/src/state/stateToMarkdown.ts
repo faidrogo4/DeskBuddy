@@ -660,7 +660,7 @@ export default class ExportMarkdown {
         //  I don't know how to combine tabs and spaces and it seems not specified, so work for another day.
 
         if (name === 'task-list-item')
-            itemMarker += state.meta.checked ? '[x] ' : '[ ] ';
+            itemMarker += state.meta.closed ? '[-] ' : state.meta.checked ? '[x] ' : '[ ] ';
 
         if (!children.length)
             return `${indent}${itemMarker}\n`;
