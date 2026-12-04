@@ -495,7 +495,8 @@
         "deskBuddyVisible": "Desk Buddy コンパニオンを表示",
         "deskBuddyName": "Desk Buddy の名前",
         "deskBuddyColor": "Desk Buddy のメインカラー",
-        "deskBuddySounds": "操作したときに Desk Buddy のサウンドを再生"
+        "deskBuddySounds": "操作したときに Desk Buddy のサウンドを再生",
+        "deskBuddyCommentary": "ファイルの切り替えや項目のチェックなど、操作に Desk Buddy が反応する"
       }
     },
     "categories": {
@@ -859,7 +860,9 @@
       "defaultColor": "デフォルト",
       "customColor": "カスタムカラー",
       "sounds": "サウンドを再生",
-      "soundsNotes": "クリック、くすぐり、なでたときに短い鳴き声を出します。自分から音を出すことはありません。"
+      "soundsNotes": "クリック、くすぐり、なでたときに短い鳴き声を出します。自分から音を出すことはありません。",
+      "commentary": "操作にコメントする",
+      "commentaryNotes": "ファイルを切り替えたり項目にチェックを入れたりすると、Buddy が指さしたり反応したりします。"
     }
   },
   "about": {

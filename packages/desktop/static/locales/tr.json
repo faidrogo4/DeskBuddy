@@ -495,7 +495,8 @@
         "deskBuddyVisible": "Desk Buddy arkadaşını göster",
         "deskBuddyName": "Desk Buddy'nin adı",
         "deskBuddyColor": "Desk Buddy'nin ana rengi",
-        "deskBuddySounds": "Etkileşimde Desk Buddy seslerini çal"
+        "deskBuddySounds": "Etkileşimde Desk Buddy seslerini çal",
+        "deskBuddyCommentary": "Desk Buddy'nin dosya değiştirme veya madde işaretleme gibi yaptıklarına tepki vermesine izin ver"
       }
     },
     "categories": {
@@ -859,7 +860,9 @@
       "defaultColor": "Varsayılan",
       "customColor": "Özel renk",
       "sounds": "Ses çal",
-      "soundsNotes": "Tıkladığında, gıdıkladığında ya da sevdiğinde kısa sesler çıkarır. Kendi kendine asla ses çıkarmaz."
+      "soundsNotes": "Tıkladığında, gıdıkladığında ya da sevdiğinde kısa sesler çıkarır. Kendi kendine asla ses çıkarmaz.",
+      "commentary": "Yaptıklarına yorum yap",
+      "commentaryNotes": "Dosya değiştirdiğinde ya da madde işaretlediğinde Buddy bir şeyleri gösterir ve tepki verir."
     }
   },
   "about": {

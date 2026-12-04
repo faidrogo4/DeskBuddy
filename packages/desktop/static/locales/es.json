@@ -495,7 +495,8 @@
         "deskBuddyVisible": "Mostrar el compañero Desk Buddy",
         "deskBuddyName": "El nombre del Desk Buddy",
         "deskBuddyColor": "El color principal del Desk Buddy",
-        "deskBuddySounds": "Reproducir los sonidos del Desk Buddy al interactuar con él"
+        "deskBuddySounds": "Reproducir los sonidos del Desk Buddy al interactuar con él",
+        "deskBuddyCommentary": "Permitir que el Desk Buddy reaccione a lo que haces, como cambiar de archivo o marcar tareas"
       }
     },
     "categories": {
@@ -859,7 +860,9 @@
       "defaultColor": "Predeterminado",
       "customColor": "Color personalizado",
       "sounds": "Reproducir sonidos",
-      "soundsNotes": "Pequeños sonidos al hacer clic, cosquillas o caricias. Nunca hace ruido por sí solo."
+      "soundsNotes": "Pequeños sonidos al hacer clic, cosquillas o caricias. Nunca hace ruido por sí solo.",
+      "commentary": "Comentar lo que haces",
+      "commentaryNotes": "Buddy señala cosas y reacciona cuando cambias de archivo o marcas tareas."
     }
   },
   "about": {

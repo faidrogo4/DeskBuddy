@@ -1,5 +1,5 @@
 import { PointerTrail } from './gestures'
-import { DEFAULT_POSE, type EmoteKind, type Pose } from './sprites'
+import { DEFAULT_POSE, type EmoteKind, type Pose, type PropKind } from './sprites'
 
 // The buddy's behavior and physics, free of the DOM so it can be driven by a
 // fake clock in tests. The world is a 2.5D floor: (x, y) is where the feet
@@ -58,6 +58,26 @@ export type SpeechKind =
 
 export type SoundKind = 'boop' | 'giggle' | 'laugh' | 'purr' | 'whee' | 'bonk' | 'yawn' | 'huff' | 'pop'
 
+/** A body-language move the buddy holds for a while during a performance. */
+export type Gesture = 'point' | 'cheer' | 'shrug' | 'think' | 'wave'
+
+/**
+ * One step of a performance: a short scripted sequence the buddy plays out,
+ * such as running over to a checklist and pointing at it. Steps run in order;
+ * `face`, `say`, `wear`, `sound` and `cue` take no time. Anything the user does to the
+ * buddy (pressing, shoving, tickling, typing) cuts a performance short.
+ */
+export type Step =
+  | { do: 'goto'; to: Point }
+  | { do: 'face'; toward: Point }
+  | { do: 'gesture'; gesture: Gesture; ms: number; toward?: Point }
+  | { do: 'say'; text: string; ms?: number }
+  | { do: 'wear'; prop: PropKind | null; ms?: number }
+  | { do: 'sound'; sound: SoundKind }
+  | { do: 'wait'; ms: number }
+  /** Calls `fn` when reached, for effects outside the buddy (like highlighting what it points at). */
+  | { do: 'cue'; fn: () => void }
+
 export interface BuddyView {
   /** Feet position in window px. */
   x: number
@@ -73,7 +93,7 @@ export interface BuddyView {
   scaleX: number
   scaleY: number
   /** `seq` changes whenever a new line starts, so the view can pick a fresh wording. */
-  speech: { kind: SpeechKind; seq: number } | null
+  speech: { kind: SpeechKind | null; text: string | null; seq: number } | null
   emote: EmoteKind | null
   /** 1 on the floor, shrinking as the buddy rises. */
   shadowScale: number
@@ -94,6 +114,8 @@ export interface BuddyBrainOptions {
 }
 
 const WALK_SPEED = 0.045
+/** Speed when a performance sends the buddy somewhere: a scamper, not a stroll. */
+const RUN_SPEED = 0.32
 const GRAVITY = 0.0028
 /** Fraction of ground speed kept per ms while sliding. */
 const FRICTION = 0.0045
@@ -176,7 +198,20 @@ export class BuddyBrain {
   private glanceX: -1 | 0 | 1 = 0
   private glanceUntil = 0
 
-  private speechState: { kind: SpeechKind; seq: number; since: number; until: number } | null = null
+  private speechState: {
+    kind: SpeechKind | null
+    text: string | null
+    seq: number
+    since: number
+    until: number
+  } | null = null
+
+  private steps: Step[] = []
+  private stepStarted = false
+  private stepDeadline = 0
+  private walkSpeed = WALK_SPEED
+  private gestureState: { gesture: Gesture; until: number } | null = null
+  private propState: { prop: PropKind; until: number } | null = null
   private speechSeq = 0
   private emoteState: { kind: EmoteKind; until: number } | null = null
   private readonly soundQueue: SoundKind[] = []
@@ -243,6 +278,7 @@ export class BuddyBrain {
   /** Primary button pressed on the buddy. */
   pointerDown(px: number, py: number, now: number): void {
     this.noteActivity(now)
+    this.cancelPerformance()
     this.press = {
       x: px,
       y: py,
@@ -319,6 +355,7 @@ export class BuddyBrain {
   keyActivity(now: number): void {
     this.lastInputAt = now
     this.lastTypingAt = now
+    this.cancelPerformance()
     if (this.activity === 'walk') {
       this.activity = 'idle'
       this.target = null
@@ -338,6 +375,7 @@ export class BuddyBrain {
   /** Waves goodbye; the view hides the buddy once this has played. */
   farewell(now: number): void {
     this.press = null
+    this.cancelPerformance()
     this.activity = 'idle'
     this.target = null
     this.setReaction('wave', now, 900)
@@ -353,6 +391,41 @@ export class BuddyBrain {
     this.say(kind, now, 2200, true)
     this.emote('sparkle', now, 900)
     this.sound('boop', now)
+  }
+
+  /**
+   * Plays `steps`, replacing any performance in progress. Returns false, doing
+   * nothing, while the user is holding or has just thrown the buddy.
+   */
+  perform(steps: Step[], now: number): boolean {
+    if (this.press || this.activity === 'held' || this.activity === 'airborne') return false
+    this.cancelPerformance()
+    if (this.activity === 'sleep' || this.activity === 'sit') this.activity = 'idle'
+    this.wakeAt = 0
+    this.reaction = 'none'
+    this.steps = [...steps]
+    this.runSteps(now)
+    return true
+  }
+
+  cancelPerformance(): void {
+    if (this.steps.length && this.activity === 'walk') {
+      this.activity = 'idle'
+      this.target = null
+    }
+    this.steps = []
+    this.stepStarted = false
+    this.gestureState = null
+    this.walkSpeed = WALK_SPEED
+  }
+
+  get performing(): boolean {
+    return this.steps.length > 0
+  }
+
+  /** Whether the user typed within the last `ms`. */
+  typedWithin(ms: number, now: number): boolean {
+    return now - this.lastTypingAt < ms
   }
 
   // -------------------------------------------------------------------------
@@ -380,6 +453,7 @@ export class BuddyBrain {
     this.pet = Math.max(0, this.pet - dt * 0.03)
 
     if (this.activity === 'walk') this.walk(dt, now)
+    if (this.steps.length) this.runSteps(now)
     if (this.activity === 'sit' && now >= this.activityUntil) this.activity = 'idle'
     if (this.activity === 'sleep' && this.wakeAt && now >= this.wakeAt) this.wake(now)
 
@@ -390,6 +464,7 @@ export class BuddyBrain {
       this.reaction === 'none' &&
       !this.hovering &&
       !this.press &&
+      !this.steps.length &&
       now >= this.nextDecisionAt
     ) {
       this.decide(now)
@@ -409,6 +484,7 @@ export class BuddyBrain {
       else if (this.reaction === 'laugh') tilt += Math.sin(now / 30) * 8
       else if (this.reaction === 'mercy') tilt += Math.sin(now / 25) * 10
       else if (this.reaction === 'dizzy') tilt += Math.sin(now / 180) * 10
+      else if (this.gestureAt(now) === 'cheer') tilt += Math.sin(now / 60) * 6
     }
     const breathing = this.calm || this.activity !== 'idle' ? 0 : Math.sin(now / 650) * 0.025
     const squash = this.calm ? 0 : this.squash
@@ -424,7 +500,7 @@ export class BuddyBrain {
       scaleY: 1 - squash + breathing,
       speech:
         this.speechState && now < this.speechState.until
-          ? { kind: this.speechState.kind, seq: this.speechState.seq }
+          ? { kind: this.speechState.kind, text: this.speechState.text, seq: this.speechState.seq }
           : null,
       emote:
         this.emoteState && now < this.emoteState.until
@@ -467,6 +543,7 @@ export class BuddyBrain {
       this.reaction === 'none' &&
       !this.press &&
       !this.hovering &&
+      !this.steps.length &&
       this.z === 0 &&
       this.vx === 0 &&
       this.vy === 0 &&
@@ -578,12 +655,13 @@ export class BuddyBrain {
     const dx = target.x - this.x
     const dy = target.y - this.y
     const distance = Math.hypot(dx, dy)
-    const step = WALK_SPEED * dt
+    const step = this.walkSpeed * dt
     if (distance <= step) {
       this.x = target.x
       this.y = target.y
       this.target = null
       this.activity = 'idle'
+      this.walkSpeed = WALK_SPEED
       this.nextDecisionAt = now + 2500 + this.random() * 5000
       return
     }
@@ -670,6 +748,9 @@ export class BuddyBrain {
       this.push(v.vx, v.vy, speed, now)
       return
     }
+    // A pointer drifting over a buddy mid-performance (say, on its way to a
+    // checkbox the buddy is pointing at) shouldn't derail it.
+    if (this.steps.length) return
     if (this.activity === 'walk') {
       this.activity = 'idle'
       this.target = null
@@ -690,6 +771,7 @@ export class BuddyBrain {
   }
 
   private push(vx: number, vy: number, speed: number, now: number): void {
+    this.cancelPerformance()
     const strength = Math.min(speed, MAX_THROW) * 0.8
     this.vx = (vx / speed) * strength
     this.vy = (vy / speed) * strength * 0.6
@@ -717,6 +799,7 @@ export class BuddyBrain {
     if (!brisk) {
       this.pet += travelled
       if (this.pet > 120) {
+        this.cancelPerformance()
         this.setReaction('petted', now, 1200)
         this.emote('heart', now, 1000)
         this.say('petted', now, 1600)
@@ -726,6 +809,7 @@ export class BuddyBrain {
   }
 
   private reactToTickle(now: number): void {
+    this.cancelPerformance()
     if (this.activity === 'walk' || this.activity === 'sit') {
       this.activity = 'idle'
       this.target = null
@@ -809,7 +893,99 @@ export class BuddyBrain {
       }
       if (current.kind !== kind && now - current.since < 500) return
     }
-    this.speechState = { kind, seq: ++this.speechSeq, since: now, until: now + duration }
+    this.speechState = { kind, text: null, seq: ++this.speechSeq, since: now, until: now + duration }
+  }
+
+  /** A line of the buddy's own words, shown for long enough to read. */
+  private sayLine(text: string, now: number, duration?: number): void {
+    const ms = duration ?? clamp(1600 + text.length * 50, 2000, 5500)
+    this.speechState = { kind: null, text, seq: ++this.speechSeq, since: now, until: now + ms }
+  }
+
+  private gestureAt(now: number): Gesture | null {
+    return this.gestureState && now < this.gestureState.until ? this.gestureState.gesture : null
+  }
+
+  private runSteps(now: number): void {
+    for (let step = this.steps[0]; step; step = this.steps[0]) {
+      if (!this.stepStarted) {
+        this.stepStarted = true
+        this.startStep(step, now)
+      }
+      if (!this.stepDone(step, now)) return
+      this.steps.shift()
+      this.stepStarted = false
+    }
+  }
+
+  private startStep(step: Step, now: number): void {
+    switch (step.do) {
+      case 'goto': {
+        if (this.calm) return
+        const limits = this.limits()
+        const to = {
+          x: clamp(step.to.x, limits.minX, limits.maxX),
+          y: clamp(step.to.y, limits.minY, limits.maxY)
+        }
+        this.target = to
+        this.activity = 'walk'
+        this.walkSpeed = RUN_SPEED
+        this.stepDeadline = now + Math.hypot(to.x - this.x, to.y - this.y) / RUN_SPEED + 1500
+        return
+      }
+      case 'face':
+        this.faceToward(step.toward)
+        return
+      case 'gesture':
+        if (step.toward) this.faceToward(step.toward)
+        this.gestureState = { gesture: step.gesture, until: now + step.ms }
+        if (step.gesture === 'cheer') {
+          if (this.z === 0 && !this.calm) this.vz = 0.4
+          this.emote('sparkle', now, 900)
+        } else if (step.gesture === 'think') {
+          this.emote('question', now, Math.min(step.ms, 1500))
+        }
+        return
+      case 'say':
+        this.sayLine(step.text, now, step.ms)
+        return
+      case 'wear':
+        this.propState = step.prop
+          ? { prop: step.prop, until: step.ms ? now + step.ms : Infinity }
+          : null
+        return
+      case 'sound':
+        this.sound(step.sound, now)
+        return
+      case 'cue':
+        step.fn()
+        return
+      case 'wait':
+        this.stepDeadline = now + step.ms
+    }
+  }
+
+  private stepDone(step: Step, now: number): boolean {
+    switch (step.do) {
+      case 'goto':
+        if (this.activity === 'walk' && now < this.stepDeadline) return false
+        if (this.activity === 'walk') {
+          this.activity = 'idle'
+          this.target = null
+          this.walkSpeed = WALK_SPEED
+        }
+        return true
+      case 'gesture':
+        return this.gestureAt(now) === null
+      case 'wait':
+        return now >= this.stepDeadline
+      default:
+        return true
+    }
+  }
+
+  private faceToward(point: Point): void {
+    if (Math.abs(point.x - this.x) > 2) this.facing = point.x > this.x ? 1 : -1
   }
 
   private emote(kind: EmoteKind, now: number, duration: number): void {
@@ -873,6 +1049,44 @@ export class BuddyBrain {
         if (this.hovering) pose.mouth = 'smile'
         break
     }
+
+    switch (this.gestureAt(now)) {
+      case 'point':
+        pose.arms = 'point'
+        pose.eyes = 'open'
+        pose.lookX = 1
+        pose.lookY = 0
+        pose.mouth = 'smile'
+        break
+      case 'cheer':
+        pose.arms = 'up'
+        pose.eyes = 'happy'
+        pose.mouth = 'laugh'
+        pose.blush = true
+        pose.antennaPhase = fastFlip
+        break
+      case 'shrug':
+        pose.arms = 'shrug'
+        pose.eyes = 'lidded'
+        pose.lookX = 0
+        pose.mouth = 'wobble'
+        break
+      case 'think':
+        pose.eyes = 'open'
+        pose.lookX = 1
+        pose.lookY = -1
+        pose.mouth = 'flat'
+        break
+      case 'wave':
+        pose.arms = 'wave'
+        pose.armPhase = (Math.floor(now / 220) % 2) as 0 | 1
+        pose.eyes = 'happy'
+        pose.mouth = 'smile'
+        break
+      case null:
+        break
+    }
+    if (this.propState && now < this.propState.until) pose.prop = this.propState.prop
 
     switch (this.reaction) {
       case 'curious':

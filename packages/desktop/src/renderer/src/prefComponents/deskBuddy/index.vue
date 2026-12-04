@@ -52,6 +52,12 @@
       :bool="deskBuddySounds"
       :on-change="(value) => onChange('deskBuddySounds', value)"
     />
+    <Bool
+      :description="t('preferences.deskBuddy.commentary')"
+      :notes="t('preferences.deskBuddy.commentaryNotes')"
+      :bool="deskBuddyCommentary"
+      :on-change="(value) => onChange('deskBuddyCommentary', value)"
+    />
   </div>
 </template>
 
@@ -77,7 +83,7 @@ import ColorSwatchRow from '../theme/ColorSwatchRow.vue'
 
 const { t } = useI18n()
 const preferencesStore = usePreferencesStore()
-const { deskBuddyVisible, deskBuddyName, deskBuddyColor, deskBuddySounds } =
+const { deskBuddyVisible, deskBuddyName, deskBuddyColor, deskBuddySounds, deskBuddyCommentary } =
   storeToRefs(preferencesStore)
 
 const name = computed(() => normalizeBuddyName(deskBuddyName.value))

@@ -495,7 +495,8 @@
         "deskBuddyVisible": "Show the desk buddy companion",
         "deskBuddyName": "The desk buddy's name",
         "deskBuddyColor": "The desk buddy's main color",
-        "deskBuddySounds": "Play the desk buddy's sounds when you interact with it"
+        "deskBuddySounds": "Play the desk buddy's sounds when you interact with it",
+        "deskBuddyCommentary": "Let the desk buddy react to what you do, like switching files or checking off items"
       }
     },
     "categories": {
@@ -859,7 +860,9 @@
       "defaultColor": "Default",
       "customColor": "Custom color",
       "sounds": "Play sounds",
-      "soundsNotes": "Short chirps when you click, tickle or pet the buddy. It never makes sounds on its own."
+      "soundsNotes": "Short chirps when you click, tickle or pet the buddy. It never makes sounds on its own.",
+      "commentary": "Comment on what you do",
+      "commentaryNotes": "Buddy points things out and reacts when you switch files or check items off."
     }
   },
   "about": {

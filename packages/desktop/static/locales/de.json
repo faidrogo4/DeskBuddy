@@ -495,7 +495,8 @@
         "deskBuddyVisible": "Den Desk-Buddy-Begleiter anzeigen",
         "deskBuddyName": "Der Name des Desk Buddy",
         "deskBuddyColor": "Die Hauptfarbe des Desk Buddy",
-        "deskBuddySounds": "Töne des Desk Buddy abspielen, wenn du mit ihm interagierst"
+        "deskBuddySounds": "Töne des Desk Buddy abspielen, wenn du mit ihm interagierst",
+        "deskBuddyCommentary": "Den Desk Buddy auf deine Aktionen reagieren lassen, etwa Dateiwechsel oder abgehakte Punkte"
       }
     },
     "categories": {
@@ -859,7 +860,9 @@
       "defaultColor": "Standard",
       "customColor": "Eigene Farbe",
       "sounds": "Töne abspielen",
-      "soundsNotes": "Kurze Zwitscherlaute, wenn du den Buddy anklickst, kitzelst oder streichelst. Von sich aus macht er keine Geräusche."
+      "soundsNotes": "Kurze Zwitscherlaute, wenn du den Buddy anklickst, kitzelst oder streichelst. Von sich aus macht er keine Geräusche.",
+      "commentary": "Kommentiert, was du tust",
+      "commentaryNotes": "Buddy zeigt auf Dinge und reagiert, wenn du die Datei wechselst oder Punkte abhakst."
     }
   },
   "about": {

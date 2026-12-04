@@ -8,7 +8,18 @@
  * color directly; `highlight` and `shade` are derived from it, the rest are
  * fixed so the face stays readable on any body color.
  */
-export type PixelRole = 'body' | 'highlight' | 'shade' | 'ink' | 'blush' | 'tongue' | 'drop'
+export type PixelRole =
+  | 'body'
+  | 'highlight'
+  | 'shade'
+  | 'ink'
+  | 'blush'
+  | 'tongue'
+  | 'drop'
+  | 'hat'
+  | 'hatStripe'
+  | 'frame'
+  | 'lens'
 
 export type EyeKind =
   | 'open'
@@ -19,7 +30,12 @@ export type EyeKind =
   | 'dizzy'
   | 'lidded'
 export type MouthKind = 'none' | 'smile' | 'laugh' | 'o' | 'flat' | 'wobble'
-export type ArmKind = 'down' | 'up' | 'wave' | 'out'
+export type ArmKind = 'down' | 'up' | 'wave' | 'out' | 'point' | 'shrug'
+/**
+ * Something the buddy wears. Props are drawn in the same grid as the body, so
+ * they tilt and mirror with it; a hat may reach above row 0.
+ */
+export type PropKind = 'partyHat' | 'glasses'
 export type LegKind = 'stand' | 'stepLeft' | 'stepRight' | 'dangle' | 'tuck'
 
 export interface Pose {
@@ -37,6 +53,7 @@ export interface Pose {
   sweat: boolean
   /** Antenna tips lean outward (0) or inward (1); alternating reads as a bounce. */
   antennaPhase: 0 | 1
+  prop: PropKind | null
 }
 
 export type Pixel = readonly [x: number, y: number, role: PixelRole]
@@ -174,8 +191,32 @@ const buddyArms = (kind: ArmKind, phase: 0 | 1): Pixel[] => {
       )
     case 'out':
       return at('body', [0, 5], [1, 6], [15, 5], [14, 6])
+    case 'point':
+      // The arm on the side the buddy faces, held straight out.
+      return at('body', ...leftDown, [14, 6], [15, 6])
+    case 'shrug':
+      return at('body', [1, 7], [0, 6], [0, 5], [14, 7], [15, 6], [15, 5])
   }
 }
+
+// The hat sits between the antennae and rises above the grid (negative rows).
+const PARTY_HAT: Pixel[] = [
+  ...at('hatStripe', [7, -4], [8, -4]),
+  ...at('hat', [7, -3], [8, -3]),
+  ...at('hatStripe', [7, -2], [8, -2]),
+  ...at('hat', [6, -1], [7, -1], [8, -1], [9, -1]),
+  ...at('hatStripe', [6, 0], [7, 0], [8, 0], [9, 0]),
+  ...at('hat', [5, 1], [6, 1], [7, 1], [8, 1], [9, 1], [10, 1])
+]
+
+const GLASSES_LENSES = at('lens', [4, 5], [5, 5], [4, 6], [5, 6], [10, 5], [11, 5], [10, 6], [11, 6])
+const GLASSES_FRAME = at(
+  'frame',
+  [3, 4], [4, 4], [5, 4], [6, 4], [9, 4], [10, 4], [11, 4], [12, 4],
+  [3, 5], [6, 5], [9, 5], [12, 5], [3, 6], [6, 6], [9, 6], [12, 6],
+  [3, 7], [4, 7], [5, 7], [6, 7], [9, 7], [10, 7], [11, 7], [12, 7],
+  [7, 5], [8, 5]
+)
 
 const buddyLegs = (kind: LegKind): Pixel[] => {
   switch (kind) {
@@ -200,8 +241,12 @@ const composeBuddy = (pose: Pose): Pixel[] => {
     ...buddyArms(pose.arms, pose.armPhase)
   ]
   if (pose.blush) pixels.push(...at('blush', [3, 7], [4, 7], [11, 7], [12, 7]))
+  // Lenses go under the eyes and the frame over them, so any eye shape shows through.
+  if (pose.prop === 'glasses') pixels.push(...GLASSES_LENSES)
   pixels.push(...buddyEyes(pose.eyes, pose.lookX, pose.lookY))
   pixels.push(...buddyMouth(pose.mouth))
+  if (pose.prop === 'glasses') pixels.push(...GLASSES_FRAME)
+  if (pose.prop === 'partyHat') pixels.push(...PARTY_HAT)
   if (pose.sweat) pixels.push(...at('drop', [14, 1], [14, 2], [13, 2]))
   return pixels
 }
@@ -225,7 +270,8 @@ export const DEFAULT_POSE: Pose = {
   legs: 'stand',
   blush: false,
   sweat: false,
-  antennaPhase: 0
+  antennaPhase: 0,
+  prop: null
 }
 
 /**
@@ -285,7 +331,11 @@ export const paletteFor = (color: string): Record<PixelRole, string> => {
     ink: '#2a2420',
     blush: '#ff8fa3',
     tongue: '#e8566b',
-    drop: '#8fd3ff'
+    drop: '#8fd3ff',
+    hat: '#ff6b8a',
+    hatStripe: '#ffd166',
+    frame: '#a8693f',
+    lens: '#d8eefc'
   }
 }
 

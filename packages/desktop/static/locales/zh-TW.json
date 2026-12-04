@@ -495,7 +495,8 @@
         "deskBuddyVisible": "顯示 Desk Buddy 夥伴",
         "deskBuddyName": "Desk Buddy 的名字",
         "deskBuddyColor": "Desk Buddy 的主色",
-        "deskBuddySounds": "與 Desk Buddy 互動時播放音效"
+        "deskBuddySounds": "與 Desk Buddy 互動時播放音效",
+        "deskBuddyCommentary": "讓 Desk Buddy 對你的操作做出反應，例如切換檔案或勾選項目"
       }
     },
     "categories": {
@@ -859,7 +860,9 @@
       "defaultColor": "預設",
       "customColor": "自訂顏色",
       "sounds": "播放音效",
-      "soundsNotes": "在你點擊、搔癢或撫摸時發出簡短的聲音。它從不自己發出聲音。"
+      "soundsNotes": "在你點擊、搔癢或撫摸時發出簡短的聲音。它從不自己發出聲音。",
+      "commentary": "對你的操作發表評論",
+      "commentaryNotes": "當你切換檔案或勾選項目時，Buddy 會指出內容並做出反應。"
     }
   },
   "about": {
