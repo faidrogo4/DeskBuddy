@@ -56,16 +56,15 @@ test.describe('Copy image to the relative assets folder', () => {
   let sourceDir: string
 
   test.beforeAll(async() => {
-    // Seed the preferences before launch: setting them over IPC and waiting a
-    // fixed 500ms raced the renderer on slow runners, so the first image went
-    // to the global folder (the default) and never produced an assets/ link.
-    const launched = await launchWithMarkdown('first\n', {
-      preferences: { imageInsertAction: 'folder', imagePreferRelativeDirectory: true }
-    })
+    const launched = await launchWithMarkdown('first\n')
     app = launched.app
     page = launched.page
     docDir = path.dirname(launched.filePath)
     sourceDir = fs.mkdtempSync(path.join(os.tmpdir(), 'deskbuddy-e2e-image-src-'))
+    await page.evaluate((payload) => {
+      window.electron.ipcRenderer.send('mt::set-user-preference', payload)
+    }, { imageInsertAction: 'folder', imagePreferRelativeDirectory: true })
+    await page.waitForTimeout(500)
   })
 
   test.afterAll(async() => {
