@@ -195,7 +195,11 @@
       "tokyoNight": "Tokyo Night",
       "tokyoNightLight": "Tokyo Night Light",
       "tokyoNightStorm": "Tokyo Night Storm",
-      "ulyssesLight": "Ulysses Light"
+      "ulyssesLight": "Ulysses Light",
+      "koiPond": "Koivijver",
+      "balloonFestival": "Ballonfestival",
+      "neonHorizon": "Neonhorizon",
+      "jellyfishDrift": "Drijvende kwallen"
     }
   },
   "contextMenu": {
@@ -772,6 +776,15 @@
       "animatedThemes": "Geanimeerde thema's",
       "animateBackground": "Achtergronden animeren",
       "animateBackgroundNotes": "Als dit uit staat, tonen geanimeerde thema’s een stilstaande scène. Beweging stopt ook als je systeem om minder beweging vraagt.",
+      "palette": "Themakleuren",
+      "swatchScene": "Scène",
+      "swatchBackground": "Achtergrond",
+      "swatchSidebar": "Zijbalk",
+      "swatchText": "Tekst",
+      "swatchAccent": "Accent",
+      "swatchLink": "Link",
+      "swatchHeading": "Kop",
+      "swatchCode": "Code",
       "customize": {
         "title": "{theme} aanpassen",
         "hint": "Wijzigingen gelden alleen voor dit thema. Herstellen verwijdert ze allemaal.",

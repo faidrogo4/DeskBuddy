@@ -6,6 +6,7 @@ import {
   fillSky,
   glow,
   ridgeY,
+  vertical,
   wrap,
   type Ctx,
   type Rand,
@@ -497,6 +498,280 @@ export const rooftop = defineScene(71, {
       const y = y0 + Math.sin(light.u * Math.PI * 3) * 14 + 4
       const twinkle = 0.6 + 0.4 * Math.sin(t * 2 + light.phase)
       glow(ctx, light.u * w, y, 12, 'rgba(255,210,140,0.7)', twinkle)
+    }
+  }
+})
+
+/** The vanishing point's height, as a share of the window, for the neon grid. */
+const HORIZON = 0.62
+
+export const neonGrid = defineScene(251, {
+  init(w, h, rand) {
+    const stars: Star[] = Array.from({ length: Math.round((w * h) / 5200) }, () => ({
+      x: rand() * w,
+      y: rand() * h * HORIZON * 0.85,
+      r: between(rand, 0.4, 1.3),
+      phase: rand() * TAU,
+      speed: between(rand, 0.6, 1.8)
+    }))
+    // Jagged mountains along the horizon, taller toward both edges so the sun stays clear.
+    const peaks: Array<[number, number]> = []
+    for (let x = -20; x <= w + 40; x += between(rand, 30, 70)) {
+      const edge = Math.abs(x / w - 0.5) * 2
+      peaks.push([x, between(rand, 0.02, 0.06 + edge * 0.12) * h])
+    }
+    return { stars, peaks }
+  },
+  back(ctx, w, h, s) {
+    const horizon = h * HORIZON
+    fillSky(ctx, w, horizon, [
+      [0, '#0b0720'],
+      [0.55, '#28104d'],
+      [1, '#5c1a6b']
+    ])
+    ctx.fillStyle = vertical(ctx, horizon, h, [
+      [0, '#1b0a33'],
+      [1, '#0d0619']
+    ])
+    ctx.fillRect(0, horizon, w, h - horizon)
+    // Striped retro sun, sinking behind the mountains.
+    const sunR = h * 0.17
+    const sunY = horizon - sunR * 0.35
+    glow(ctx, w / 2, sunY, sunR * 2.4, 'rgba(255,90,170,0.45)')
+    ctx.save()
+    ctx.beginPath()
+    ctx.rect(0, 0, w, horizon)
+    ctx.clip()
+    ctx.fillStyle = vertical(ctx, sunY - sunR, sunY + sunR, [
+      [0, '#ffe66d'],
+      [0.55, '#ff8a5c'],
+      [1, '#ff3fa4']
+    ])
+    ctx.beginPath()
+    ctx.arc(w / 2, sunY, sunR, 0, TAU)
+    ctx.fill()
+    // Keep the bands inside the disc so they don't scar the glow around it.
+    ctx.clip()
+    ctx.globalCompositeOperation = 'destination-out'
+    // Bands start above the mountains and thicken toward the horizon.
+    for (let i = 0; i < 6; i++) {
+      const y = sunY - sunR * (0.3 - i * 0.16)
+      ctx.fillRect(w / 2 - sunR, y, sunR * 2, 2 + i * 1.6)
+    }
+    ctx.restore()
+    // The cut-out stripes show the sky again: repaint it behind the sun.
+    ctx.save()
+    ctx.globalCompositeOperation = 'destination-over'
+    fillSky(ctx, w, horizon, [
+      [0, '#0b0720'],
+      [0.55, '#28104d'],
+      [1, '#5c1a6b']
+    ])
+    ctx.restore()
+    ctx.beginPath()
+    ctx.moveTo(-20, horizon)
+    for (const [x, peak] of s.peaks) ctx.lineTo(x, horizon - peak)
+    ctx.lineTo(w + 40, horizon)
+    ctx.closePath()
+    ctx.fillStyle = '#170a2e'
+    ctx.fill()
+    ctx.strokeStyle = 'rgba(255,111,216,0.7)'
+    ctx.lineWidth = 1.2
+    ctx.stroke()
+  },
+  frame(ctx, w, h, s, t) {
+    for (const star of s.stars) {
+      ctx.globalAlpha = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * star.speed + star.phase))
+      ctx.fillStyle = '#f3e9ff'
+      ctx.beginPath()
+      ctx.arc(star.x, star.y, star.r, 0, TAU)
+      ctx.fill()
+    }
+    ctx.globalAlpha = 1
+    // The floor grid rolls toward the viewer.
+    const horizon = h * HORIZON
+    const depth = h - horizon
+    const rows = 14
+    const scroll = (t * 0.35) % 1
+    for (const [width, color] of [
+      [4, 'rgba(255,79,216,0.18)'],
+      [1.2, 'rgba(255,140,230,0.85)']
+    ] as const) {
+      ctx.strokeStyle = color
+      ctx.lineWidth = width
+      ctx.beginPath()
+      for (let i = 0; i < rows; i++) {
+        const p = (i + scroll) / rows
+        const y = horizon + depth * p * p * p
+        ctx.moveTo(0, y)
+        ctx.lineTo(w, y)
+      }
+      const spread = w / 7
+      for (let k = -14; k <= 14; k++) {
+        ctx.moveTo(w / 2 + k * spread * 0.06, horizon)
+        ctx.lineTo(w / 2 + k * spread, h)
+      }
+      ctx.stroke()
+    }
+  },
+  front(ctx, w, h) {
+    // Haze at the horizon hides where the grid lines crowd together.
+    const horizon = h * HORIZON
+    ctx.fillStyle = vertical(ctx, horizon, horizon + h * 0.12, [
+      [0, 'rgba(92,26,107,0.95)'],
+      [1, 'rgba(27,10,51,0)']
+    ])
+    ctx.fillRect(0, horizon, w, h * 0.12)
+  }
+})
+
+interface Jelly {
+  x: number
+  y: number
+  size: number
+  rise: number
+  phase: number
+  color: string
+}
+
+const JELLY_COLORS = ['rgba(143,227,255,', 'rgba(180,140,255,', 'rgba(255,150,210,', 'rgba(140,255,210,']
+
+/** A glowing jellyfish; `pulse` (0–1) squeezes the bell. */
+const jellyfish = (ctx: Ctx, jelly: Jelly, pulse: number, t: number): void => {
+  const { x, y, size, color } = jelly
+  const bellW = size * (1 - 0.14 * pulse)
+  const bellH = size * (0.75 + 0.1 * pulse)
+  glow(ctx, x, y, size * 2.4, `${color}0.22)`)
+  // Tentacles trail below, waving out of step with each other.
+  ctx.lineCap = 'round'
+  for (let i = 0; i < 6; i++) {
+    const u = (i / 5 - 0.5) * 1.6
+    const startX = x + u * bellW * 0.8
+    const sway = Math.sin(t * 1.8 + i + jelly.phase) * size * 0.35
+    ctx.strokeStyle = `${color}0.4)`
+    ctx.lineWidth = i % 2 ? 1 : 1.6
+    ctx.beginPath()
+    ctx.moveTo(startX, y)
+    ctx.bezierCurveTo(startX + sway, y + size * 0.9, startX - sway, y + size * 1.8, startX + sway * 0.6, y + size * (2.4 + 0.3 * Math.sin(i)))
+    ctx.stroke()
+  }
+  // The bell: a dome with a softly scalloped rim.
+  const fill = ctx.createRadialGradient(x, y - bellH * 0.6, 0, x, y - bellH * 0.3, size * 1.2)
+  fill.addColorStop(0, `${color}0.75)`)
+  fill.addColorStop(1, `${color}0.18)`)
+  ctx.fillStyle = fill
+  ctx.beginPath()
+  ctx.moveTo(x - bellW, y)
+  ctx.bezierCurveTo(x - bellW, y - bellH * 1.35, x + bellW, y - bellH * 1.35, x + bellW, y)
+  for (let i = 4; i >= 0; i--) {
+    const sx = x - bellW + (i / 4) * bellW * 2
+    ctx.quadraticCurveTo(sx + bellW * 0.25, y + size * 0.12, sx, y)
+  }
+  ctx.fill()
+}
+
+export const deepSea = defineScene(277, {
+  init(w, h, rand) {
+    const jellies: Jelly[] = Array.from({ length: 7 }, (_, i) => ({
+      x: rand() * w,
+      y: rand() * h,
+      size: between(rand, 14, 34),
+      rise: between(rand, 6, 14),
+      phase: rand() * TAU,
+      color: JELLY_COLORS[i % JELLY_COLORS.length]
+    })).sort((a, b) => a.size - b.size)
+    const snow = Array.from({ length: Math.round((w * h) / 9000) }, () => ({
+      x: rand() * w,
+      y: rand() * h,
+      r: between(rand, 0.5, 1.6),
+      fall: between(rand, 4, 12),
+      phase: rand() * TAU
+    }))
+    const bubbles = Array.from({ length: 18 }, () => ({
+      x: rand() * w,
+      y: rand() * h,
+      r: between(rand, 1.5, 4),
+      rise: between(rand, 20, 45),
+      phase: rand() * TAU
+    }))
+    const rays = Array.from({ length: 6 }, () => ({ x: rand() * w, width: between(rand, 40, 110), phase: rand() * TAU }))
+    const kelp = Array.from({ length: 7 }, () => ({
+      x: rand() < 0.5 ? between(rand, 0, 0.2) * w : between(rand, 0.8, 1) * w,
+      height: between(rand, 0.18, 0.38) * h,
+      phase: rand() * TAU
+    }))
+    return { jellies, snow, bubbles, rays, kelp }
+  },
+  back(ctx, w, h) {
+    fillSky(ctx, w, h, [
+      [0, '#16496d'],
+      [0.45, '#0a2a45'],
+      [1, '#05141f']
+    ])
+  },
+  frame(ctx, w, h, s, t, dt) {
+    // Shafts of light from the surface, slowly breathing.
+    for (const ray of s.rays) {
+      const alpha = 0.05 + 0.03 * Math.sin(t * 0.3 + ray.phase)
+      const sway = Math.sin(t * 0.08 + ray.phase) * 30
+      ctx.fillStyle = vertical(ctx, 0, h * 0.8, [
+        [0, `rgba(160,220,255,${alpha})`],
+        [1, 'rgba(160,220,255,0)']
+      ])
+      ctx.beginPath()
+      ctx.moveTo(ray.x + sway, 0)
+      ctx.lineTo(ray.x + sway + ray.width, 0)
+      ctx.lineTo(ray.x + sway + ray.width * 2.2 - 60, h * 0.8)
+      ctx.lineTo(ray.x + sway + ray.width * 0.8 - 60, h * 0.8)
+      ctx.closePath()
+      ctx.fill()
+    }
+    ctx.fillStyle = 'rgba(200,230,245,0.45)'
+    for (const flake of s.snow) {
+      flake.y = wrap(flake.y + flake.fall * dt, -4, h + 4)
+      ctx.beginPath()
+      ctx.arc(flake.x + Math.sin(t * 0.4 + flake.phase) * 6, flake.y, flake.r, 0, TAU)
+      ctx.fill()
+    }
+    for (const jelly of s.jellies) {
+      const pulse = 0.5 + 0.5 * Math.sin(t * 1.4 + jelly.phase)
+      // Each squeeze pushes it up a little faster.
+      jelly.y -= jelly.rise * (0.35 + pulse) * dt
+      if (jelly.y < -jelly.size * 3) {
+        jelly.y = h + jelly.size * 1.5
+        jelly.x = Math.random() * w
+      }
+      jellyfish(ctx, { ...jelly, x: jelly.x + Math.sin(t * 0.2 + jelly.phase) * 18 }, pulse, t)
+    }
+    ctx.strokeStyle = 'rgba(200,240,255,0.5)'
+    ctx.lineWidth = 1
+    for (const bubble of s.bubbles) {
+      bubble.y -= bubble.rise * dt
+      if (bubble.y < -10) {
+        bubble.y = h + 10
+        bubble.x = Math.random() * w
+      }
+      ctx.beginPath()
+      ctx.arc(bubble.x + Math.sin(t * 2 + bubble.phase) * 3, bubble.y, bubble.r, 0, TAU)
+      ctx.stroke()
+    }
+  },
+  front(ctx, w, h) {
+    fillRidge(ctx, w, h, h * 0.94, h * 0.03, [[1.3, 0.4, 0.6], [3.4, 1.9, 0.4]], '#03101a')
+  },
+  over(ctx, w, h, s, t) {
+    ctx.strokeStyle = '#0b3a3a'
+    ctx.lineCap = 'round'
+    for (const strand of s.kelp) {
+      ctx.lineWidth = 6
+      ctx.beginPath()
+      ctx.moveTo(strand.x, h)
+      for (let i = 1; i <= 10; i++) {
+        const u = i / 10
+        const sway = Math.sin(t * 0.7 + strand.phase + u * 2.5) * 14 * u
+        ctx.lineTo(strand.x + sway, h - strand.height * u)
+      }
+      ctx.stroke()
     }
   }
 })

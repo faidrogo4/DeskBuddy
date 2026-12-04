@@ -363,3 +363,326 @@ export const autumn = defineScene(173, {
     drawFalling(ctx, w, h, s.leaves, t, dt, leaf)
   }
 })
+
+interface Koi {
+  cx: number
+  cy: number
+  rx: number
+  ry: number
+  speed: number
+  phase: number
+  size: number
+  body: string
+  spot: string
+}
+
+/** A koi seen from above, nose at the origin's +x side, swimming along `angle`. */
+const koi = (ctx: Ctx, x: number, y: number, angle: number, fish: Koi, wag: number): void => {
+  const length = 30 * fish.size
+  const girth = 8 * fish.size
+  // Fins are a little see-through; scale from the caller's alpha so a shadow stays faint.
+  const alpha = ctx.globalAlpha
+  ctx.save()
+  ctx.translate(x, y)
+  ctx.rotate(angle)
+  // Tail fin, swinging with each stroke.
+  ctx.save()
+  ctx.translate(-length * 0.75, 0)
+  ctx.rotate(wag)
+  ctx.fillStyle = fish.body
+  ctx.globalAlpha = alpha * 0.85
+  ctx.beginPath()
+  ctx.moveTo(0, 0)
+  ctx.quadraticCurveTo(-length * 0.35, -girth * 1.3, -length * 0.45, -girth * 0.9)
+  ctx.quadraticCurveTo(-length * 0.3, 0, -length * 0.45, girth * 0.9)
+  ctx.quadraticCurveTo(-length * 0.35, girth * 1.3, 0, 0)
+  ctx.fill()
+  ctx.restore()
+  // Pectoral fins.
+  ctx.fillStyle = fish.body
+  ctx.globalAlpha = alpha * 0.7
+  for (const side of [-1, 1]) {
+    ctx.beginPath()
+    ctx.ellipse(length * 0.15, side * girth * 0.95, girth * 0.7, girth * 0.3, side * 0.6, 0, TAU)
+    ctx.fill()
+  }
+  ctx.globalAlpha = alpha
+  // Body: a long teardrop, widest just behind the head.
+  ctx.beginPath()
+  ctx.moveTo(length * 0.5, 0)
+  ctx.bezierCurveTo(length * 0.45, -girth, -length * 0.2, -girth * 1.05, -length * 0.8, 0)
+  ctx.bezierCurveTo(-length * 0.2, girth * 1.05, length * 0.45, girth, length * 0.5, 0)
+  ctx.fill()
+  ctx.save()
+  ctx.clip()
+  ctx.fillStyle = fish.spot
+  ctx.beginPath()
+  ctx.ellipse(length * 0.12, -girth * 0.25, girth * 0.9, girth * 0.7, 0.3, 0, TAU)
+  ctx.ellipse(-length * 0.35, girth * 0.3, girth * 0.7, girth * 0.55, -0.2, 0, TAU)
+  ctx.fill()
+  ctx.restore()
+  ctx.restore()
+}
+
+/** Position on a fish's lazy figure-eight loop around the pond. */
+const koiAt = (fish: Koi, t: number): [number, number] => {
+  const a = fish.phase + t * fish.speed
+  return [fish.cx + Math.sin(a) * fish.rx, fish.cy + Math.sin(a * 2) * fish.ry]
+}
+
+const lilyPad = (ctx: Ctx, x: number, y: number, r: number, notch: number): void => {
+  ctx.fillStyle = 'rgba(20,60,45,0.22)'
+  ctx.beginPath()
+  ctx.ellipse(x + 4, y + 5, r, r * 0.92, 0, 0, TAU)
+  ctx.fill()
+  ctx.fillStyle = '#5f9f62'
+  ctx.beginPath()
+  ctx.moveTo(x, y)
+  ctx.arc(x, y, r, notch + 0.35, notch - 0.35 + TAU)
+  ctx.closePath()
+  ctx.fill()
+  ctx.strokeStyle = 'rgba(40,95,55,0.55)'
+  ctx.lineWidth = 1
+  for (let i = 1; i < 6; i++) {
+    const a = notch + (i / 6) * TAU
+    ctx.beginPath()
+    ctx.moveTo(x, y)
+    ctx.lineTo(x + Math.cos(a) * r * 0.85, y + Math.sin(a) * r * 0.85)
+    ctx.stroke()
+  }
+}
+
+const lotus = (ctx: Ctx, x: number, y: number, s: number): void => {
+  for (const [count, length, color] of [
+    [8, 15, '#f4b6cb'],
+    [6, 10, '#fbd7e3'],
+    [5, 6, '#fff2f6']
+  ] as const) {
+    ctx.fillStyle = color
+    for (let i = 0; i < count; i++) {
+      const a = (i / count) * TAU + length
+      ctx.beginPath()
+      ctx.ellipse(x + Math.cos(a) * length * 0.5 * s, y + Math.sin(a) * length * 0.5 * s, length * 0.55 * s, 3.2 * s, a, 0, TAU)
+      ctx.fill()
+    }
+  }
+  ctx.fillStyle = '#f6d36b'
+  ctx.beginPath()
+  ctx.arc(x, y, 2.6 * s, 0, TAU)
+  ctx.fill()
+}
+
+interface Ripple {
+  x: number
+  y: number
+  age: number
+}
+
+export const koiPond = defineScene(191, {
+  init(w, h, rand) {
+    const palettes: ReadonlyArray<[string, string]> = [
+      ['#f28a3c', '#fff4ea'],
+      ['#fff6ee', '#e8553a'],
+      ['#f6b73c', '#f6b73c'],
+      ['#f9f1e6', '#2f2a2a'],
+      ['#e8553a', '#fbe9d8'],
+      ['#f28a3c', '#2f2a2a']
+    ]
+    const fish: Koi[] = palettes.map(([body, spot]) => ({
+      cx: between(rand, 0.25, 0.75) * w,
+      cy: between(rand, 0.3, 0.7) * h,
+      rx: between(rand, 0.2, 0.42) * w,
+      ry: between(rand, 0.12, 0.26) * h,
+      speed: between(rand, 0.05, 0.11) * (rand() < 0.5 ? -1 : 1),
+      phase: rand() * TAU,
+      size: between(rand, 0.9, 1.4),
+      body,
+      spot
+    }))
+    const pebbles = Array.from({ length: Math.round((w * h) / 9000) }, () => ({
+      x: rand() * w,
+      y: rand() * h,
+      r: between(rand, 3, 9),
+      tone: rand() < 0.5 ? 'rgba(30,80,70,0.10)' : 'rgba(240,250,240,0.08)'
+    }))
+    // Pads gather toward the edges, where they don't sit behind the text column.
+    const pads = Array.from({ length: 11 }, () => {
+      const edge = rand() < 0.5 ? between(rand, 0.02, 0.18) : between(rand, 0.82, 0.98)
+      return {
+        x: edge * w,
+        y: between(rand, 0.05, 0.95) * h,
+        r: between(rand, 18, 38),
+        notch: rand() * TAU,
+        flower: rand() < 0.3
+      }
+    })
+    const ripples: Ripple[] = []
+    const glints = Array.from({ length: 9 }, () => ({ x: rand() * w, y: rand() * h, phase: rand() * TAU }))
+    return { fish, pebbles, pads, ripples, glints }
+  },
+  back(ctx, w, h, s) {
+    const gradient = ctx.createRadialGradient(w * 0.4, h * 0.35, 0, w * 0.5, h * 0.5, Math.max(w, h) * 0.75)
+    gradient.addColorStop(0, '#b4e0d4')
+    gradient.addColorStop(0.55, '#7fbfb1')
+    gradient.addColorStop(1, '#3f8a82')
+    ctx.fillStyle = gradient
+    ctx.fillRect(0, 0, w, h)
+    for (const pebble of s.pebbles) {
+      ctx.fillStyle = pebble.tone
+      ctx.beginPath()
+      ctx.ellipse(pebble.x, pebble.y, pebble.r, pebble.r * 0.7, pebble.x, 0, TAU)
+      ctx.fill()
+    }
+  },
+  frame(ctx, w, h, s, t, dt) {
+    // Sunlight dappling across the surface.
+    for (const glint of s.glints) {
+      const x = glint.x + Math.sin(t * 0.13 + glint.phase) * 40
+      const y = glint.y + Math.cos(t * 0.11 + glint.phase) * 30
+      glow(ctx, x, y, 90, 'rgba(255,255,235,0.12)', 0.6 + 0.4 * Math.sin(t * 0.5 + glint.phase))
+    }
+    for (const fish of s.fish) {
+      const [x, y] = koiAt(fish, t)
+      const [nx, ny] = koiAt(fish, t + 0.05 * Math.sign(fish.speed))
+      const angle = Math.atan2(ny - y, nx - x)
+      const wag = Math.sin(t * 5 + fish.phase) * 0.35
+      // Shadow on the pond floor first, then the fish just under the surface.
+      ctx.save()
+      ctx.globalAlpha = 0.18
+      koi(ctx, x + 6, y + 9, angle, { ...fish, body: '#123f38', spot: '#123f38' }, wag)
+      ctx.restore()
+      koi(ctx, x, y, angle, fish, wag)
+    }
+    if (s.ripples.length < 4 && Math.random() < dt * 0.6) {
+      s.ripples.push({ x: Math.random() * w, y: Math.random() * h, age: 0 })
+    }
+    ctx.lineWidth = 1.2
+    for (const ripple of s.ripples) {
+      ripple.age += dt
+      for (let ring = 0; ring < 3; ring++) {
+        const r = (ripple.age - ring * 0.5) * 26
+        if (r <= 0) continue
+        ctx.strokeStyle = `rgba(255,255,255,${Math.max(0, 0.45 - ripple.age * 0.12)})`
+        ctx.beginPath()
+        ctx.ellipse(ripple.x, ripple.y, r, r * 0.8, 0, 0, TAU)
+        ctx.stroke()
+      }
+    }
+    s.ripples = s.ripples.filter((ripple) => ripple.age < 4)
+  },
+  front(ctx, w, h, s) {
+    for (const pad of s.pads) lilyPad(ctx, pad.x, pad.y, pad.r, pad.notch)
+    for (const pad of s.pads) if (pad.flower) lotus(ctx, pad.x - pad.r * 0.2, pad.y - pad.r * 0.15, pad.r / 26)
+  }
+})
+
+interface Balloon {
+  x: number
+  y: number
+  scale: number
+  rise: number
+  drift: number
+  phase: number
+  colors: readonly [string, string]
+}
+
+/** A striped hot-air balloon whose basket hangs at (x, y). */
+const balloon = (ctx: Ctx, x: number, y: number, s: number, colors: readonly [string, string]): void => {
+  const r = 26 * s
+  const cy = y - 62 * s
+  ctx.strokeStyle = 'rgba(70,50,40,0.7)'
+  ctx.lineWidth = Math.max(0.6, s)
+  ctx.beginPath()
+  ctx.moveTo(x - 9 * s, cy + r * 1.05)
+  ctx.lineTo(x - 5 * s, y - 8 * s)
+  ctx.moveTo(x + 9 * s, cy + r * 1.05)
+  ctx.lineTo(x + 5 * s, y - 8 * s)
+  ctx.stroke()
+  ctx.fillStyle = '#8a5a3a'
+  ctx.fillRect(x - 6 * s, y - 9 * s, 12 * s, 9 * s)
+  // Envelope: a round crown tapering to the burner mouth.
+  ctx.save()
+  ctx.beginPath()
+  ctx.arc(x, cy, r, Math.PI * 0.85, Math.PI * 0.15)
+  ctx.quadraticCurveTo(x + r * 0.75, cy + r * 0.95, x + 8 * s, cy + r * 1.1)
+  ctx.lineTo(x - 8 * s, cy + r * 1.1)
+  ctx.quadraticCurveTo(x - r * 0.75, cy + r * 0.95, x - r * Math.cos(Math.PI * 0.15), cy + r * Math.sin(Math.PI * 0.15))
+  ctx.closePath()
+  ctx.fillStyle = colors[0]
+  ctx.fill()
+  ctx.clip()
+  ctx.fillStyle = colors[1]
+  for (let i = -3; i <= 3; i += 2) {
+    ctx.beginPath()
+    ctx.ellipse(x, cy, Math.abs(i * r * 0.3) + r * 0.12, r * 1.6, 0, 0, TAU)
+    ctx.ellipse(x, cy, Math.max(0, Math.abs(i * r * 0.3) - r * 0.12), r * 1.6, 0, 0, TAU, true)
+    ctx.fill()
+  }
+  const shade = ctx.createLinearGradient(x - r, 0, x + r, 0)
+  shade.addColorStop(0, 'rgba(255,255,255,0.28)')
+  shade.addColorStop(0.5, 'rgba(255,255,255,0)')
+  shade.addColorStop(1, 'rgba(60,30,30,0.22)')
+  ctx.fillStyle = shade
+  ctx.fillRect(x - r, cy - r, r * 2, r * 2.2)
+  ctx.restore()
+}
+
+const BALLOON_COLORS: ReadonlyArray<readonly [string, string]> = [
+  ['#e2553f', '#f6d36b'],
+  ['#3f7fc4', '#f4f1e8'],
+  ['#f39a3c', '#c2416c'],
+  ['#5aa36a', '#f6d36b'],
+  ['#8a5cc2', '#f7b9d0'],
+  ['#e2553f', '#f4f1e8'],
+  ['#2f9a9a', '#f39a3c']
+]
+
+export const balloons = defineScene(223, {
+  init(w, h, rand) {
+    const clouds: Drifter[] = Array.from({ length: 4 }, () => ({
+      x: rand() * w,
+      y: between(rand, 0.06, 0.4) * h,
+      scale: between(rand, 0.6, 1.1),
+      speed: between(rand, 3, 7)
+    }))
+    const fleet: Balloon[] = BALLOON_COLORS.map((colors) => ({
+      x: rand() * w,
+      y: between(rand, 0.15, 1.05) * h,
+      scale: between(rand, 0.45, 1.35),
+      rise: between(rand, 6, 14),
+      drift: between(rand, 3, 9),
+      phase: rand() * TAU,
+      colors
+    })).sort((a, b) => a.scale - b.scale)
+    return { clouds, fleet }
+  },
+  back(ctx, w, h) {
+    fillSky(ctx, w, h, [
+      [0, '#9cc6e7'],
+      [0.45, '#cfe2ef'],
+      [0.75, '#f6e2cf'],
+      [1, '#f3c39a']
+    ])
+    glow(ctx, w * 0.78, h * 0.78, h * 0.4, 'rgba(255,224,170,0.7)')
+    fillRidge(ctx, w, h, h * 0.8, h * 0.04, [[1.3, 0.6, 0.6], [3.1, 2.2, 0.4]], '#b9c6a3')
+    fillRidge(ctx, w, h, h * 0.86, h * 0.04, [[0.9, 2.4, 0.7], [2.6, 0.8, 0.3]], '#97ae80')
+  },
+  frame(ctx, w, h, s, t, dt) {
+    driftClouds(ctx, w, s.clouds, dt, '#fffaf3', '#ecdccb')
+    for (const b of s.fleet) {
+      b.y -= b.rise * b.scale * dt
+      b.x = wrap(b.x + b.drift * b.scale * dt, -60, w + 60)
+      if (b.y < -20) {
+        b.y = h + 90 * b.scale
+        b.x = Math.random() * w
+      }
+      const bob = Math.sin(t * 0.7 + b.phase) * 4 * b.scale
+      ctx.globalAlpha = 0.55 + 0.45 * Math.min(1, b.scale)
+      balloon(ctx, b.x, b.y + bob, b.scale, b.colors)
+    }
+    ctx.globalAlpha = 1
+  },
+  front(ctx, w, h) {
+    fillRidge(ctx, w, h, h * 0.93, h * 0.03, [[1.7, 1.1, 0.7], [4.2, 0.2, 0.3]], '#7f9d66')
+  }
+})

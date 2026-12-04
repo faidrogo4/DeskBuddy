@@ -195,7 +195,11 @@
       "tokyoNight": "Tokyo Night",
       "tokyoNightLight": "Tokyo Night Light",
       "tokyoNightStorm": "Tokyo Night Storm",
-      "ulyssesLight": "Ulysses Light"
+      "ulyssesLight": "Ulysses Light",
+      "koiPond": "Koi Göleti",
+      "balloonFestival": "Balon Festivali",
+      "neonHorizon": "Neon Ufuk",
+      "jellyfishDrift": "Süzülen Denizanaları"
     }
   },
   "contextMenu": {
@@ -772,6 +776,15 @@
       "animatedThemes": "Animasyonlu Temalar",
       "animateBackground": "Arka planları canlandır",
       "animateBackgroundNotes": "Kapalıyken animasyonlu temalar sabit bir sahne gösterir. Sisteminiz hareketin azaltılmasını istediğinde de hareket durur.",
+      "palette": "Tema renkleri",
+      "swatchScene": "Sahne",
+      "swatchBackground": "Arka plan",
+      "swatchSidebar": "Kenar çubuğu",
+      "swatchText": "Metin",
+      "swatchAccent": "Vurgu",
+      "swatchLink": "Bağlantı",
+      "swatchHeading": "Başlık",
+      "swatchCode": "Kod",
       "customize": {
         "title": "{theme} temasını özelleştir",
         "hint": "Değişiklikler yalnızca bu tema için geçerlidir. Sıfırlama hepsini kaldırır.",

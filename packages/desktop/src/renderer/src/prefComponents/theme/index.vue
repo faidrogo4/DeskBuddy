@@ -21,16 +21,34 @@
             }
           ]"
           :style="animatedCardStyle(themeItem.name)"
-          @click="!followSystemTheme && onSelectChange('theme', themeItem.name)"
+          :data-theme="themeItem.name"
+          @click="onCardClick(themeItem.name)"
+          @mouseenter="onCardEnter($event, themeItem.name)"
+          @mouseleave="onCardLeave"
         >
           <!-- The preview is rendered from the bundled theme.md, not user input. -->
           <!-- eslint-disable vue/no-v-html -->
           <div
+            class="theme-card-text"
             :class="{ 'animated-card-surface': themeItem.group === 'animated' }"
             :style="animatedSurfaceStyle(themeItem.name)"
             v-html="themeItem.html"
           />
           <!-- eslint-enable vue/no-v-html -->
+          <div
+            class="theme-swatches"
+            role="img"
+            :aria-label="swatchSummary(themeItem.name)"
+            data-testid="theme-swatches"
+          >
+            <span
+              v-for="swatch of getThemeSwatches(themeItem.name)"
+              :key="swatch.role"
+              class="theme-swatch"
+              :title="`${t(SWATCH_LABEL_KEYS[swatch.role])} ${swatch.color}`"
+              :style="{ background: swatch.fill }"
+            />
+          </div>
         </div>
       </section>
       <Bool
@@ -41,6 +59,11 @@
         :on-change="(value) => onSelectChange('animateThemeBackground', value)"
       />
     </template>
+    <theme-hover-preview
+      :theme-id="hovered?.id ?? null"
+      :anchor="hovered?.box ?? null"
+      :label="hovered ? themeLabel(hovered.id) : ''"
+    />
     <theme-customizer />
     <separator />
 
@@ -110,7 +133,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, onMounted } from 'vue'
+import { computed, ref, onMounted, onBeforeUnmount } from 'vue'
 import { usePreferencesStore } from '@/store/preferences'
 import type { PreferencesState } from '@/store/preferences'
 import { storeToRefs } from 'pinia'
@@ -126,6 +149,9 @@ import Compound from '../common/compound/index.vue'
 import type { PrefSelectOption } from '../common/types'
 import { getAnimatedTheme } from 'common/animatedThemes'
 import ThemeCustomizer from './ThemeCustomizer.vue'
+import ThemeHoverPreview from './ThemeHoverPreview.vue'
+import { getThemeSwatches } from './palette'
+import type { SwatchRole } from './palette'
 
 interface ThemePreview {
   name: string
@@ -154,13 +180,69 @@ const {
   animateThemeBackground
 } = storeToRefs(preferenceStore)
 
+const themeLabel = (id: string): string => t(`menu.theme.${getThemeLabelKey(id)}`)
+
 // Generate dropdown options from configThemes
 const themeOptions = computed<PrefSelectOption<string>[]>(() =>
   configThemes.map((theme) => ({
-    label: t(`menu.theme.${getThemeLabelKey(theme.name)}`),
+    label: themeLabel(theme.name),
     value: theme.name
   }))
 )
+
+const SWATCH_LABEL_KEYS: Readonly<Record<SwatchRole, string>> = {
+  scene: 'preferences.theme.swatchScene',
+  background: 'preferences.theme.swatchBackground',
+  sidebar: 'preferences.theme.swatchSidebar',
+  text: 'preferences.theme.swatchText',
+  heading: 'preferences.theme.swatchHeading',
+  accent: 'preferences.theme.swatchAccent',
+  link: 'preferences.theme.swatchLink',
+  code: 'preferences.theme.swatchCode'
+}
+
+const swatchSummary = (id: string): string =>
+  `${t('preferences.theme.palette')}: ` +
+  getThemeSwatches(id)
+    .map((swatch) => `${t(SWATCH_LABEL_KEYS[swatch.role])} ${swatch.color}`)
+    .join(', ')
+
+// Hovering a card for a moment shows a small mock of the editor in that theme.
+const HOVER_DELAY_MS = 250
+const hovered = ref<{ id: string; box: DOMRect } | null>(null)
+let hoverTimer: ReturnType<typeof setTimeout> | undefined
+
+const hidePreview = (): void => {
+  clearTimeout(hoverTimer)
+  hovered.value = null
+}
+
+const onCardEnter = (event: MouseEvent, id: string): void => {
+  const card = event.currentTarget as HTMLElement
+  clearTimeout(hoverTimer)
+  // Moving between cards swaps the preview at once; a fresh hover waits a beat.
+  const delay = hovered.value ? 0 : HOVER_DELAY_MS
+  hoverTimer = setTimeout(() => {
+    hovered.value = { id, box: card.getBoundingClientRect() }
+  }, delay)
+}
+
+const onCardLeave = (): void => {
+  clearTimeout(hoverTimer)
+  hoverTimer = setTimeout(hidePreview, 60)
+}
+
+const onCardClick = (id: string): void => {
+  hidePreview()
+  if (!followSystemTheme.value) onSelectChange('theme', id)
+}
+
+// The preview is pinned to where the card was, so it can't follow a scroll.
+onMounted(() => window.addEventListener('scroll', hidePreview, true))
+onBeforeUnmount(() => {
+  hidePreview()
+  window.removeEventListener('scroll', hidePreview, true)
+})
 
 const rgba = (hex: string, alpha: number): string => {
   const n = parseInt(hex.slice(1), 16)
@@ -218,9 +300,11 @@ const onSelectChange = (type: keyof PreferencesState, value: unknown): void => {
   & .theme {
     cursor: pointer;
     width: 100%;
-    height: 110px;
+    height: 128px;
     margin: 0;
-    padding: 16px 18px 16px 32px;
+    padding: 16px 18px 10px 32px;
+    display: flex;
+    flex-direction: column;
     overflow: hidden;
     background: var(--editorBgColor);
     color: var(--editorColor);
@@ -495,9 +579,29 @@ const onSelectChange = (type: keyof PreferencesState, value: unknown): void => {
       }
     }
 
+    & .theme-card-text {
+      flex: 1;
+      min-height: 0;
+    }
+
+    /* The theme's real colors, read from its stylesheet (see palette.ts). */
+    & .theme-swatches {
+      flex: none;
+      display: flex;
+      gap: 5px;
+      margin-top: 8px;
+    }
+    & .theme-swatch {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      box-shadow:
+        0 0 0 1px rgba(127, 127, 127, 0.45),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    }
+
     /* Animated themes: inner reading surface over the scene gradient */
     & .animated-card-surface {
-      height: 100%;
       padding: 6px 12px;
       border-radius: 6px;
       box-sizing: border-box;

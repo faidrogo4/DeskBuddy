@@ -42,6 +42,10 @@ export type SceneId =
   | 'aurora'
   | 'sunbeam'
   | 'rooftop'
+  | 'koiPond'
+  | 'balloons'
+  | 'neonGrid'
+  | 'deepSea'
 
 export const ANIMATED_THEMES: readonly AnimatedThemeDef[] = [
   {
@@ -235,6 +239,70 @@ export const ANIMATED_THEMES: readonly AnimatedThemeDef[] = [
     onAccent: '#2e1428',
     highlight: '#d7b8ff',
     preview: 'linear-gradient(180deg, #3b2a5c 0%, #c4587a 50%, #f3a26b 75%, #2b1d3a 100%)'
+  },
+  {
+    id: 'koi-pond',
+    labelKey: 'koiPond',
+    dark: false,
+    scene: 'koiPond',
+    sky: '#8fc7bb',
+    surface: '#f7fbf8',
+    surfaceAlpha: 0.88,
+    text: '#21352f',
+    heading: '#13241f',
+    link: '#0b6355',
+    accent: '#127466',
+    onAccent: '#ffffff',
+    highlight: '#ffd08a',
+    preview: 'radial-gradient(circle at 30% 40%, #b9e3d6 0%, #7dbfb1 45%, #3f8f86 100%)'
+  },
+  {
+    id: 'balloon-festival',
+    labelKey: 'balloonFestival',
+    dark: false,
+    scene: 'balloons',
+    sky: '#f6e2cf',
+    surface: '#fffaf4',
+    surfaceAlpha: 0.88,
+    text: '#3a2d2a',
+    heading: '#271c19',
+    link: '#9c3324',
+    accent: '#b5432f',
+    onAccent: '#ffffff',
+    highlight: '#ffd47a',
+    preview: 'linear-gradient(180deg, #a9cdea 0%, #f6e2cf 60%, #f3b98e 85%, #9fb87d 100%)'
+  },
+  {
+    id: 'neon-horizon',
+    labelKey: 'neonHorizon',
+    dark: true,
+    scene: 'neonGrid',
+    sky: '#140c2a',
+    surface: '#1a1030',
+    surfaceAlpha: 0.85,
+    text: '#ece4ff',
+    heading: '#ffffff',
+    link: '#ff8ad8',
+    accent: '#ff8ad8',
+    onAccent: '#2a0a24',
+    highlight: '#55d8e6',
+    preview: 'linear-gradient(180deg, #140c2a 0%, #4a1f6e 45%, #ff6fb5 58%, #1b0f33 60%, #2a1450 100%)'
+  },
+  {
+    id: 'jellyfish-drift',
+    labelKey: 'jellyfishDrift',
+    dark: true,
+    scene: 'deepSea',
+    sky: '#061a2b',
+    surface: '#0a2033',
+    surfaceAlpha: 0.85,
+    text: '#d9eef7',
+    heading: '#f2fbff',
+    link: '#8fe3ff',
+    accent: '#8fe3ff',
+    onAccent: '#04212e',
+    highlight: '#b48cff',
+    preview: 'linear-gradient(180deg, #14476b 0%, #0a2a45 45%, #061a2b 100%)'
   }
 ]
 
