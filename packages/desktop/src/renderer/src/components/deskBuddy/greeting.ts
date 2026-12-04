@@ -184,9 +184,13 @@ export const greetWithToday = (host: GreetingHost): void => {
   const switchedTo = target && host.switchTo(target.id) ? target : null
   if (switchedTo) activeId = switchedTo.id
 
+  // A pending step goes ahead only if nothing else took over in the meantime:
+  // another performance (a reaction to the user) or a tab the user picked.
+  const stillGreeting = (): boolean =>
+    host.enabled() && !host.brain.performing && host.activeId() === activeId
   const later = (fn: () => void, ms: number): Step => ({
     do: 'cue',
-    fn: () => setTimeout(() => host.enabled() && fn(), ms)
+    fn: () => setTimeout(() => stillGreeting() && fn(), ms)
   })
 
   const walk = (): void => {

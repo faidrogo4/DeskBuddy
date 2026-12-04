@@ -368,12 +368,20 @@ const createDirector = (buddy: BuddyBrain): Director => {
   return created
 }
 
+// The tab the greeting switched to, so that switch isn't commented on.
+let greetingSwitchedTo: string | null = null
+
 watch(
   () => activeFile.value?.id,
-  () => {
+  (id) => {
     checklistWatcher?.fileSwitched()
+    const greetingSwitch = id !== undefined && id === greetingSwitchedTo
+    greetingSwitchedTo = null
+    const arriving = performance.now() - shownAt < ARRIVAL_GRACE_MS
+    // The user is already busy in another tab: a greeting would get in the way.
+    if (!arriving && !greetingSwitch) cancelGreeting()
     if (!director) return
-    if (performance.now() - shownAt < ARRIVAL_GRACE_MS) director.startWith(activeFile.value)
+    if (arriving || greetingSwitch) director.startWith(activeFile.value)
     else director.fileOpened(activeFile.value)
   }
 )
@@ -475,6 +483,11 @@ const hide = (): void => {
 const GREETING_DELAY_MS = ARRIVAL_GRACE_MS + 600
 let greetingTimer: ReturnType<typeof setTimeout> | null = null
 
+const cancelGreeting = (): void => {
+  if (greetingTimer) clearTimeout(greetingTimer)
+  greetingTimer = null
+}
+
 const greetLater = (): void => {
   greetingTimer = setTimeout(() => {
     greetingTimer = null
@@ -491,8 +504,7 @@ const greetLater = (): void => {
       switchTo: (id) => {
         const tab = editorStore.tabs.find((entry) => entry.id === id)
         if (!tab || editorStore.splitView) return false
-        // Counts as part of arriving, so the switch itself isn't commented on.
-        shownAt = performance.now()
+        greetingSwitchedTo = id
         editorStore.UPDATE_CURRENT_FILE(tab)
         return true
       }
@@ -555,7 +567,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
   stopLoop()
   clearPhaseTimer()
-  if (greetingTimer) clearTimeout(greetingTimer)
+  cancelGreeting()
   checklistWatcher?.stop()
   director?.dispose()
   window.removeEventListener('pointermove', onWindowPointerMove, true)

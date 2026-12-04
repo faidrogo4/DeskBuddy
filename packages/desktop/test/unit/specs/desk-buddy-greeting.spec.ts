@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest'
-import { countTab, greetingLines, type TabCount } from '@/components/deskBuddy/greeting'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { countTab, greetingLines, greetWithToday, type GreetingHost, type TabCount } from '@/components/deskBuddy/greeting'
 import { readChecklistItems } from '@/components/deskBuddy/reader'
 
 const today = { year: 2026, month: 12, day: 4 }
@@ -77,5 +77,71 @@ describe('closed-out items', () => {
       '<li class="mu-task-list-item mu-task-list-item-closed"><input class="mu-task-list-checkbox" type="checkbox"><p class="mu-paragraph"><span class="mu-paragraph-content">dropped</span></p></li>' +
       '</ul>'
     expect(readChecklistItems(root)).toEqual([{ text: 'keep', checked: false }])
+  })
+})
+
+describe('greetWithToday', () => {
+  beforeEach(() => {
+    vi.useFakeTimers()
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  /** Notes has nothing to do and is on screen, so the greeting hops to todo. */
+  const setup = () => {
+    let active = 'notes'
+    const performances: string[][] = []
+    const brain = {
+      performing: false,
+      perform: (steps: Array<{ do: string; text?: string; fn?: () => void }>) => {
+        performances.push(steps.filter((step) => step.text).map((step) => step.text ?? ''))
+        // Each performance ends in a cue for the next; run it as the brain would.
+        steps.forEach((step) => step.do === 'cue' && step.fn?.())
+        return true
+      }
+    }
+    const host = {
+      brain,
+      size: { width: 80, height: 80 },
+      bounds: () => ({ left: 0, top: 0, right: 800, bottom: 600 }),
+      highlight: () => {},
+      enabled: () => true,
+      tabs: () => [
+        { id: 'notes', name: 'notes.md', markdown: '# Notes\n' },
+        { id: 'todo', name: 'todo.md', markdown: '- [ ] Plan sprint\n' }
+      ],
+      activeId: () => active,
+      switchTo: (id: string) => {
+        active = id
+        return true
+      }
+    } as unknown as GreetingHost
+    return { host, brain, performances, pick: (id: string) => (active = id) }
+  }
+
+  it('hops to the tab with open items, then says hello there', () => {
+    const { host, performances } = setup()
+    greetWithToday(host)
+    expect(performances).toEqual([['Hopping over to todo.md…']])
+    vi.runAllTimers()
+    expect(performances).toHaveLength(2)
+  })
+
+  it('stops if the user picks another tab before it carries on', () => {
+    const { host, performances, pick } = setup()
+    greetWithToday(host)
+    pick('notes')
+    vi.runAllTimers()
+    expect(performances).toHaveLength(1)
+  })
+
+  it('stops if something else is playing when it would carry on', () => {
+    const { host, brain, performances } = setup()
+    greetWithToday(host)
+    brain.performing = true
+    vi.runAllTimers()
+    expect(performances).toHaveLength(1)
   })
 })
