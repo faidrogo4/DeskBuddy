@@ -195,7 +195,11 @@
       "tokyoNight": "Tokyo Night",
       "tokyoNightLight": "Tokyo Night 라이트",
       "tokyoNightStorm": "Tokyo Night Storm",
-      "ulyssesLight": "율리시스 라이트"
+      "ulyssesLight": "율리시스 라이트",
+      "koiPond": "잉어 연못",
+      "balloonFestival": "열기구 축제",
+      "neonHorizon": "네온 지평선",
+      "jellyfishDrift": "해파리 표류"
     }
   },
   "contextMenu": {
@@ -771,6 +775,15 @@
       "animatedThemes": "애니메이션 테마",
       "animateBackground": "배경 애니메이션",
       "animateBackgroundNotes": "끄면 애니메이션 테마가 정지된 장면을 보여줍니다. 시스템에서 동작 줄이기를 요청할 때도 움직임이 멈춥니다.",
+      "palette": "테마 색상",
+      "swatchScene": "장면",
+      "swatchBackground": "배경",
+      "swatchSidebar": "사이드바",
+      "swatchText": "텍스트",
+      "swatchAccent": "강조색",
+      "swatchLink": "링크",
+      "swatchHeading": "제목",
+      "swatchCode": "코드",
       "customize": {
         "title": "{theme} 사용자 지정",
         "hint": "변경 사항은 이 테마에만 적용됩니다. 초기화하면 모두 제거됩니다.",

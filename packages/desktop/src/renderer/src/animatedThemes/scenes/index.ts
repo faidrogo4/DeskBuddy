@@ -1,8 +1,8 @@
 import type { SceneId } from 'common/animatedThemes'
 import type { Ctx, Scene } from '../paint'
-import { autumn, meadow, sakura, seaside } from './day'
+import { autumn, balloons, koiPond, meadow, sakura, seaside } from './day'
 import { rain, sunbeam, teaLamp } from './indoor'
-import { aurora, fireflies, rooftop, snowCabin, starfall } from './night'
+import { aurora, deepSea, fireflies, neonGrid, rooftop, snowCabin, starfall } from './night'
 
 export const SCENES: Readonly<Record<SceneId, (ctx: Ctx) => Scene>> = {
   starfall,
@@ -16,5 +16,9 @@ export const SCENES: Readonly<Record<SceneId, (ctx: Ctx) => Scene>> = {
   autumn,
   aurora,
   sunbeam,
-  rooftop
+  rooftop,
+  koiPond,
+  balloons,
+  neonGrid,
+  deepSea
 }

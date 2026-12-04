@@ -195,7 +195,11 @@
       "tokyoNight": "Tokyo Night",
       "tokyoNightLight": "Tokyo Night Light",
       "tokyoNightStorm": "Tokyo Night Storm",
-      "ulyssesLight": "Ulysses Light"
+      "ulyssesLight": "Ulysses Light",
+      "koiPond": "Koi Pond",
+      "balloonFestival": "Balloon Festival",
+      "neonHorizon": "Neon Horizon",
+      "jellyfishDrift": "Jellyfish Drift"
     }
   },
   "contextMenu": {
@@ -771,6 +775,15 @@
       "animatedThemes": "Animated Themes",
       "animateBackground": "Animate backgrounds",
       "animateBackgroundNotes": "When off, animated themes show a still scene. Motion also stops when your system asks for reduced motion.",
+      "palette": "Theme colors",
+      "swatchScene": "Scene",
+      "swatchBackground": "Background",
+      "swatchSidebar": "Sidebar",
+      "swatchText": "Text",
+      "swatchAccent": "Accent",
+      "swatchLink": "Link",
+      "swatchHeading": "Heading",
+      "swatchCode": "Code",
       "customize": {
         "title": "Customize {theme}",
         "hint": "Changes apply to this theme only. Reset removes them all.",

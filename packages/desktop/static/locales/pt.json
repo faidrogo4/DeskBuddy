@@ -195,7 +195,11 @@
       "tokyoNight": "Tokyo Night",
       "tokyoNightLight": "Tokyo Night Claro",
       "tokyoNightStorm": "Tokyo Night Storm",
-      "ulyssesLight": "Ulysses Claro"
+      "ulyssesLight": "Ulysses Claro",
+      "koiPond": "Lago de carpas",
+      "balloonFestival": "Festival de balões",
+      "neonHorizon": "Horizonte neon",
+      "jellyfishDrift": "Águas-vivas à deriva"
     }
   },
   "contextMenu": {
@@ -771,6 +775,15 @@
       "animatedThemes": "Temas Animados",
       "animateBackground": "Animar fundos",
       "animateBackgroundNotes": "Quando desativado, os temas animados mostram uma cena parada. O movimento também para quando o sistema pede menos movimento.",
+      "palette": "Cores do tema",
+      "swatchScene": "Cena",
+      "swatchBackground": "Fundo",
+      "swatchSidebar": "Barra lateral",
+      "swatchText": "Texto",
+      "swatchAccent": "Destaque",
+      "swatchLink": "Link",
+      "swatchHeading": "Título",
+      "swatchCode": "Código",
       "customize": {
         "title": "Personalizar {theme}",
         "hint": "As alterações valem só para este tema. Redefinir remove todas.",

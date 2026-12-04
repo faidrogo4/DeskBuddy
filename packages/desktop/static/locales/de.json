@@ -195,7 +195,11 @@
       "tokyoNight": "Tokyo Night",
       "tokyoNightLight": "Tokyo Night Hell",
       "tokyoNightStorm": "Tokyo Night Storm",
-      "ulyssesLight": "Ulysses Hell"
+      "ulyssesLight": "Ulysses Hell",
+      "koiPond": "Koiteich",
+      "balloonFestival": "Ballonfestival",
+      "neonHorizon": "Neonhorizont",
+      "jellyfishDrift": "Quallentanz"
     }
   },
   "contextMenu": {
@@ -771,6 +775,15 @@
       "animatedThemes": "Animierte Designs",
       "animateBackground": "Hintergründe animieren",
       "animateBackgroundNotes": "Wenn deaktiviert, zeigen animierte Designs eine ruhende Szene. Bewegung stoppt auch, wenn dein System reduzierte Bewegung anfordert.",
+      "palette": "Themenfarben",
+      "swatchScene": "Szene",
+      "swatchBackground": "Hintergrund",
+      "swatchSidebar": "Seitenleiste",
+      "swatchText": "Text",
+      "swatchAccent": "Akzent",
+      "swatchLink": "Link",
+      "swatchHeading": "Überschrift",
+      "swatchCode": "Code",
       "customize": {
         "title": "{theme} anpassen",
         "hint": "Änderungen gelten nur für dieses Design. Zurücksetzen entfernt sie alle.",

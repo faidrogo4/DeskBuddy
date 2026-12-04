@@ -195,7 +195,11 @@
       "tokyoNight": "Tokyo Night",
       "tokyoNightLight": "Tokyo Night Light",
       "tokyoNightStorm": "Tokyo Night Storm",
-      "ulyssesLight": "Ulysses Light"
+      "ulyssesLight": "Ulysses Light",
+      "koiPond": "Пруд с карпами кои",
+      "balloonFestival": "Фестиваль воздушных шаров",
+      "neonHorizon": "Неоновый горизонт",
+      "jellyfishDrift": "Дрейф медуз"
     }
   },
   "contextMenu": {
@@ -771,6 +775,15 @@
       "animatedThemes": "Анимированные темы",
       "animateBackground": "Анимировать фон",
       "animateBackgroundNotes": "Если выключено, анимированные темы показывают неподвижную сцену. Движение также останавливается, когда система просит уменьшить анимацию.",
+      "palette": "Цвета темы",
+      "swatchScene": "Сцена",
+      "swatchBackground": "Фон",
+      "swatchSidebar": "Боковая панель",
+      "swatchText": "Текст",
+      "swatchAccent": "Акцент",
+      "swatchLink": "Ссылка",
+      "swatchHeading": "Заголовок",
+      "swatchCode": "Код",
       "customize": {
         "title": "Настроить {theme}",
         "hint": "Изменения относятся только к этой теме. Сброс удаляет их все.",

@@ -195,7 +195,11 @@
       "tokyoNight": "Tokyo Night",
       "tokyoNightLight": "Tokyo Night ライト",
       "tokyoNightStorm": "Tokyo Night Storm",
-      "ulyssesLight": "Ulysses ライト"
+      "ulyssesLight": "Ulysses ライト",
+      "koiPond": "鯉の池",
+      "balloonFestival": "バルーンフェスティバル",
+      "neonHorizon": "ネオンホライズン",
+      "jellyfishDrift": "クラゲの漂い"
     }
   },
   "contextMenu": {
@@ -771,6 +775,15 @@
       "animatedThemes": "アニメーションテーマ",
       "animateBackground": "背景をアニメーション表示",
       "animateBackgroundNotes": "オフにすると、アニメーションテーマは静止したシーンを表示します。システムで視差効果を減らす設定がある場合も動きは止まります。",
+      "palette": "テーマの色",
+      "swatchScene": "シーン",
+      "swatchBackground": "背景",
+      "swatchSidebar": "サイドバー",
+      "swatchText": "テキスト",
+      "swatchAccent": "アクセント",
+      "swatchLink": "リンク",
+      "swatchHeading": "見出し",
+      "swatchCode": "コード",
       "customize": {
         "title": "{theme} をカスタマイズ",
         "hint": "変更はこのテーマにのみ適用されます。リセットするとすべて元に戻ります。",
