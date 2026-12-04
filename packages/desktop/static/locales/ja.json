@@ -218,6 +218,8 @@
     "ignoreWord": "無視",
     "noSuggestions": "候補なし",
     "editDictionary": "辞書の編集...",
+    "closeOutList": "このリストを締める（未完了 {count} 件）",
+    "closeOutBeforeToday": "今日より前をすべて締める（未完了 {count} 件）",
     "sideBar": {
       "newFile": "新しいファイル",
       "newDirectory": "新しいフォルダー",
@@ -271,7 +273,8 @@
   "checklist": {
     "progress": "{done} / {total} 完了 · {percent}%",
     "complete": "すべて完了 · {total} / {total}",
-    "completed": "完了"
+    "completed": "完了",
+    "closedOut": "締め済み {count} 件"
   },
   "search": {
     "searchPlaceholder": "検索",
@@ -499,7 +502,8 @@
         "deskBuddyVisible": "Desk Buddy コンパニオンを表示",
         "deskBuddyName": "Desk Buddy の名前",
         "deskBuddyColor": "Desk Buddy のメインカラー",
-        "deskBuddySounds": "操作したときに Desk Buddy のサウンドを再生"
+        "deskBuddySounds": "操作したときに Desk Buddy のサウンドを再生",
+        "deskBuddyCommentary": "ファイルの切り替えや項目のチェックなど、操作に Desk Buddy が反応する"
       }
     },
     "categories": {
@@ -872,7 +876,9 @@
       "defaultColor": "デフォルト",
       "customColor": "カスタムカラー",
       "sounds": "サウンドを再生",
-      "soundsNotes": "クリック、くすぐり、なでたときに短い鳴き声を出します。自分から音を出すことはありません。"
+      "soundsNotes": "クリック、くすぐり、なでたときに短い鳴き声を出します。自分から音を出すことはありません。",
+      "commentary": "操作にコメントする",
+      "commentaryNotes": "ファイルを切り替えたり項目にチェックを入れたりすると、Buddy が指さしたり反応したりします。"
     }
   },
   "about": {

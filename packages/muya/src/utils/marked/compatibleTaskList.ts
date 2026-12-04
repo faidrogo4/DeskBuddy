@@ -7,8 +7,10 @@ function isListToken(token: Token | ListToken): token is ListToken {
 
 const BULL_REG = /^ {0,3}([*+-]|\d{1,9}(?:\.|\)))/;
 // The marker may be a bullet or an ordered number (`- [x] …` / `1. [x] …`).
-const EMPTY_TASK_REG = /^ {0,3}(?:[*+-]|\d{1,9}[.)])[ \t]+\[([ x])\][ \t]*$/i;
-const TASK_MARKER_PREFIX_REG = /^ {0,3}(?:[*+-]|\d{1,9}[.)])[ \t]+\[([ x])\][ \t]+/i;
+// `[-]` is a task closed out unfinished. GFM has no such marker, so marked
+// leaves it as text and it is recognised here alongside the empty-task cases.
+const EMPTY_TASK_REG = /^ {0,3}(?:[*+-]|\d{1,9}[.)])[ \t]+\[([ x-])\][ \t]*$/i;
+const TASK_MARKER_PREFIX_REG = /^ {0,3}(?:[*+-]|\d{1,9}[.)])[ \t]+\[([ x-])\][ \t]+/i;
 
 function stripTaskTextPrefix(value: string, marker: string) {
     if (!value.startsWith(marker))
@@ -82,7 +84,9 @@ function normalizeEmptyTaskItem(item: ListItemToken) {
         return;
 
     item.task = true;
-    item.checked = matches[1] !== ' ';
+    item.checked = matches[1].toLowerCase() === 'x';
+    if (matches[1] === '-')
+        item.closed = true;
     item.text = stripTaskTextPrefix(text, marker);
     if (item.text === '')
         item.tokens = [];

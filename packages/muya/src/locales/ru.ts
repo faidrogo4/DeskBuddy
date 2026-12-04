@@ -58,6 +58,8 @@ export const ru = {
         // Code block
         'Copy content': 'Копировать',
         'Input Language Identifier...': 'Язык кода...',
+        // taskListCheckbox
+        'Closed out. Click to reopen': 'Закрыто. Нажмите, чтобы открыть снова',
         // emojiPicker
         'Smileys & Emotion': 'Смайлы и эмоции',
         'People & Body': 'Люди и тело',

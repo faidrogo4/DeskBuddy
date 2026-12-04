@@ -58,6 +58,8 @@ export const ja = {
         // Code block
         'Copy content': '内容をコピーする',
         'Input Language Identifier...': 'プログラム言語IDを入力する...',
+        // taskListCheckbox
+        'Closed out. Click to reopen': '締め切り済み。クリックで再開',
         // emojiPicker
         'Smileys & Emotion': '笑顔 & 気持ち',
         'People & Body': '人物 & 体',

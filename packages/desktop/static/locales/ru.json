@@ -218,6 +218,8 @@
     "ignoreWord": "Пропустить",
     "noSuggestions": "Нет вариантов",
     "editDictionary": "Редактировать словарь...",
+    "closeOutList": "Закрыть этот список (открыто: {count})",
+    "closeOutBeforeToday": "Закрыть всё до сегодняшнего дня (открыто: {count})",
     "sideBar": {
       "newFile": "Новый файл",
       "newDirectory": "Новая папка",
@@ -271,7 +273,8 @@
   "checklist": {
     "progress": "Выполнено {done} из {total} · {percent}%",
     "complete": "Всё готово · {total} из {total}",
-    "completed": "Выполнено"
+    "completed": "Выполнено",
+    "closedOut": "закрыто: {count}"
   },
   "search": {
     "searchPlaceholder": "Поиск",
@@ -499,7 +502,8 @@
         "deskBuddyVisible": "Показывать компаньона Desk Buddy",
         "deskBuddyName": "Имя Desk Buddy",
         "deskBuddyColor": "Основной цвет Desk Buddy",
-        "deskBuddySounds": "Воспроизводить звуки Desk Buddy при взаимодействии"
+        "deskBuddySounds": "Воспроизводить звуки Desk Buddy при взаимодействии",
+        "deskBuddyCommentary": "Разрешить Desk Buddy реагировать на ваши действия, например переключение файлов или отметку пунктов"
       }
     },
     "categories": {
@@ -872,7 +876,9 @@
       "defaultColor": "По умолчанию",
       "customColor": "Свой цвет",
       "sounds": "Воспроизводить звуки",
-      "soundsNotes": "Короткие звуки, когда вы щёлкаете, щекочете или гладите приятеля. Сам по себе он никогда не шумит."
+      "soundsNotes": "Короткие звуки, когда вы щёлкаете, щекочете или гладите приятеля. Сам по себе он никогда не шумит.",
+      "commentary": "Комментировать ваши действия",
+      "commentaryNotes": "Buddy показывает на элементы и реагирует, когда вы переключаете файлы или отмечаете пункты."
     }
   },
   "about": {

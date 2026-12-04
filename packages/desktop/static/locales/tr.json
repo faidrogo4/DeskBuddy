@@ -218,6 +218,8 @@
     "ignoreWord": "Yoksay",
     "noSuggestions": "Öneri yok",
     "editDictionary": "Sözlüğü Düzenle...",
+    "closeOutList": "Bu listeyi kapat ({count} açık)",
+    "closeOutBeforeToday": "Bugünden öncekilerin tümünü kapat ({count} açık)",
     "sideBar": {
       "newFile": "Yeni Dosya",
       "newDirectory": "Yeni Klasör",
@@ -271,7 +273,8 @@
   "checklist": {
     "progress": "{total} öğeden {done} tamam · %{percent}",
     "complete": "Hepsi tamam · {total} / {total}",
-    "completed": "Tamamlandı"
+    "completed": "Tamamlandı",
+    "closedOut": "{count} kapatıldı"
   },
   "search": {
     "searchPlaceholder": "Ara",
@@ -499,7 +502,8 @@
         "deskBuddyVisible": "Desk Buddy arkadaşını göster",
         "deskBuddyName": "Desk Buddy'nin adı",
         "deskBuddyColor": "Desk Buddy'nin ana rengi",
-        "deskBuddySounds": "Etkileşimde Desk Buddy seslerini çal"
+        "deskBuddySounds": "Etkileşimde Desk Buddy seslerini çal",
+        "deskBuddyCommentary": "Desk Buddy'nin dosya değiştirme veya madde işaretleme gibi yaptıklarına tepki vermesine izin ver"
       }
     },
     "categories": {
@@ -872,7 +876,9 @@
       "defaultColor": "Varsayılan",
       "customColor": "Özel renk",
       "sounds": "Ses çal",
-      "soundsNotes": "Tıkladığında, gıdıkladığında ya da sevdiğinde kısa sesler çıkarır. Kendi kendine asla ses çıkarmaz."
+      "soundsNotes": "Tıkladığında, gıdıkladığında ya da sevdiğinde kısa sesler çıkarır. Kendi kendine asla ses çıkarmaz.",
+      "commentary": "Yaptıklarına yorum yap",
+      "commentaryNotes": "Dosya değiştirdiğinde ya da madde işaretlediğinde Buddy bir şeyleri gösterir ve tepki verir."
     }
   },
   "about": {

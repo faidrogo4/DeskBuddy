@@ -218,6 +218,8 @@
     "ignoreWord": "무시",
     "noSuggestions": "추천 단어 없음",
     "editDictionary": "사전 편집...",
+    "closeOutList": "이 목록 마감 (미완료 {count}개)",
+    "closeOutBeforeToday": "오늘 이전 항목 모두 마감 (미완료 {count}개)",
     "sideBar": {
       "newFile": "새 파일",
       "newDirectory": "새 디렉터리",
@@ -271,7 +273,8 @@
   "checklist": {
     "progress": "{total}개 중 {done}개 완료 · {percent}%",
     "complete": "모두 완료 · {total}개 중 {total}개",
-    "completed": "완료됨"
+    "completed": "완료됨",
+    "closedOut": "{count}개 마감됨"
   },
   "search": {
     "searchPlaceholder": "검색",
@@ -499,7 +502,8 @@
         "deskBuddyVisible": "Desk Buddy 컴패니언 보이기",
         "deskBuddyName": "Desk Buddy의 이름",
         "deskBuddyColor": "Desk Buddy의 기본 색상",
-        "deskBuddySounds": "상호작용할 때 Desk Buddy 소리 재생"
+        "deskBuddySounds": "상호작용할 때 Desk Buddy 소리 재생",
+        "deskBuddyCommentary": "파일 전환이나 항목 체크 같은 행동에 Desk Buddy가 반응"
       }
     },
     "categories": {
@@ -872,7 +876,9 @@
       "defaultColor": "기본값",
       "customColor": "사용자 지정 색상",
       "sounds": "소리 재생",
-      "soundsNotes": "클릭하거나 간지럽히거나 쓰다듬을 때 짧은 소리를 내요. 스스로 소리를 내지는 않아요."
+      "soundsNotes": "클릭하거나 간지럽히거나 쓰다듬을 때 짧은 소리를 내요. 스스로 소리를 내지는 않아요.",
+      "commentary": "내 행동에 반응하기",
+      "commentaryNotes": "파일을 바꾸거나 항목을 체크하면 Buddy가 가리키고 반응해요."
     }
   },
   "about": {

@@ -58,6 +58,8 @@ export const tr = {
         // Code block
         'Copy content': 'İçeriği kopyala',
         'Input Language Identifier...': 'Dil Tanımlayıcısını girin...',
+        // taskListCheckbox
+        'Closed out. Click to reopen': 'Kapatıldı. Yeniden açmak için tıklayın',
         // emojiPicker
         'Smileys & Emotion': 'Suratlar ve Duygular',
         'People & Body': 'İnsanlar ve Beden',

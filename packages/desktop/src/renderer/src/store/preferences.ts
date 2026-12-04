@@ -106,6 +106,7 @@ export interface PreferencesState {
   deskBuddyName: string
   deskBuddyColor: string
   deskBuddySounds: boolean
+  deskBuddyCommentary: boolean
 
   // ----- Spellchecker -----
   spellcheckerEnabled: boolean
@@ -241,6 +242,7 @@ export const usePreferencesStore = defineStore('preferences', {
     deskBuddyName: 'Buddy',
     deskBuddyColor: '#6fc2a0',
     deskBuddySounds: true,
+    deskBuddyCommentary: true,
 
     spellcheckerEnabled: true,
     spellcheckerNoUnderline: false,

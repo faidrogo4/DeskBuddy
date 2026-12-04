@@ -58,6 +58,8 @@ export const es = {
         // Code block
         'Copy content': 'Copiar contenido',
         'Input Language Identifier...': 'Introducir identificador de lenguaje...',
+        // taskListCheckbox
+        'Closed out. Click to reopen': 'Cerrada. Haz clic para reabrir',
         // emojiPicker
         'Smileys & Emotion': 'Caras y emoción',
         'People & Body': 'Personas y cuerpo',

@@ -56,11 +56,41 @@ class TaskListItem extends Parent {
         }
     }
 
+    get closed() {
+        return !!this.meta.closed;
+    }
+
+    /**
+     * Reopen a closed-out item as an ordinary unchecked one. The document is
+     * replaced as one undo step (`Muya.replaceContent`), which also redraws the
+     * item without its closed styling.
+     */
+    reopen() {
+        if (!this.meta.closed)
+            return;
+
+        // Pending keystrokes must reach the json state before it is copied.
+        this.muya.flush();
+        const path = this.path;
+        path.pop(); // `children`
+        const state = this.jsonState.getState();
+        let node: unknown = state;
+        for (const key of path)
+            node = (node as Record<string | number, unknown>)[key];
+
+        const meta = (node as ITaskListItemState).meta;
+        delete meta.closed;
+        meta.checked = false;
+        this.muya.replaceContent(state);
+    }
+
     constructor(muya: Muya, { meta }: ITaskListItemState) {
         super(muya);
         this.tagName = 'li';
         this.meta = meta;
         this.classList = [CLASS_NAMES.MU_TASK_LIST_ITEM];
+        if (meta.closed)
+            this.classList.push(CLASS_NAMES.MU_TASK_LIST_ITEM_CLOSED);
         this.createDomNode();
     }
 

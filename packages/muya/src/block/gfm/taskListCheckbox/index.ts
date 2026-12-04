@@ -40,7 +40,8 @@ function checkboxOf(item: TaskListItem): TaskListCheckbox | null {
 // Set a task item's checked state, dispatching the OT op (`TaskListItem.checked`
 // setter) and syncing its checkbox DOM. No-op when already in the target state.
 function setItemChecked(item: TaskListItem, checked: boolean): void {
-    if (item.checked === checked)
+    // A closed-out item stays closed until it is reopened on its own.
+    if (item.checked === checked || item.closed)
         return;
 
     item.checked = checked;
@@ -135,7 +136,7 @@ class TaskListCheckbox extends TreeNode {
         return false;
     }
 
-    constructor(muya: Muya, { checked }: ITaskListItemMeta) {
+    constructor(muya: Muya, { checked, closed }: ITaskListItemMeta) {
         super(muya);
         this.tagName = isFirefox ? 'span' : 'input';
         this._checked = checked;
@@ -144,7 +145,11 @@ class TaskListCheckbox extends TreeNode {
             : { type: 'checkbox', contenteditable: 'false' };
         this.classList = ['mu-task-list-checkbox'];
 
-        if (checked) {
+        if (closed) {
+            this.classList.push(CLASS_NAMES.MU_CHECKBOX_CLOSED);
+            this.attributes.title = muya.i18n.t('Closed out. Click to reopen');
+        }
+        else if (checked) {
             if (!isFirefox)
                 this.attributes.checked = true;
 
@@ -163,6 +168,14 @@ class TaskListCheckbox extends TreeNode {
                 return;
 
             event.stopPropagation();
+
+            const item = this.parent as TaskListItem;
+            if (item.closed) {
+                // Keep the native checkbox from ticking: a click only reopens.
+                event.preventDefault();
+                item.reopen();
+                return;
+            }
 
             if (isFirefox) {
                 this._checked = !this._checked;

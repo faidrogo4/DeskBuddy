@@ -1,5 +1,12 @@
 <template>
-  <div class="desk-buddy-layer">
+  <div
+    class="desk-buddy-layer"
+    :style="{ '--buddy-color': color }"
+  >
+    <div
+      ref="highlightBox"
+      class="desk-buddy-highlight"
+    />
     <div
       v-if="present"
       ref="root"
@@ -91,6 +98,7 @@ import { storeToRefs } from 'pinia'
 import { useI18n } from 'vue-i18n'
 import { normalizeBuddyName } from 'common/deskBuddy'
 import { usePreferencesStore, type PreferencesState } from '@/store/preferences'
+import { useEditorStore } from '@/store/editor'
 import { showBuddyContextMenu } from '@/contextMenu/deskBuddy'
 import CustomizePanel from './CustomizePanel.vue'
 import { BuddyBrain, type Activity, type Bounds, type Point, type SpeechKind } from './brain'
@@ -107,6 +115,12 @@ import {
   type Pose
 } from './sprites'
 import { playSound } from './sound'
+import { Director } from './director'
+import { ScriptedCommentator } from './commentary/scripted'
+import type { FileInfo } from './commentary/types'
+import { findActiveEditor, readDocument } from './reader'
+import { ChecklistWatcher } from './watch'
+import { greetWithToday } from './greeting'
 
 /** Screen px per sprite pixel. */
 const CELL = 4
@@ -147,6 +161,7 @@ const {
   deskBuddyName,
   deskBuddyColor,
   deskBuddySounds: soundsEnabled,
+  deskBuddyCommentary: commentaryEnabled,
   preferencesLoaded
 } = storeToRefs(preferencesStore)
 
@@ -237,9 +252,12 @@ let frameId = 0
 let lastPoseKey = ''
 let lastSpeechSeq = -1
 let lastDrawAt = 0
+/** When the buddy last appeared; file changes right after (tabs restoring at launch) pass without comment. */
+let shownAt = -Infinity
+const ARRIVAL_GRACE_MS = 2500
 
 const poseKey = (value: Pose): string =>
-  `${value.eyes}${value.lookX}${value.lookY}${value.mouth}${value.arms}${value.armPhase}${value.legs}${value.blush}${value.sweat}${value.antennaPhase}`
+  `${value.eyes}${value.lookX}${value.lookY}${value.mouth}${value.arms}${value.armPhase}${value.legs}${value.blush}${value.sweat}${value.antennaPhase}${value.prop}`
 
 const speechLine = (kind: SpeechKind): string => {
   const variant = 1 + Math.floor(Math.random() * SPEECH_VARIANTS[kind])
@@ -264,7 +282,9 @@ const frame = (now: number): void => {
   // Keep the speech bubble on screen near the window's left and right edges.
   const margin = 110
   const shift = Math.min(Math.max(view.x, margin), window.innerWidth - margin) - view.x
-  overhead.value!.style.transform = `translateX(${shift}px)`
+  // A party hat pokes up into where the bubble sits; lift the bubble clear of it.
+  const raise = view.pose.prop === 'partyHat' ? -18 : 0
+  overhead.value!.style.transform = `translate(${shift}px, ${raise}px)`
 
   const key = poseKey(view.pose)
   if (key !== lastPoseKey) {
@@ -278,13 +298,93 @@ const frame = (now: number): void => {
   } else if (view.speech.seq !== lastSpeechSeq) {
     lastSpeechSeq = view.speech.seq
     speechSeq.value = view.speech.seq
-    speechText.value = speechLine(view.speech.kind)
+    speechText.value = view.speech.text ?? (view.speech.kind ? speechLine(view.speech.kind) : '')
   }
+  drawHighlight(now)
 
   for (const sound of brain.drainSounds()) {
     if (soundsEnabled.value) playSound(sound)
   }
 }
+
+// ---------------------------------------------------------------------------
+// Highlight: a glow around whatever the buddy points at, redrawn each frame so
+// it follows the element when the document scrolls.
+// ---------------------------------------------------------------------------
+
+const highlightBox = ref<HTMLElement | null>(null)
+let highlighted: { element: Element; until: number } | null = null
+
+const highlight = (element: Element, ms: number): void => {
+  highlighted = { element, until: performance.now() + ms }
+}
+
+const drawHighlight = (now: number): void => {
+  const box = highlightBox.value
+  if (!box) return
+  const target = highlighted && now < highlighted.until && highlighted.element.isConnected ? highlighted : null
+  if (!target) {
+    highlighted = null
+    box.classList.remove('on')
+    return
+  }
+  const rect = target.element.getBoundingClientRect()
+  const pad = 4
+  box.style.transform = `translate(${rect.left - pad}px, ${rect.top - pad}px)`
+  box.style.width = `${rect.width + pad * 2}px`
+  box.style.height = `${rect.height + pad * 2}px`
+  box.classList.add('on')
+}
+
+// ---------------------------------------------------------------------------
+// Reacting to what the user does in the app
+// ---------------------------------------------------------------------------
+
+const editorStore = useEditorStore()
+const activeFile = computed<FileInfo | null>(() => {
+  const file = editorStore.getPaneFile(editorStore.activePane) ?? editorStore.currentFile
+  return file ? { id: file.id, name: file.filename } : null
+})
+
+let director: Director | null = null
+let checklistWatcher: ChecklistWatcher | null = null
+
+const createDirector = (buddy: BuddyBrain): Director => {
+  const created = new Director({
+    brain: buddy,
+    commentator: new ScriptedCommentator(),
+    size: { width: WIDTH, height: HEIGHT },
+    bounds: readBounds,
+    readActive: () => {
+      const editor = findActiveEditor()
+      return editor ? readDocument(editor) : null
+    },
+    highlight,
+    enabled: () =>
+      present.value && phase.value !== 'leaving' && commentaryEnabled.value && !customizing.value,
+    busy: () => buddy.typedWithin(2000, performance.now())
+  })
+  created.startWith(activeFile.value)
+  return created
+}
+
+// The tab the greeting switched to, so that switch isn't commented on.
+let greetingSwitchedTo: string | null = null
+
+watch(
+  () => activeFile.value?.id,
+  (id) => {
+    checklistWatcher?.fileSwitched()
+    const greetingSwitch = id !== undefined && id === greetingSwitchedTo
+    greetingSwitchedTo = null
+    const arriving = performance.now() - shownAt < ARRIVAL_GRACE_MS
+    // The user is already busy in another tab: a greeting would get in the way.
+    if (!arriving && !greetingSwitch) cancelGreeting()
+    if (!director) return
+    if (arriving || greetingSwitch) director.startWith(activeFile.value)
+    else director.fileOpened(activeFile.value)
+  }
+)
 
 const startLoop = (): void => {
   if (!frameId) frameId = requestAnimationFrame(frame)
@@ -352,6 +452,8 @@ const show = (greet: boolean): void => {
       onHomeChange: saveHome
     })
   }
+  director ??= createDirector(brain)
+  shownAt = performance.now()
   present.value = true
   phase.value = 'entering'
   phaseTimer = setTimeout(() => (phase.value = ''), POOF_MS + 120)
@@ -376,10 +478,46 @@ const hide = (): void => {
 
 // Settings arrive from the main process after mount. Until then nothing is
 // shown, so a buddy the user hid doesn't flash up and wave goodbye at launch.
+// At launch, once the restored tabs have settled, the buddy walks through
+// what's open today.
+const GREETING_DELAY_MS = ARRIVAL_GRACE_MS + 600
+let greetingTimer: ReturnType<typeof setTimeout> | null = null
+
+const cancelGreeting = (): void => {
+  if (greetingTimer) clearTimeout(greetingTimer)
+  greetingTimer = null
+}
+
+const greetLater = (): void => {
+  greetingTimer = setTimeout(() => {
+    greetingTimer = null
+    if (!brain) return
+    greetWithToday({
+      brain,
+      size: { width: WIDTH, height: HEIGHT },
+      bounds: readBounds,
+      highlight,
+      enabled: () =>
+        present.value && phase.value !== 'leaving' && commentaryEnabled.value && !customizing.value,
+      tabs: () => editorStore.tabs.map((tab) => ({ id: tab.id, name: tab.filename, markdown: tab.markdown })),
+      activeId: () => activeFile.value?.id ?? null,
+      switchTo: (id) => {
+        const tab = editorStore.tabs.find((entry) => entry.id === id)
+        if (!tab || editorStore.splitView) return false
+        greetingSwitchedTo = id
+        editorStore.UPDATE_CURRENT_FILE(tab)
+        return true
+      }
+    })
+  }, GREETING_DELAY_MS)
+}
+
 watch(
   preferencesLoaded,
   (loaded) => {
-    if (loaded && deskBuddyVisible.value) show(true)
+    if (!loaded || !deskBuddyVisible.value) return
+    show(true)
+    greetLater()
   },
   { immediate: true }
 )
@@ -416,11 +554,22 @@ onMounted(() => {
   window.addEventListener('keydown', onKeyDown, { capture: true, passive: true })
   window.addEventListener('resize', onResize)
   document.documentElement.addEventListener('mouseleave', onDocumentLeave)
+  checklistWatcher = new ChecklistWatcher(
+    document.querySelector('.editor-middle') ?? document.body,
+    () => activeFile.value?.id ?? null,
+    (change, fileId) => {
+      if (fileId === activeFile.value?.id) director?.checklistChanged(change)
+    }
+  )
+  checklistWatcher.start()
 })
 
 onBeforeUnmount(() => {
   stopLoop()
   clearPhaseTimer()
+  cancelGreeting()
+  checklistWatcher?.stop()
+  director?.dispose()
   window.removeEventListener('pointermove', onWindowPointerMove, true)
   window.removeEventListener('pointerup', onWindowPointerUp, true)
   window.removeEventListener('pointercancel', onWindowPointerUp, true)
@@ -438,6 +587,23 @@ onBeforeUnmount(() => {
   z-index: 1500;
   pointer-events: none;
   overflow: hidden;
+}
+
+/* Positioned over the element the buddy points at by the frame loop. */
+.desk-buddy-highlight {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 8px;
+  border: 2px dashed var(--buddy-color);
+  background: color-mix(in srgb, var(--buddy-color) 10%, transparent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--buddy-color) 18%, transparent);
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+
+.desk-buddy-highlight.on {
+  opacity: 1;
 }
 
 /* Positioned at the buddy's feet by the frame loop. */

@@ -55,6 +55,8 @@ export const nl = {
         // Code block
         'Copy content': 'Inhoud kopiëren',
         'Input Language Identifier...': 'Voer taalidentificatie in...',
+        // taskListCheckbox
+        'Closed out. Click to reopen': 'Afgesloten. Klik om te heropenen',
         // emojiPicker
         'Smileys & Emotion': 'Smileys & Emotie',
         'People & Body': 'Mensen & Lichaam',

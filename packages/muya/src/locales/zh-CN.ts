@@ -58,6 +58,8 @@ export const zhCN = {
         // Code block
         'Copy content': '复制内容',
         'Input Language Identifier...': '输入程序语言标识...',
+        // taskListCheckbox
+        'Closed out. Click to reopen': '已关闭。点击重新打开',
         // emojiPicker
         'Smileys & Emotion': '笑脸 & 情绪',
         'People & Body': '人物 & 身体',

@@ -163,13 +163,14 @@ export class MarkdownToState {
             }
 
             case 'list_item': {
-                const { listItemType, checked, orderMarker } = token;
+                const { listItemType, checked, closed, orderMarker } = token;
                 let itemState: IListItemState | ITaskListItemState;
                 if (listItemType === 'task') {
                     itemState = {
                         name: 'task-list-item',
                         meta: {
                             checked: Boolean(checked),
+                            ...(closed ? { closed: true } : {}),
                             ...(orderMarker ? { orderMarker } : {}),
                         },
                         children: [],

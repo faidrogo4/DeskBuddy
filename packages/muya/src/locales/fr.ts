@@ -58,6 +58,8 @@ export const fr = {
         // Code block
         'Copy content': 'Copier le contenu',
         'Input Language Identifier...': 'Saisir l\'identifiant de langage...',
+        // taskListCheckbox
+        'Closed out. Click to reopen': 'Clôturée. Cliquez pour rouvrir',
         // emojiPicker
         'Smileys & Emotion': 'Émoticônes & émotions',
         'People & Body': 'Personnes & corps',

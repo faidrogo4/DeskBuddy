@@ -150,6 +150,14 @@ import { useProjectStore } from '@/store/project'
 import { storeToRefs } from 'pinia'
 import { getCuratedFontFamily } from '@/util/themeCustomization'
 import { observeChecklists, type ChecklistLabels } from './checklistSections'
+import {
+  checklistContext,
+  claimContextMenu,
+  closeOutBeforeToday,
+  closeOutList,
+  ownsContextMenu
+} from './closeOut'
+import { toDay } from '@/util/checklistDays'
 import { useI18n } from 'vue-i18n'
 // Importing the engine entrypoint auto-injects its editor CSS (the muya.ts
 // module imports its stylesheets at load time). Desktop themes still target the
@@ -723,7 +731,8 @@ watch(hideLinkPopup, (value, oldValue) => {
 const checklistLabels = (): ChecklistLabels => ({
   progress: (done, total, percent) => t('checklist.progress', { done, total, percent }),
   complete: (total) => t('checklist.complete', { total }),
-  completed: t('checklist.completed')
+  completed: t('checklist.completed'),
+  closedOut: (count) => t('checklist.closedOut', { count })
 })
 let stopChecklists: (() => void) | null = null
 
@@ -1747,6 +1756,35 @@ const handleInsertParagraph = (location: unknown) => {
   editor.value && editor.value.insertParagraph(location as Parameters<Muya['insertParagraph']>[0])
 }
 
+// Closing out checklists from the context menu. The main process builds the
+// menu, so a right-click first reports what it landed on, synchronously.
+const contextMenuOwner = {}
+let rightClickedList = -1
+
+const onEditorContextMenu = (event: MouseEvent) => {
+  const root = editor.value?.domNode
+  if (!root || sourceCode.value) return
+  const target = event.target instanceof Element ? event.target : null
+  const { list, listOpen, beforeToday } = checklistContext(root, target, toDay(new Date()))
+  rightClickedList = list
+  claimContextMenu(contextMenuOwner)
+  window.electron.ipcRenderer.sendSync('mt::editor-checklist-context', { listOpen, beforeToday })
+}
+
+const handleCloseOut = (kind: unknown) => {
+  const muya = editor.value
+  if (!muya || !ownsContextMenu(contextMenuOwner)) return
+  muya.flush()
+  const state = muya.getState()
+  const result =
+    kind === 'list'
+      ? rightClickedList >= 0
+        ? closeOutList(state, rightClickedList)
+        : null
+      : closeOutBeforeToday(state, toDay(new Date()))
+  if (result?.closed) muya.replaceContent(result.state)
+}
+
 const blurEditor = () => {
   editor.value?.blur(false, true)
 }
@@ -1962,6 +2000,10 @@ onMounted(() => {
 
   const container = getScrollContainer()!
 
+  // Capture phase, so the report reaches the main process before muya or
+  // anything inside the document can stop the event.
+  muya.domNode.addEventListener('contextmenu', onEditorContextMenu, true)
+
   // Listen for language changes and update the engine locale.
   bus.on('language-changed', handleLanguageChanged)
 
@@ -2005,6 +2047,7 @@ onMounted(() => {
   bus.on('createParagraph', handleParagraph)
   bus.on('deleteParagraph', handleParagraph)
   bus.on('insertParagraph', handleInsertParagraph)
+  bus.on('closeOut', handleCloseOut)
   bus.on('scroll-to-header', scrollToHeader)
   bus.on('scroll-to-anchor-element', scrollToAnchorElement)
   bus.on('screenshot-captured', handleScreenShot)
@@ -2174,6 +2217,8 @@ onBeforeUnmount(() => {
   bus.off('createParagraph', handleParagraph)
   bus.off('deleteParagraph', handleParagraph)
   bus.off('insertParagraph', handleInsertParagraph)
+  bus.off('closeOut', handleCloseOut)
+  editor.value?.domNode.removeEventListener('contextmenu', onEditorContextMenu, true)
   bus.off('scroll-to-header', scrollToHeader)
   bus.off('scroll-to-anchor-element', scrollToAnchorElement)
   bus.off('screenshot-captured', handleScreenShot)

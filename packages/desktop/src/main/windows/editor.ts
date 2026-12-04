@@ -9,6 +9,7 @@ import type Accessor from '../app/accessor'
 import { ensureWindowPosition, zoomIn, zoomOut } from './utils'
 import { TITLE_BAR_HEIGHT, editorWinOptions, isLinux, isOsx } from '../config'
 import { showEditorContextMenu } from '../contextMenu/editor'
+import { takeChecklistContext } from '../contextMenu/editor/checklist'
 import { loadMarkdownFile } from '../filesystem/markdown'
 import { switchLanguage } from '../spellchecker'
 import fs from 'fs'
@@ -158,11 +159,18 @@ class EditorWindow extends BaseWindow {
     appMenu.addEditorMenu(win, { sourceCodeModeEnabled: sourceCodeModeEnabled as boolean })
 
     win.webContents.on('context-menu', (event, params) => {
-      showEditorContextMenu(win!, event, params, preferences.getItem('spellcheckerEnabled'), {
-        name: preferences.getItem('deskBuddyName'),
-        visible: preferences.getItem('deskBuddyVisible') !== false,
-        setVisible: (visible) => preferences.setItem('deskBuddyVisible', visible)
-      })
+      showEditorContextMenu(
+        win!,
+        event,
+        params,
+        preferences.getItem('spellcheckerEnabled'),
+        {
+          name: preferences.getItem('deskBuddyName'),
+          visible: preferences.getItem('deskBuddyVisible') !== false,
+          setVisible: (visible) => preferences.setItem('deskBuddyVisible', visible)
+        },
+        takeChecklistContext(win!)
+      )
     })
 
     win.webContents.once('did-finish-load', () => {

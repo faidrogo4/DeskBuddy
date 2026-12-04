@@ -58,6 +58,8 @@ export const zhTW = {
         // Code block
         'Copy content': '複製內容',
         'Input Language Identifier...': '輸入程式語言識別碼...',
+        // taskListCheckbox
+        'Closed out. Click to reopen': '已關閉。點擊重新開啟',
         // emojiPicker
         'Smileys & Emotion': '笑臉 & 情緒',
         'People & Body': '人物 & 身體',

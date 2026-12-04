@@ -58,6 +58,8 @@ export const ko = {
         // Code block
         'Copy content': '내용 복사',
         'Input Language Identifier...': '언어 식별자 입력...',
+        // taskListCheckbox
+        'Closed out. Click to reopen': '마감됨. 클릭하여 다시 열기',
         // emojiPicker
         'Smileys & Emotion': '스마일 & 감정',
         'People & Body': '사람 & 신체',

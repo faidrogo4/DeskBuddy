@@ -218,6 +218,8 @@
     "ignoreWord": "Ignorieren",
     "noSuggestions": "Keine Vorschläge",
     "editDictionary": "Wörterbuch bearbeiten...",
+    "closeOutList": "Diese Liste abschließen ({count} offen)",
+    "closeOutBeforeToday": "Alles vor heute abschließen ({count} offen)",
     "sideBar": {
       "newFile": "Neue Datei",
       "newDirectory": "Neuer Ordner",
@@ -271,7 +273,8 @@
   "checklist": {
     "progress": "{done} von {total} erledigt · {percent}%",
     "complete": "Alles erledigt · {total} von {total}",
-    "completed": "Erledigt"
+    "completed": "Erledigt",
+    "closedOut": "{count} abgeschlossen"
   },
   "search": {
     "searchPlaceholder": "Suchen",
@@ -499,7 +502,8 @@
         "deskBuddyVisible": "Den Desk-Buddy-Begleiter anzeigen",
         "deskBuddyName": "Der Name des Desk Buddy",
         "deskBuddyColor": "Die Hauptfarbe des Desk Buddy",
-        "deskBuddySounds": "Töne des Desk Buddy abspielen, wenn du mit ihm interagierst"
+        "deskBuddySounds": "Töne des Desk Buddy abspielen, wenn du mit ihm interagierst",
+        "deskBuddyCommentary": "Den Desk Buddy auf deine Aktionen reagieren lassen, etwa Dateiwechsel oder abgehakte Punkte"
       }
     },
     "categories": {
@@ -872,7 +876,9 @@
       "defaultColor": "Standard",
       "customColor": "Eigene Farbe",
       "sounds": "Töne abspielen",
-      "soundsNotes": "Kurze Zwitscherlaute, wenn du den Buddy anklickst, kitzelst oder streichelst. Von sich aus macht er keine Geräusche."
+      "soundsNotes": "Kurze Zwitscherlaute, wenn du den Buddy anklickst, kitzelst oder streichelst. Von sich aus macht er keine Geräusche.",
+      "commentary": "Kommentiert, was du tust",
+      "commentaryNotes": "Buddy zeigt auf Dinge und reagiert, wenn du die Datei wechselst oder Punkte abhakst."
     }
   },
   "about": {

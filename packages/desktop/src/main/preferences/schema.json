@@ -393,6 +393,11 @@
     "type": "boolean",
     "default": true
   },
+  "deskBuddyCommentary": {
+    "description": "Desk Buddy--Let the desk buddy react to what you do, like switching files or checking off items.",
+    "type": "boolean",
+    "default": true
+  },
   "spellcheckerEnabled": {
     "description": "Spelling--Whether spell checking is enabled.",
     "type": "boolean",

@@ -225,8 +225,17 @@ export interface IpcSendChannels {
 // Sync channels (synchronous renderer → main)
 // =================================================================
 
+/** What a right-click in the editor landed on, for the close-out menu items. */
+export interface ChecklistMenuContext {
+  /** Open items in the right-clicked checklist; 0 outside one. */
+  listOpen: number
+  /** Open items in the file under a heading dated before today. */
+  beforeToday: number
+}
+
 export interface IpcSyncChannels {
   'mt::boot-info': { args: []; ret: BootInfo }
+  'mt::editor-checklist-context': { args: [context: ChecklistMenuContext]; ret: boolean }
   'mt::paths::is-same-sync': { args: [a: string, b: string]; ret: boolean }
 }
 
@@ -245,6 +254,7 @@ export interface IpcMainEventChannels {
   'mt::bootstrap-editor': [config: BootstrapEditorConfig]
   'mt::cm-copy-as-html': []
   'mt::cm-copy-as-rich': []
+  'mt::cm-close-out': [kind: 'list' | 'beforeToday']
   'mt::cm-insert-paragraph': [direction: 'before' | 'after']
   'mt::cm-paste-as-plain-text': []
   'mt::current-language': [language: string]

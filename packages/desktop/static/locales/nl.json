@@ -218,6 +218,8 @@
     "ignoreWord": "Negeren",
     "noSuggestions": "Geen suggesties",
     "editDictionary": "Woordenboek bewerken...",
+    "closeOutList": "Deze lijst afsluiten ({count} open)",
+    "closeOutBeforeToday": "Alles vóór vandaag afsluiten ({count} open)",
     "sideBar": {
       "newFile": "Nieuw bestand",
       "newDirectory": "Nieuwe map",
@@ -271,7 +273,8 @@
   "checklist": {
     "progress": "{done} van {total} klaar · {percent}%",
     "complete": "Alles klaar · {total} van {total}",
-    "completed": "Voltooid"
+    "completed": "Voltooid",
+    "closedOut": "{count} afgesloten"
   },
   "search": {
     "searchPlaceholder": "Zoeken",
@@ -499,7 +502,8 @@
         "deskBuddyVisible": "De Desk Buddy-metgezel tonen",
         "deskBuddyName": "De naam van de Desk Buddy",
         "deskBuddyColor": "De hoofdkleur van de Desk Buddy",
-        "deskBuddySounds": "Geluiden van de Desk Buddy afspelen als je ermee speelt"
+        "deskBuddySounds": "Geluiden van de Desk Buddy afspelen als je ermee speelt",
+        "deskBuddyCommentary": "De Desk Buddy laten reageren op wat je doet, zoals van bestand wisselen of iets afvinken"
       }
     },
     "categories": {
@@ -872,7 +876,9 @@
       "defaultColor": "Standaard",
       "customColor": "Eigen kleur",
       "sounds": "Geluiden afspelen",
-      "soundsNotes": "Korte piepjes als je de buddy aanklikt, kietelt of aait. Uit zichzelf maakt hij nooit geluid."
+      "soundsNotes": "Korte piepjes als je de buddy aanklikt, kietelt of aait. Uit zichzelf maakt hij nooit geluid.",
+      "commentary": "Reageren op wat je doet",
+      "commentaryNotes": "Buddy wijst dingen aan en reageert als je van bestand wisselt of iets afvinkt."
     }
   },
   "about": {

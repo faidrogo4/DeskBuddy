@@ -218,6 +218,8 @@
     "ignoreWord": "Ignorar",
     "noSuggestions": "Sem sugestões",
     "editDictionary": "Editar Dicionário...",
+    "closeOutList": "Encerrar esta lista ({count} em aberto)",
+    "closeOutBeforeToday": "Encerrar tudo antes de hoje ({count} em aberto)",
     "sideBar": {
       "newFile": "Novo Arquivo",
       "newDirectory": "Nova Pasta",
@@ -271,7 +273,8 @@
   "checklist": {
     "progress": "{done} de {total} feitas · {percent}%",
     "complete": "Tudo feito · {total} de {total}",
-    "completed": "Concluído"
+    "completed": "Concluído",
+    "closedOut": "{count} encerrados"
   },
   "search": {
     "searchPlaceholder": "Pesquisar",
@@ -499,7 +502,8 @@
         "deskBuddyVisible": "Mostrar o companheiro Desk Buddy",
         "deskBuddyName": "O nome do Desk Buddy",
         "deskBuddyColor": "A cor principal do Desk Buddy",
-        "deskBuddySounds": "Tocar os sons do Desk Buddy quando você interage com ele"
+        "deskBuddySounds": "Tocar os sons do Desk Buddy quando você interage com ele",
+        "deskBuddyCommentary": "Deixar o Desk Buddy reagir ao que você faz, como trocar de arquivo ou marcar itens"
       }
     },
     "categories": {
@@ -872,7 +876,9 @@
       "defaultColor": "Padrão",
       "customColor": "Cor personalizada",
       "sounds": "Tocar sons",
-      "soundsNotes": "Sons curtinhos quando você clica, faz cócegas ou carinho. Ele nunca faz barulho sozinho."
+      "soundsNotes": "Sons curtinhos quando você clica, faz cócegas ou carinho. Ele nunca faz barulho sozinho.",
+      "commentary": "Comentar o que você faz",
+      "commentaryNotes": "O Buddy aponta coisas e reage quando você troca de arquivo ou marca itens."
     }
   },
   "about": {
