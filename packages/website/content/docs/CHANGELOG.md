@@ -1,4 +1,50 @@
-> These releases come from [MarkText](https://github.com/marktext/marktext), the project DeskBuddy was forked from. Issue and PR numbers below refer to that repository.
+# Changelog
+
+DeskBuddy releases are published on the [Releases page](https://github.com/faidrogo4/DeskBuddy/releases), which also lists every pull request in each one. Issue and PR numbers in this section refer to [faidrogo4/DeskBuddy](https://github.com/faidrogo4/DeskBuddy).
+
+## 0.25.0
+
+- Added four animated themes: Koi Pond, Balloon Festival, Neon Horizon and Jellyfish Drift (#23).
+- Theme cards in Preferences → Theme now show each theme's color swatches, and hovering a card previews the editor in that theme (#23).
+- Buddy now reacts to what you do: switching files, checking items off, and finishing a list (#25).
+- Buddy greets you at launch with today's open checklist items across your open tabs (#25).
+- Added **Close Out This List** and **Close Out Everything Before Today** to the checklist right-click menu. Closed-out items are saved as `- [-]`, shown dimmed and struck through, and no longer count as open (#25).
+
+## 0.24.0
+
+- Added Desk Buddy, an interactive pixel-art companion who lives on top of the editor, with its own page in Preferences (#21).
+
+## 0.23.0
+
+- Added Chrome-style tab groups (#19).
+- Checklists are now drawn as sections with a progress bar and a Completed area. This can be turned off in Preferences → Editor (#19).
+
+## 0.22.1
+
+- Development builds can now update to newer stable releases (#17).
+
+## 0.22.0
+
+- Any theme can now be customized (font, text, heading, accent, highlight and background) and reset (#15).
+- Added 12 animated themes, with an **Animate backgrounds** switch (#15).
+
+## 0.21.0
+
+The first DeskBuddy release.
+
+- Renamed MarkText to DeskBuddy, with a new Buddy logo, a tomato accent for the default themes, and the Caret and Spine custom themes (#6, #12).
+- Added vertical and horizontal split views for open files (#1, #2, #5).
+- Added autocorrect, word completion and **Ignore** for spelling, and spell checking is on by default (#4).
+- Added Ctrl+Plus and Ctrl+Minus window zoom shortcuts (#3).
+- Large documents open and type much faster (#10).
+- Releases are built for Windows x64 and arm64 only, and installed copies update from GitHub releases (#8, #9).
+- Fixed a crash in auto-pairing when the cached selection was empty (#7).
+
+---
+
+# MarkText releases (before the fork)
+
+> These releases come from [MarkText](https://github.com/marktext/marktext), the project DeskBuddy was forked from. They are kept as MarkText wrote them, and issue and PR numbers below refer to that repository.
 
 ## 0.17.1
 
@@ -16,7 +62,7 @@
 
 ## 0.17.0
 
-DeskBuddy is now DeskBuddy! We'd like to thank all contributors and users that have been using DeskBuddy and worked on this release.
+Mark Text is now MarkText! We'd like to thank all contributors and users that have been using MarkText and worked on this release.
 
 **:warning:Breaking Changes:**
 
@@ -264,7 +310,7 @@ v0.15.1 is an unplanned release to fix a XSS security vulnerability.
 - Added portable zip archive for both x86 and x64 Windows.
 - Changed `viewToggleFullScreen` and `windowCloseWindow` key bindings to `windowToggleFullScreen` and `fileCloseWindow`.
 - Removed `viewChangeFont` key binding.
-- DeskBuddy is now single-instance application on Linux and Windows too.
+- MarkText is now single-instance application on Linux and Windows too.
 
 **:cactus:Feature**
 
@@ -275,7 +321,7 @@ v0.15.1 is an unplanned release to fix a XSS security vulnerability.
 - add tab scrolling and drag&drop (#953)
 - Support to replace the root folder in a window
 - Second-instance files and directories via command-line are opened in the best window
-- DeskBuddy can use a default directory that is automatically opened during startup (#711)
+- MarkText can use a default directory that is automatically opened during startup (#711)
 - New CLI flags: `--disable-gpu`, `-n,--new-window` and `--user-data-dir`
 - Find in files use ripgrep as searcher.
 - You can know automatically save your document after a predefined intervall.
@@ -328,7 +374,7 @@ v0.15.1 is an unplanned release to fix a XSS security vulnerability.
 
 **:warning:Breaking Development Changes:**
 
-- Environment variable `DESKBUDDY_IS_OFFICIAL_RELEASE` is now `DESKBUDDY_IS_STABLE`
+- Environment variable `MARKTEXT_IS_OFFICIAL_RELEASE` is now `MARKTEXT_IS_STABLE`
 - Renamed npm script `build:dir` to `build:bin`
 
 ### 0.14.0
@@ -370,7 +416,7 @@ foo<section>bar</section>zar
 - Making images display smaller (#659)
 - Open local markdown file when you click on it in another tab (#359)
 - Clicking a link should open it in the browser (#425)
-- Support maxOS `dark mode`, when you change `mode dark or light` in system, DeskBuddy will change its theme.
+- Support maxOS `dark mode`, when you change `mode dark or light` in system, MarkText will change its theme.
 - Add new themes: Ulysses Light, Graphite Light, Material Dark and One Dark.
 - Watch file changed in tabs and show a notice(autoSave is `false`) or update the file(autoSave is `true`)
 - Support input inline Ruby charactors as raw html (#257)
@@ -403,7 +449,7 @@ foo<section>bar</section>zar
 - Fix dark preview box background color (#587)
 - Use white PDF background color (#583)
 - Fix document printing
-- Restore default DeskBuddy style after exporting/printing
+- Restore default MarkText style after exporting/printing
 - Prevent enter key as language identifier (#569)
 - Allow pasting text into the code block language text-box (#553)
 - Fixed a crash when opening a directory with an unknown file extension
@@ -449,7 +495,7 @@ foo<section>bar</section>zar
 - Fixed list parse error [more info](https://github.com/marktext/marktext/issues/831#issuecomment-477719256)
 - Fixed source code mode tab switching
 - Fixed source code mode to preview switching
-- DeskBuddy didn't remove highlight when I delete the markdown symbol like * or `. (#893)
+- MarkText didn't remove highlight when I delete the markdown symbol like * or `. (#893)
 - After delete ``` at the beginning to paragraph by backspace, then type other text foo, the color will be strange, if you type 1. bar. error happened. (#892)
 - Fix highlight error in code block (#545 #890)
 - Fix files sorting in folder (#438)
@@ -482,7 +528,7 @@ foo<section>bar</section>zar
 **:cactus:Feature**
 
 - (#421) Add experiment function RTL support (#439)
-- feat: #487 Show filename while hovering over deskbuddy file on dock
+- feat: #487 Show filename while hovering over marktext file on dock
 - feat: export files in file menu
 - feat: drag to import
 - feat: quick insert paragraph
@@ -641,7 +687,7 @@ foo<section>bar</section>zar
 
 **:notebook_with_decorative_cover:​Note**
 
-You need uninstall the old version of DeskBuddy before install version 0.10.21, because we changed the AppId when build.
+You need uninstall the old version of MarkText before install version 0.10.21, because we changed the AppId when build.
 
 **:cactus:Feature**
 
@@ -714,9 +760,9 @@ You need uninstall the old version of DeskBuddy before install version 0.10.21, 
 
 **:cactus:Feature**
 
-- Add user preferences in `DeskBuddy menu`, the shoutcut is `CmdorCtrl + ,`, you can set the default `theme` and `autoSave`.
-- Add `autoSave` to `file menu`, the default value is in `preferences.md` which you can open in `DeskBuddy menu`. #45
-- Add drag and drop to open Markdown file with DeskBuddy @fxha
+- Add user preferences in `MarkText menu`, the shoutcut is `CmdorCtrl + ,`, you can set the default `theme` and `autoSave`.
+- Add `autoSave` to `file menu`, the default value is in `preferences.md` which you can open in `MarkText menu`. #45
+- Add drag and drop to open Markdown file with MarkText @fxha
 - User setting: fontSize, lineHeight, color in realtime mode.
 - Move your file to other folder @DXXL
 - Rename filename
@@ -728,7 +774,7 @@ You need uninstall the old version of DeskBuddy before install version 0.10.21, 
 
 **:beetle:Bug fix**
 
-- fix: prevent open image or file directly when drag and drop over marktext/marktext#42
+- fix: prevent open image or file directly when drag and drop over MarkText marktext/marktext#42
 - fix: set theme to all the open window not just the active one.
 - fix: set correct application menu offset on windows #44
 - fix: Missing preferences menu in Linux and Windows. @fxha
