@@ -9,7 +9,10 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     include: ['test/unit/specs/**/*.spec.ts'],
-    globals: true
+    globals: true,
+    // Theme and base stylesheets are loaded as text (?inline / ?raw) so specs
+    // can read the colors the editor really applies; other CSS stays stubbed.
+    css: { include: [/src\/renderer\/src\/assets\/(themes|styles)\/.*\.css/] }
   },
   resolve: {
     alias: {

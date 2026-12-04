@@ -36,9 +36,9 @@ const worstContrast = (fg: string, surface: string, alpha: number): number =>
   Math.min(...['#000000', '#ffffff'].map((under) => contrastRatio(fg, blend(surface, alpha, under))))
 
 describe('animated themes', () => {
-  it('offers between 10 and 15 themes with unique ids', () => {
+  it('offers between 10 and 20 themes with unique ids', () => {
     expect(ANIMATED_THEMES.length).toBeGreaterThanOrEqual(10)
-    expect(ANIMATED_THEMES.length).toBeLessThanOrEqual(15)
+    expect(ANIMATED_THEMES.length).toBeLessThanOrEqual(20)
     expect(new Set(ANIMATED_THEMES.map((def) => def.id)).size).toBe(ANIMATED_THEMES.length)
   })
 

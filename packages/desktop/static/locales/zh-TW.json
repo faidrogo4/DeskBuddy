@@ -195,7 +195,11 @@
       "tokyoNight": "Tokyo Night",
       "tokyoNightLight": "Tokyo Night 淺色",
       "tokyoNightStorm": "Tokyo Night Storm",
-      "ulyssesLight": "Ulysses 淺色"
+      "ulyssesLight": "Ulysses 淺色",
+      "koiPond": "錦鯉池",
+      "balloonFestival": "熱氣球節",
+      "neonHorizon": "霓虹地平線",
+      "jellyfishDrift": "水母漂流"
     }
   },
   "contextMenu": {
@@ -771,6 +775,15 @@
       "animatedThemes": "動態主題",
       "animateBackground": "背景動畫",
       "animateBackgroundNotes": "關閉後，動態主題會顯示靜止畫面。系統要求減少動態效果時也會停止動畫。",
+      "palette": "主題顏色",
+      "swatchScene": "場景",
+      "swatchBackground": "背景",
+      "swatchSidebar": "側邊欄",
+      "swatchText": "文字",
+      "swatchAccent": "強調色",
+      "swatchLink": "連結",
+      "swatchHeading": "標題",
+      "swatchCode": "程式碼",
       "customize": {
         "title": "自訂 {theme}",
         "hint": "變更只套用於此主題。重設會全部移除。",
