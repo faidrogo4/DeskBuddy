@@ -246,7 +246,8 @@
       "addToGroup": "将标签页添加到组",
       "removeFromGroup": "从组中移除",
       "selectSplitFile": "Select file for this pane",
-      "resizeSplitView": "Resize split view"
+      "resizeSplitView": "Resize split view",
+      "scheduledAutoSave": "定时自动保存…"
     }
   },
   "tabGroups": {
@@ -1187,5 +1188,23 @@
       "renamed1": "{name}？我喜欢！",
       "recolored1": "哇，好漂亮！"
     }
+  },
+  "autoSaveSchedule": {
+    "title": "定时自动保存",
+    "enable": "按计划自动保存此文件",
+    "kind": {
+      "interval": "每隔几分钟",
+      "daily": "每天",
+      "weekly": "每周"
+    },
+    "every": "每",
+    "minutes": "分钟",
+    "at": "时间",
+    "nextRun": "下次保存：{time}",
+    "pickDay": "请至少选择一天。",
+    "onlyWhenChanged": "仅在文件有未保存的更改时才会写入。",
+    "cancel": "取消",
+    "save": "保存",
+    "tabIndicator": "已开启定时自动保存，点击修改。"
   }
 }

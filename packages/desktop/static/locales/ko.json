@@ -246,7 +246,8 @@
       "addToGroup": "그룹에 탭 추가",
       "removeFromGroup": "그룹에서 삭제",
       "selectSplitFile": "Select file for this pane",
-      "resizeSplitView": "Resize split view"
+      "resizeSplitView": "Resize split view",
+      "scheduledAutoSave": "예약 자동 저장…"
     }
   },
   "tabGroups": {
@@ -1187,5 +1188,23 @@
       "renamed1": "{name}? 마음에 들어!",
       "recolored1": "오, 멋진데!"
     }
+  },
+  "autoSaveSchedule": {
+    "title": "예약 자동 저장",
+    "enable": "이 파일을 일정에 따라 자동으로 저장",
+    "kind": {
+      "interval": "몇 분마다",
+      "daily": "매일",
+      "weekly": "매주"
+    },
+    "every": "간격",
+    "minutes": "분",
+    "at": "시각",
+    "nextRun": "다음 저장: {time}",
+    "pickDay": "하루 이상 선택하세요.",
+    "onlyWhenChanged": "저장되지 않은 변경 사항이 있을 때만 파일을 씁니다.",
+    "cancel": "취소",
+    "save": "저장",
+    "tabIndicator": "예약 자동 저장이 켜져 있습니다. 클릭하여 변경하세요."
   }
 }

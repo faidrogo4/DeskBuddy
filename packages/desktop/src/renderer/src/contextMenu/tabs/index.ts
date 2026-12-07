@@ -6,10 +6,12 @@ import {
   getCloseAll,
   getRENAME,
   getCopyPath,
-  getShowInFolder
+  getShowInFolder,
+  getAutoSaveSchedule
 } from './menuItems'
 import { popupContextMenu } from '../popupMenu'
 import { useEditorStore } from '@/store/editor'
+import { usePreferencesStore } from '@/store/preferences'
 import { t } from '@/i18n'
 import bus from '@/bus'
 
@@ -100,8 +102,10 @@ export const showContextMenu = (event: ContextMenuClickEvent, tab: TabLike): voi
   const rename = getRENAME()
   const copyPath = getCopyPath()
   const showInFolder = getShowInFolder()
+  const autoSaveSchedule = getAutoSaveSchedule()
+  autoSaveSchedule.checked = !!pathname && !!usePreferencesStore().autoSaveSchedules?.[pathname]
 
-  ;([rename, copyPath, showInFolder] as MenuItemShape[]).forEach((item) => {
+  ;([rename, copyPath, showInFolder, autoSaveSchedule] as MenuItemShape[]).forEach((item) => {
     item.enabled = !!pathname
   })
 
@@ -118,7 +122,9 @@ export const showContextMenu = (event: ContextMenuClickEvent, tab: TabLike): voi
     SEPARATOR,
     rename,
     copyPath,
-    showInFolder
+    showInFolder,
+    SEPARATOR,
+    autoSaveSchedule
   ].map((item) => wrapClick(item as MenuItemShape, tab.id))
 
   popupContextMenu(items, { x: event.clientX, y: event.clientY })

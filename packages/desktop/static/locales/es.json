@@ -246,7 +246,8 @@
       "addToGroup": "Añadir pestaña a un grupo",
       "removeFromGroup": "Quitar del grupo",
       "selectSplitFile": "Select file for this pane",
-      "resizeSplitView": "Resize split view"
+      "resizeSplitView": "Resize split view",
+      "scheduledAutoSave": "Autoguardado programado…"
     }
   },
   "tabGroups": {
@@ -1187,5 +1188,23 @@
       "renamed1": "¿{name}? ¡Me encanta!",
       "recolored1": "¡Uh, qué elegante!"
     }
+  },
+  "autoSaveSchedule": {
+    "title": "Autoguardado programado",
+    "enable": "Guardar este archivo automáticamente según un horario",
+    "kind": {
+      "interval": "Cada pocos minutos",
+      "daily": "Diario",
+      "weekly": "Semanal"
+    },
+    "every": "Cada",
+    "minutes": "minutos",
+    "at": "A las",
+    "nextRun": "Próximo guardado: {time}",
+    "pickDay": "Elige al menos un día.",
+    "onlyWhenChanged": "El archivo solo se escribe cuando tiene cambios sin guardar.",
+    "cancel": "Cancelar",
+    "save": "Guardar",
+    "tabIndicator": "El autoguardado programado está activado. Haz clic para cambiarlo."
   }
 }

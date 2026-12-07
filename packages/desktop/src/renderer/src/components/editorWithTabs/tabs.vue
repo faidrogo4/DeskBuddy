@@ -51,6 +51,15 @@
           </template>
           <template v-else>
             <span>{{ item.file.filename }}</span>
+            <el-icon
+              v-if="hasSchedule(item.file)"
+              class="schedule-icon"
+              :size="12"
+              :title="t('autoSaveSchedule.tabIndicator')"
+              @click.stop="bus.emit('TABS::auto-save-schedule', item.file.id)"
+            >
+              <Timer />
+            </el-icon>
             <span class="unsaved-dot" />
             <el-icon
               class="close-icon"
@@ -86,10 +95,11 @@ import { computed, ref, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useEditorStore } from '@/store/editor'
 import { useLayoutStore } from '@/store/layout'
+import { usePreferencesStore } from '@/store/preferences'
 import { storeToRefs } from 'pinia'
 import autoScroll from 'dom-autoscroller'
 import dragula from 'dragula'
-import { Plus, Close } from '@element-plus/icons-vue'
+import { Plus, Close, Timer } from '@element-plus/icons-vue'
 import { showContextMenu } from '../../contextMenu/tabs'
 import bus from '../../bus'
 import type { IFileState } from '@shared/types/files'
@@ -99,9 +109,13 @@ import TabGroupEditor from './TabGroupEditor.vue'
 
 const editorStore = useEditorStore()
 const layoutStore = useLayoutStore()
+const preferencesStore = usePreferencesStore()
 
 const { currentFile, tabs, tabGroups, tabGroupOf } = storeToRefs(editorStore)
 const { t } = useI18n()
+
+const hasSchedule = (file: IFileState): boolean =>
+  !!file.pathname && !!preferencesStore.autoSaveSchedules?.[file.pathname]
 
 type StripItem =
   | { kind: 'chip'; key: string; group: TabGroup; count: number }
@@ -428,6 +442,17 @@ onBeforeUnmount(() => {
 }
 
 .close-icon:hover {
+  color: var(--focusColor);
+}
+
+.schedule-icon {
+  margin-left: 4px;
+  cursor: pointer;
+  opacity: 0.6;
+}
+
+.schedule-icon:hover {
+  opacity: 1;
   color: var(--focusColor);
 }
 

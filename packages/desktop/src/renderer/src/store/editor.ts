@@ -1824,6 +1824,25 @@ export const useEditorStore = defineStore('editor', {
       autoSaveTimers.set(id, timer)
     },
 
+    // Saves any open tab without focusing it. `flush-editors` commits edits still
+    // queued in mounted editors (split view included) before the read (#3803).
+    SAVE_TAB_IN_BACKGROUND(id: string): void {
+      bus.emit('flush-editors')
+      const tab = this.tabs.find((t) => t.id === id)
+      if (!tab || !tab.pathname || tab.isSaved) return
+
+      const projectStore = useProjectStore()
+      window.electron.ipcRenderer.send(
+        'mt::response-file-save',
+        tab.id,
+        tab.filename,
+        tab.pathname,
+        tab.markdown,
+        deepClone(getOptionsFromState(tab)),
+        getRootFolderFromState(projectStore)
+      )
+    },
+
     SELECTION_CHANGE(changes: SelectionChange): void {
       const { start, end } = changes
       if (this.currentFile && start.key === end.key && start.block?.text) {
