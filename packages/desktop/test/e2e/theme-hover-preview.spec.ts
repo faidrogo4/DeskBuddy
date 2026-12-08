@@ -54,6 +54,31 @@ test.describe('Theme hover preview', () => {
     if (app) await app.close()
   })
 
+  test('scrolling a card under a resting pointer shows its preview', async() => {
+    const card = settings.locator('.pref-theme .theme[data-theme="koi-pond"]')
+    await card.scrollIntoViewIfNeeded()
+    const box = await card.boundingBox()
+    if (!box) throw new Error('koi-pond card has no box')
+    const x = box.x + box.width / 2
+    const y = box.y + box.height / 2
+    // Park the pointer off the cards, scroll the page up, then wheel the card
+    // back under the resting pointer the way a person scrolling down would.
+    await settings.mouse.move(2, 200)
+    await settings.evaluate(() => {
+      const scroller = document.querySelector('.pref-setting') as HTMLElement
+      scroller.scrollTop -= 400
+    })
+    await settings.waitForTimeout(300)
+    await settings.mouse.move(x, y)
+    for (let i = 0; i < 4; i++) {
+      await settings.mouse.wheel(0, 100)
+      await settings.waitForTimeout(40)
+    }
+    await settings.waitForTimeout(1200)
+    console.log(`[hover-preview] after wheel: ${await describePreview(settings)}`)
+    await expect(settings.locator(PREVIEW)).toBeVisible()
+  })
+
   for (const id of ['dracula', 'koi-pond', 'jellyfish-drift']) {
     test(`hovering ${id} shows its preview`, async() => {
       const card = settings.locator(`.pref-theme .theme[data-theme="${id}"]`)
