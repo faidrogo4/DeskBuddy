@@ -1,6 +1,6 @@
 {
   "name": "deskbuddy-monorepo",
-  "version": "0.25.0",
+  "version": "0.25.1",
   "description": "DeskBuddy monorepo root",
   "private": true,
   "homepage": "https://github.com/faidrogo4/DeskBuddy",
