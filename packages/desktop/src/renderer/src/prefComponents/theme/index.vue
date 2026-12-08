@@ -24,6 +24,7 @@
           :data-theme="themeItem.name"
           @click="onCardClick(themeItem.name)"
           @mouseenter="onCardEnter($event, themeItem.name)"
+          @mousemove="onCardMove($event, themeItem.name)"
           @mouseleave="onCardLeave"
         >
           <!-- The preview is rendered from the bundled theme.md, not user input. -->
@@ -209,39 +210,104 @@ const swatchSummary = (id: string): string =>
 
 // Hovering a card for a moment shows a small mock of the editor in that theme.
 const HOVER_DELAY_MS = 250
+// Wait this long after the last scroll event before looking for the card
+// under the pointer again (smooth wheel scrolling sends a burst of them).
+const SCROLL_SETTLE_MS = 150
 const hovered = ref<{ id: string; box: DOMRect } | null>(null)
 let hoverTimer: ReturnType<typeof setTimeout> | undefined
+let scrollTimer: ReturnType<typeof setTimeout> | undefined
+// The card the pending timer will show, so pointer moves inside it don't restart the wait.
+let pendingId: string | null = null
+let pointer: { x: number; y: number } | null = null
+// A click closes the preview until the pointer leaves that card.
+let dismissedId: string | null = null
 
 const hidePreview = (): void => {
   clearTimeout(hoverTimer)
+  pendingId = null
   hovered.value = null
 }
 
-const onCardEnter = (event: MouseEvent, id: string): void => {
-  const card = event.currentTarget as HTMLElement
+const contains = (box: DOMRect, { x, y }: { x: number; y: number }): boolean =>
+  x >= box.left && x <= box.right && y >= box.top && y <= box.bottom
+
+const showAfterDelay = (card: HTMLElement, id: string): void => {
   clearTimeout(hoverTimer)
+  pendingId = id
   // Moving between cards swaps the preview at once; a fresh hover waits a beat.
   const delay = hovered.value ? 0 : HOVER_DELAY_MS
   hoverTimer = setTimeout(() => {
-    hovered.value = { id, box: card.getBoundingClientRect() }
+    pendingId = null
+    if (!card.isConnected) return
+    const box = card.getBoundingClientRect()
+    // The card may have scrolled away from the pointer while we waited.
+    if (pointer && !contains(box, pointer)) return
+    hovered.value = { id, box }
   }, delay)
 }
 
+const onCardEnter = (event: MouseEvent, id: string): void => {
+  pointer = { x: event.clientX, y: event.clientY }
+  showAfterDelay(event.currentTarget as HTMLElement, id)
+}
+
+// A scroll or a missed mouseenter can leave the pointer resting on a card with
+// nothing pending; the next small move over it brings the preview back.
+const onCardMove = (event: MouseEvent, id: string): void => {
+  pointer = { x: event.clientX, y: event.clientY }
+  if (hovered.value?.id === id || pendingId === id || dismissedId === id) return
+  showAfterDelay(event.currentTarget as HTMLElement, id)
+}
+
 const onCardLeave = (): void => {
+  dismissedId = null
   clearTimeout(hoverTimer)
+  pendingId = null
   hoverTimer = setTimeout(hidePreview, 60)
 }
 
 const onCardClick = (id: string): void => {
   hidePreview()
+  dismissedId = id
   if (!followSystemTheme.value) onSelectChange('theme', id)
 }
 
-// The preview is pinned to where the card was, so it can't follow a scroll.
-onMounted(() => window.addEventListener('scroll', hidePreview, true))
+// The preview is pinned to where the card was, so it hides while the page
+// scrolls. Once scrolling settles, whatever card now sits under the pointer
+// gets its preview, so wheeling down to a theme and stopping on it shows it.
+const onScroll = (): void => {
+  hidePreview()
+  clearTimeout(scrollTimer)
+  scrollTimer = setTimeout(() => {
+    if (!pointer) return
+    const card = document
+      .elementFromPoint(pointer.x, pointer.y)
+      ?.closest<HTMLElement>('.offcial-themes .theme[data-theme]')
+    const id = card?.dataset.theme
+    if (card && id && id !== dismissedId) showAfterDelay(card, id)
+  }, SCROLL_SETTLE_MS)
+}
+
+const onPointerMove = (event: MouseEvent): void => {
+  pointer = { x: event.clientX, y: event.clientY }
+}
+
+const onPointerOut = (event: MouseEvent): void => {
+  // Left the window: nothing is under the pointer any more.
+  if (!event.relatedTarget) pointer = null
+}
+
+onMounted(() => {
+  window.addEventListener('scroll', onScroll, true)
+  window.addEventListener('mousemove', onPointerMove, true)
+  document.addEventListener('mouseout', onPointerOut)
+})
 onBeforeUnmount(() => {
   hidePreview()
-  window.removeEventListener('scroll', hidePreview, true)
+  clearTimeout(scrollTimer)
+  window.removeEventListener('scroll', onScroll, true)
+  window.removeEventListener('mousemove', onPointerMove, true)
+  document.removeEventListener('mouseout', onPointerOut)
 })
 
 const rgba = (hex: string, alpha: number): string => {
