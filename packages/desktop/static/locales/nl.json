@@ -246,7 +246,8 @@
       "addToGroup": "Tabblad toevoegen aan groep",
       "removeFromGroup": "Uit groep verwijderen",
       "selectSplitFile": "Select file for this pane",
-      "resizeSplitView": "Resize split view"
+      "resizeSplitView": "Resize split view",
+      "scheduledAutoSave": "Gepland automatisch opslaan…"
     }
   },
   "tabGroups": {
@@ -1187,5 +1188,23 @@
       "renamed1": "{name}? Geweldig!",
       "recolored1": "Ooh, chic!"
     }
+  },
+  "autoSaveSchedule": {
+    "title": "Gepland automatisch opslaan",
+    "enable": "Dit bestand automatisch volgens een schema opslaan",
+    "kind": {
+      "interval": "Om de paar minuten",
+      "daily": "Dagelijks",
+      "weekly": "Wekelijks"
+    },
+    "every": "Elke",
+    "minutes": "minuten",
+    "at": "Om",
+    "nextRun": "Volgende opslag: {time}",
+    "pickDay": "Kies minstens één dag.",
+    "onlyWhenChanged": "Het bestand wordt alleen geschreven als er niet-opgeslagen wijzigingen zijn.",
+    "cancel": "Annuleren",
+    "save": "Opslaan",
+    "tabIndicator": "Gepland automatisch opslaan staat aan. Klik om te wijzigen."
   }
 }

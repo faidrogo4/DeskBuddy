@@ -27,3 +27,7 @@ export const copyPath = (tabId: string): void => {
 export const showInFolder = (tabId: string): void => {
   bus.emit('TABS::show-in-folder', tabId)
 }
+
+export const autoSaveSchedule = (tabId: string): void => {
+  bus.emit('TABS::auto-save-schedule', tabId)
+}

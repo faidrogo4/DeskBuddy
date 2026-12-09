@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import bus from '../bus'
 import { setLanguage } from '../i18n'
 import type { ThemeCustomizations } from '../util/themeCustomization'
+import type { AutoSaveSchedule, AutoSaveSchedules } from '../util/autoSaveSchedule'
 
 // Finite-value unions where the runtime currently constrains the field.
 // We keep these as plain strings everywhere else to avoid forcing prematurely
@@ -143,6 +144,8 @@ export interface PreferencesState {
   cloudImages: unknown[]
   currentUploader: string
   cliScript: string
+  // Per-file scheduled autosave, keyed by absolute pathname.
+  autoSaveSchedules: AutoSaveSchedules
 }
 
 interface SingleSetPreferencePayload {
@@ -277,7 +280,8 @@ export const usePreferencesStore = defineStore('preferences', {
     webImages: [],
     cloudImages: [],
     currentUploader: 'picgo',
-    cliScript: ''
+    cliScript: '',
+    autoSaveSchedules: {}
   }),
 
   getters: {
@@ -339,6 +343,27 @@ export const usePreferencesStore = defineStore('preferences', {
 
     SET_USER_DATA({ type, value }: SetUserDataPayload): void {
       window.electron.ipcRenderer.send('mt::set-user-data', { [type]: value })
+    },
+
+    // `null` turns scheduled autosave off for the file.
+    SET_AUTO_SAVE_SCHEDULE(pathname: string, schedule: AutoSaveSchedule | null): void {
+      const next = { ...this.autoSaveSchedules }
+      if (schedule) {
+        next[pathname] = schedule
+      } else {
+        delete next[pathname]
+      }
+      this.autoSaveSchedules = next
+      this.SET_USER_DATA({ type: 'autoSaveSchedules', value: next })
+    },
+
+    MOVE_AUTO_SAVE_SCHEDULE(from: string, to: string): void {
+      const schedule = this.autoSaveSchedules[from]
+      if (!schedule || from === to) return
+      const next = { ...this.autoSaveSchedules, [to]: schedule }
+      delete next[from]
+      this.autoSaveSchedules = next
+      this.SET_USER_DATA({ type: 'autoSaveSchedules', value: next })
     },
 
     SET_IMAGE_FOLDER_PATH(value?: string): void {

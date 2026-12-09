@@ -246,7 +246,8 @@
       "addToGroup": "將分頁新增至群組",
       "removeFromGroup": "從群組中移除",
       "selectSplitFile": "Select file for this pane",
-      "resizeSplitView": "Resize split view"
+      "resizeSplitView": "Resize split view",
+      "scheduledAutoSave": "定時自動儲存…"
     }
   },
   "tabGroups": {
@@ -1187,5 +1188,23 @@
       "renamed1": "{name}？我喜歡！",
       "recolored1": "哇，好漂亮！"
     }
+  },
+  "autoSaveSchedule": {
+    "title": "定時自動儲存",
+    "enable": "依排程自動儲存此檔案",
+    "kind": {
+      "interval": "每隔幾分鐘",
+      "daily": "每天",
+      "weekly": "每週"
+    },
+    "every": "每",
+    "minutes": "分鐘",
+    "at": "時間",
+    "nextRun": "下次儲存：{time}",
+    "pickDay": "請至少選擇一天。",
+    "onlyWhenChanged": "僅在檔案有未儲存的變更時才會寫入。",
+    "cancel": "取消",
+    "save": "儲存",
+    "tabIndicator": "已開啟定時自動儲存，點擊以修改。"
   }
 }

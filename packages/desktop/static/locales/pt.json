@@ -246,7 +246,8 @@
       "addToGroup": "Adicionar guia ao grupo",
       "removeFromGroup": "Remover do grupo",
       "selectSplitFile": "Select file for this pane",
-      "resizeSplitView": "Resize split view"
+      "resizeSplitView": "Resize split view",
+      "scheduledAutoSave": "Salvamento automático agendado…"
     }
   },
   "tabGroups": {
@@ -1187,5 +1188,23 @@
       "renamed1": "{name}? Adorei!",
       "recolored1": "Uau, que chique!"
     }
+  },
+  "autoSaveSchedule": {
+    "title": "Salvamento automático agendado",
+    "enable": "Salvar este arquivo automaticamente de acordo com um agendamento",
+    "kind": {
+      "interval": "A cada poucos minutos",
+      "daily": "Diário",
+      "weekly": "Semanal"
+    },
+    "every": "A cada",
+    "minutes": "minutos",
+    "at": "Às",
+    "nextRun": "Próximo salvamento: {time}",
+    "pickDay": "Escolha pelo menos um dia.",
+    "onlyWhenChanged": "O arquivo só é gravado quando há alterações não salvas.",
+    "cancel": "Cancelar",
+    "save": "Salvar",
+    "tabIndicator": "O salvamento automático agendado está ativado. Clique para alterar."
   }
 }

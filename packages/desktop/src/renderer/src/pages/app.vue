@@ -37,6 +37,7 @@
       <about-dialog />
       <export-setting-dialog />
       <rename />
+      <auto-save-schedule-dialog />
       <import-modal />
     </div>
     <desk-buddy />
@@ -63,6 +64,8 @@ import AboutDialog from '@/components/about/index.vue'
 import CommandPalette from '@/components/commandPalette/index.vue'
 import ExportSettingDialog from '@/components/exportSettings/index.vue'
 import Rename from '@/components/rename/index.vue'
+import AutoSaveScheduleDialog from '@/components/autoSaveSchedule/index.vue'
+import { startAutoSaveScheduler } from '@/services/autoSaveScheduler'
 import ImportModal from '@/components/import/index.vue'
 import DeskBuddy from '@/components/deskBuddy/index.vue'
 import { showMainAreaContextMenu, wantsMainAreaMenu } from '@/contextMenu/deskBuddy'
@@ -204,6 +207,7 @@ onMounted(async () => {
   projectStore.LISTEN_FOR_SIDEBAR_CONTEXT_MENU()
   autoUpdateStore.LISTEN_FOR_UPDATE()
   preferencesStore.ASK_FOR_USER_PREFERENCE()
+  startAutoSaveScheduler()
   preferencesStore.LISTEN_TOGGLE_VIEW()
   editorStore.LISTEN_SCREEN_SHOT()
   editorStore.LISTEN_FOR_CLOSE()

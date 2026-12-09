@@ -246,7 +246,8 @@
       "addToGroup": "タブをグループに追加",
       "removeFromGroup": "グループから削除",
       "selectSplitFile": "Select file for this pane",
-      "resizeSplitView": "Resize split view"
+      "resizeSplitView": "Resize split view",
+      "scheduledAutoSave": "スケジュール自動保存…"
     }
   },
   "tabGroups": {
@@ -1187,5 +1188,23 @@
       "renamed1": "{name}？気に入った！",
       "recolored1": "おお、おしゃれ！"
     }
+  },
+  "autoSaveSchedule": {
+    "title": "スケジュール自動保存",
+    "enable": "このファイルをスケジュールに従って自動保存する",
+    "kind": {
+      "interval": "数分ごと",
+      "daily": "毎日",
+      "weekly": "毎週"
+    },
+    "every": "間隔",
+    "minutes": "分",
+    "at": "時刻",
+    "nextRun": "次回の保存: {time}",
+    "pickDay": "少なくとも 1 日を選択してください。",
+    "onlyWhenChanged": "未保存の変更がある場合のみファイルに書き込みます。",
+    "cancel": "キャンセル",
+    "save": "保存",
+    "tabIndicator": "スケジュール自動保存が有効です。クリックして変更します。"
   }
 }

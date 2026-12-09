@@ -246,7 +246,8 @@
       "addToGroup": "Tab zu Gruppe hinzufügen",
       "removeFromGroup": "Aus Gruppe entfernen",
       "selectSplitFile": "Select file for this pane",
-      "resizeSplitView": "Resize split view"
+      "resizeSplitView": "Resize split view",
+      "scheduledAutoSave": "Geplantes automatisches Speichern…"
     }
   },
   "tabGroups": {
@@ -1187,5 +1188,23 @@
       "renamed1": "{name}? Gefällt mir!",
       "recolored1": "Ooh, schick!"
     }
+  },
+  "autoSaveSchedule": {
+    "title": "Geplantes automatisches Speichern",
+    "enable": "Diese Datei nach Zeitplan automatisch speichern",
+    "kind": {
+      "interval": "Alle paar Minuten",
+      "daily": "Täglich",
+      "weekly": "Wöchentlich"
+    },
+    "every": "Alle",
+    "minutes": "Minuten",
+    "at": "Um",
+    "nextRun": "Nächste Speicherung: {time}",
+    "pickDay": "Wähle mindestens einen Tag aus.",
+    "onlyWhenChanged": "Die Datei wird nur geschrieben, wenn sie ungespeicherte Änderungen enthält.",
+    "cancel": "Abbrechen",
+    "save": "Speichern",
+    "tabIndicator": "Geplantes automatisches Speichern ist aktiv. Zum Ändern klicken."
   }
 }

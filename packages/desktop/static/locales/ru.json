@@ -246,7 +246,8 @@
       "addToGroup": "Добавить вкладку в группу",
       "removeFromGroup": "Удалить из группы",
       "selectSplitFile": "Select file for this pane",
-      "resizeSplitView": "Resize split view"
+      "resizeSplitView": "Resize split view",
+      "scheduledAutoSave": "Автосохранение по расписанию…"
     }
   },
   "tabGroups": {
@@ -1187,5 +1188,23 @@
       "renamed1": "{name}? Обожаю!",
       "recolored1": "Ого, красота!"
     }
+  },
+  "autoSaveSchedule": {
+    "title": "Автосохранение по расписанию",
+    "enable": "Автоматически сохранять этот файл по расписанию",
+    "kind": {
+      "interval": "Каждые несколько минут",
+      "daily": "Ежедневно",
+      "weekly": "Еженедельно"
+    },
+    "every": "Каждые",
+    "minutes": "мин.",
+    "at": "В",
+    "nextRun": "Следующее сохранение: {time}",
+    "pickDay": "Выберите хотя бы один день.",
+    "onlyWhenChanged": "Файл записывается, только если в нём есть несохранённые изменения.",
+    "cancel": "Отмена",
+    "save": "Сохранить",
+    "tabIndicator": "Автосохранение по расписанию включено. Нажмите, чтобы изменить."
   }
 }

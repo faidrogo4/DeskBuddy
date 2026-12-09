@@ -75,3 +75,13 @@ export const CLOSE_ALL = getCloseAll()
 export const RENAME = getRENAME()
 export const COPY_PATH = getCopyPath()
 export const SHOW_IN_FOLDER = getShowInFolder()
+
+export const getAutoSaveSchedule = () => ({
+  label: t('contextMenu.tabs.scheduledAutoSave'),
+  id: 'scheduledAutoSave',
+  type: 'checkbox',
+  checked: false,
+  click(menuItem: TabMenuItem, _browserWindow?: unknown) {
+    contextMenu.autoSaveSchedule(menuItem._tabId)
+  }
+})

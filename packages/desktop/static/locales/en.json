@@ -246,7 +246,8 @@
       "addToGroup": "Add tab to group",
       "removeFromGroup": "Remove from group",
       "selectSplitFile": "Select file for this pane",
-      "resizeSplitView": "Resize split view"
+      "resizeSplitView": "Resize split view",
+      "scheduledAutoSave": "Scheduled Autosave…"
     }
   },
   "tabGroups": {
@@ -1187,5 +1188,23 @@
       "renamed1": "{name}? I love it!",
       "recolored1": "Ooh, fancy!"
     }
+  },
+  "autoSaveSchedule": {
+    "title": "Scheduled Autosave",
+    "enable": "Save this file automatically on a schedule",
+    "kind": {
+      "interval": "Every few minutes",
+      "daily": "Daily",
+      "weekly": "Weekly"
+    },
+    "every": "Every",
+    "minutes": "minutes",
+    "at": "At",
+    "nextRun": "Next save: {time}",
+    "pickDay": "Pick at least one day.",
+    "onlyWhenChanged": "The file is only written when it has unsaved changes.",
+    "cancel": "Cancel",
+    "save": "Save",
+    "tabIndicator": "Scheduled autosave is on. Click to change."
   }
 }
