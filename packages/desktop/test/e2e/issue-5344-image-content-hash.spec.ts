@@ -5,7 +5,6 @@ import * as os from 'node:os'
 import * as path from 'node:path'
 import {
   clickMenuById,
-  getMarkdownContent,
   launchWithMarkdown,
   placeCaretInEditor,
   setSourceMarkdown
@@ -36,11 +35,18 @@ const insertImageFromPath = async(
   await page.waitForSelector(srcInput, { state: 'visible', timeout: 5000 })
   await page.fill(srcInput, imagePath)
   await page.press(srcInput, 'Enter')
+  // Read each image's own markdown (`data-raw`) rather than the document via
+  // source mode: the copy runs async behind a `![loading-…](src)` placeholder,
+  // and a source-mode round trip before it lands drops the final link, which
+  // left this poll waiting on the placeholder forever on slow CI runners.
   let link = ''
   await expect
     .poll(
       async() => {
-        link = (await getMarkdownContent(page, app)).match(COPIED_IMAGE_LINK)?.[1] ?? ''
+        const raws = await page.$$eval('.editor-component .mu-inline-image[data-raw]', (els) =>
+          els.map((el) => el.getAttribute('data-raw') ?? '')
+        )
+        link = raws.map((raw) => raw.match(COPIED_IMAGE_LINK)?.[1]).find(Boolean) ?? ''
         return link
       },
       { timeout: 10000 }
