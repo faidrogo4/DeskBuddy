@@ -5,7 +5,6 @@ import * as os from 'node:os'
 import * as path from 'node:path'
 import {
   clickMenuById,
-  getMarkdownContent,
   launchWithMarkdown,
   placeCaretInEditor,
   setSourceMarkdown
@@ -26,6 +25,11 @@ const CHANGED_PNG = Buffer.concat([PNG, Buffer.from('changed')])
 const srcInput = '.mu-image-selector input.src'
 const COPIED_IMAGE_LINK = /!\[\]\((assets\/[0-9a-f]{40}\.png)\)/
 
+const isImageToolOpen = (selector: string): boolean => {
+  const wrapper = document.querySelector(selector)?.closest<HTMLElement>('.mu-image-selector-wrapper')
+  return wrapper?.style.opacity === '1'
+}
+
 const insertImageFromPath = async(
   page: Page,
   app: ElectronApplication,
@@ -33,19 +37,47 @@ const insertImageFromPath = async(
 ): Promise<string> => {
   await placeCaretInEditor(page)
   await clickMenuById(app, 'imageMenuItem')
-  await page.waitForSelector(srcInput, { state: 'visible', timeout: 5000 })
+  // The tool hides by going transparent and off-screen, which Playwright still
+  // counts as visible, so a `visible` wait matched the previous insert's tool
+  // before this click reached the renderer; the fill then went to a tool that
+  // reopened and wiped it. Wait for this open to finish positioning instead.
+  await page.waitForFunction(isImageToolOpen, srcInput, { timeout: 5000 })
   await page.fill(srcInput, imagePath)
   await page.press(srcInput, 'Enter')
+  // Read each image's own markdown (`data-raw`) rather than the document via
+  // source mode: the copy runs async behind a `![loading-…](src)` placeholder,
+  // and a source-mode round trip before it lands drops the final link.
   let link = ''
-  await expect
-    .poll(
-      async() => {
-        link = (await getMarkdownContent(page, app)).match(COPIED_IMAGE_LINK)?.[1] ?? ''
-        return link
-      },
-      { timeout: 10000 }
-    )
-    .not.toBe('')
+  try {
+    await expect
+      .poll(
+        async() => {
+          const raws = await page.$$eval('.editor-component .mu-inline-image[data-raw]', (els) =>
+            els.map((el) => el.getAttribute('data-raw') ?? '')
+          )
+          link = raws.map((raw) => raw.match(COPIED_IMAGE_LINK)?.[1]).find(Boolean) ?? ''
+          return link
+        },
+        { timeout: 10000 }
+      )
+      .not.toBe('')
+  } catch (error) {
+    // This has only ever timed out on CI, which keeps no artifacts, so say
+    // where the insert stalled: never applied, stuck on its placeholder, or
+    // the image tool still open.
+    const state = await page.evaluate((selector) => {
+      const wrapper = document.querySelector(selector)?.closest<HTMLElement>('.mu-image-selector-wrapper')
+      return {
+        images: [...document.querySelectorAll('.editor-component .mu-inline-image')].map((el) =>
+          el.getAttribute('data-raw')
+        ),
+        imageToolOpen: wrapper?.style.opacity === '1',
+        imageToolInput: document.querySelector<HTMLInputElement>(selector)?.value,
+        text: document.querySelector<HTMLElement>('.editor-component')?.innerText.slice(0, 200)
+      }
+    }, srcInput)
+    throw new Error(`${(error as Error).message}\nEditor state: ${JSON.stringify(state)}`)
+  }
   return link
 }
 
