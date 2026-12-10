@@ -1,8 +1,23 @@
 import { defineStore } from 'pinia'
+import { toRaw } from 'vue'
 import bus from '../bus'
 import { setLanguage } from '../i18n'
 import type { ThemeCustomizations } from '../util/themeCustomization'
 import type { AutoSaveSchedule, AutoSaveSchedules } from '../util/autoSaveSchedule'
+
+// Values read back from store state are Vue proxies at every level, and IPC
+// refuses to clone a proxy ("An object could not be cloned").
+const plainData = (value: unknown): unknown => {
+  const raw = toRaw(value)
+  if (Array.isArray(raw)) return raw.map(plainData)
+  if (raw !== null && typeof raw === 'object') {
+    const proto = Object.getPrototypeOf(raw)
+    if (proto === Object.prototype || proto === null) {
+      return Object.fromEntries(Object.entries(raw).map(([key, item]) => [key, plainData(item)]))
+    }
+  }
+  return raw
+}
 
 // Finite-value unions where the runtime currently constrains the field.
 // We keep these as plain strings everywhere else to avoid forcing prematurely
@@ -338,11 +353,13 @@ export const usePreferencesStore = defineStore('preferences', {
       }
 
       // save to electron-store
-      window.electron.ipcRenderer.send('mt::set-user-preference', { [type as string]: value })
+      window.electron.ipcRenderer.send('mt::set-user-preference', {
+        [type as string]: plainData(value)
+      })
     },
 
     SET_USER_DATA({ type, value }: SetUserDataPayload): void {
-      window.electron.ipcRenderer.send('mt::set-user-data', { [type]: value })
+      window.electron.ipcRenderer.send('mt::set-user-data', { [type]: plainData(value) })
     },
 
     // `null` turns scheduled autosave off for the file.
