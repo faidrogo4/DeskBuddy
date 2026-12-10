@@ -1,5 +1,5 @@
 import { ipcMain, type BrowserWindow, type MenuItemConstructorOptions } from 'electron'
-import type { ChecklistMenuContext } from '@shared/types/ipc'
+import type { ChecklistColumnsAction, ChecklistMenuContext } from '@shared/types/ipc'
 import { t } from '../../i18n'
 
 /**
@@ -47,6 +47,39 @@ export const getCloseOutMenuItems = (context: ChecklistMenuContext | null): Menu
       label: t('contextMenu.closeOutBeforeToday', { count: context.beforeToday }),
       click: closeOut('beforeToday')
     })
+  }
+  return items
+}
+
+const checklistColumns = (action: ChecklistColumnsAction): MenuItemConstructorOptions['click'] =>
+  (_menuItem, targetWindow) => {
+    ;(targetWindow as BrowserWindow | undefined)?.webContents.send('mt::cm-checklist-columns', action)
+  }
+
+/** Add a checklist beside the right-clicked one, or split its section back into single checklists. */
+export const getChecklistColumnMenuItems = (context: ChecklistMenuContext | null): MenuItemConstructorOptions[] => {
+  const columns = context?.columns ?? 0
+  if (!columns) return []
+  const items: MenuItemConstructorOptions[] = [
+    {
+      id: 'addChecklistColumnMenuItem',
+      label: t('contextMenu.addChecklistColumn'),
+      click: checklistColumns('add')
+    }
+  ]
+  if (columns > 1) {
+    items.push(
+      {
+        id: 'breakOutChecklistMenuItem',
+        label: t('contextMenu.breakOutChecklist'),
+        click: checklistColumns('breakOut')
+      },
+      {
+        id: 'breakOutAllChecklistsMenuItem',
+        label: t('contextMenu.breakOutAllChecklists', { count: columns }),
+        click: checklistColumns('breakOutAll')
+      }
+    )
   }
   return items
 }

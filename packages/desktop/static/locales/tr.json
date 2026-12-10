@@ -220,6 +220,9 @@
     "editDictionary": "Sözlüğü Düzenle...",
     "closeOutList": "Bu listeyi kapat ({count} açık)",
     "closeOutBeforeToday": "Bugünden öncekilerin tümünü kapat ({count} açık)",
+    "addChecklistColumn": "Kontrol listesi sütunu ekle",
+    "breakOutChecklist": "Bu kontrol listesini ayır",
+    "breakOutAllChecklists": "{count} kontrol listesinin tümünü ayır",
     "sideBar": {
       "newFile": "Yeni Dosya",
       "newDirectory": "Yeni Klasör",

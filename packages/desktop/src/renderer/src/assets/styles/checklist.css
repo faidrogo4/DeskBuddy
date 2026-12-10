@@ -37,6 +37,29 @@
   user-select: none;
 }
 
+/* Columns: checklists that sit directly next to each other share a row, each
+   its own box (see components/editorWithTabs/checklistColumns.ts). Inline
+   blocks rather than a grid or flex parent, because the editor owns the DOM
+   and has no element wrapping just these lists.
+   A row too narrow to give every column --checklist-min-column stacks them all
+   at full width instead of wrapping into a ragged row. CSS can't branch on a
+   width, so the `* 1000` terms saturate: when the share is under the minimum,
+   the width overshoots to 100% and the gap collapses to 0; otherwise both stay
+   as computed. */
+.editor-component .mu-task-list[data-checklist-progress][data-checklist-columns] {
+  --checklist-gap: 16px;
+  --checklist-min-column: 160px;
+  --checklist-share: calc((100% - (var(--checklist-columns) - 1) * var(--checklist-gap)) / var(--checklist-columns));
+  display: inline-block;
+  vertical-align: top;
+  box-sizing: border-box;
+  width: max(var(--checklist-share), min(100%, (var(--checklist-min-column) - var(--checklist-share)) * 1000));
+  margin-right: min(var(--checklist-gap), max(0px, (var(--checklist-share) - var(--checklist-min-column)) * 1000));
+}
+.editor-component .mu-task-list[data-checklist-progress][data-checklist-column-last] {
+  margin-right: 0;
+}
+
 /* 100%: a warm gold bar and a single shimmer, a small reward without noise. */
 .editor-component .mu-task-list[data-checklist-complete] {
   border-color: rgba(232, 145, 58, 0.45);

@@ -2114,6 +2114,9 @@ export const useEditorStore = defineStore('editor', {
       window.electron.ipcRenderer.on('mt::cm-close-out', (_, kind) => {
         bus.emit('closeOut', kind)
       })
+      window.electron.ipcRenderer.on('mt::cm-checklist-columns', (_, action) => {
+        bus.emit('checklistColumns', action)
+      })
 
       // Spelling
       window.electron.ipcRenderer.on('mt::spelling-replace-misspelling', (_, info) => {

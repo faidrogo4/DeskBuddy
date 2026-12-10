@@ -220,6 +220,9 @@
     "editDictionary": "Wörterbuch bearbeiten...",
     "closeOutList": "Diese Liste abschließen ({count} offen)",
     "closeOutBeforeToday": "Alles vor heute abschließen ({count} offen)",
+    "addChecklistColumn": "Checkliste als Spalte hinzufügen",
+    "breakOutChecklist": "Diese Checkliste herauslösen",
+    "breakOutAllChecklists": "Alle {count} Checklisten herauslösen",
     "sideBar": {
       "newFile": "Neue Datei",
       "newDirectory": "Neuer Ordner",

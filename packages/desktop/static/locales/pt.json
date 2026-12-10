@@ -220,6 +220,9 @@
     "editDictionary": "Editar Dicionário...",
     "closeOutList": "Encerrar esta lista ({count} em aberto)",
     "closeOutBeforeToday": "Encerrar tudo antes de hoje ({count} em aberto)",
+    "addChecklistColumn": "Adicionar coluna de lista de tarefas",
+    "breakOutChecklist": "Separar esta lista",
+    "breakOutAllChecklists": "Separar todas as {count} listas",
     "sideBar": {
       "newFile": "Novo Arquivo",
       "newDirectory": "Nova Pasta",

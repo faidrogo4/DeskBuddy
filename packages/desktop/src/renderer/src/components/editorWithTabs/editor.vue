@@ -155,8 +155,15 @@ import {
   claimContextMenu,
   closeOutBeforeToday,
   closeOutList,
+  outermostTaskLists,
   ownsContextMenu
 } from './closeOut'
+import {
+  addChecklistColumn,
+  breakOutAllChecklists,
+  breakOutChecklist,
+  renderedColumnCount
+} from './checklistColumns'
 import { toDay } from '@/util/checklistDays'
 import { useI18n } from 'vue-i18n'
 // Importing the engine entrypoint auto-injects its editor CSS (the muya.ts
@@ -1767,8 +1774,12 @@ const onEditorContextMenu = (event: MouseEvent) => {
   const target = event.target instanceof Element ? event.target : null
   const { list, listOpen, beforeToday } = checklistContext(root, target, toDay(new Date()))
   rightClickedList = list
+  const clickedList = list >= 0 ? outermostTaskLists(root)[list] : undefined
+  // Columns are drawn by the sections decoration, so without it there is
+  // nothing to add a column to.
+  const columns = clickedList && checklistSections.value ? renderedColumnCount(clickedList) : 0
   claimContextMenu(contextMenuOwner)
-  window.electron.ipcRenderer.sendSync('mt::editor-checklist-context', { listOpen, beforeToday })
+  window.electron.ipcRenderer.sendSync('mt::editor-checklist-context', { listOpen, beforeToday, columns })
 }
 
 const handleCloseOut = (kind: unknown) => {
@@ -1783,6 +1794,26 @@ const handleCloseOut = (kind: unknown) => {
         : null
       : closeOutBeforeToday(state, toDay(new Date()))
   if (result?.closed) muya.replaceContent(result.state)
+}
+
+const handleChecklistColumns = (action: unknown) => {
+  const muya = editor.value
+  if (!muya || !ownsContextMenu(contextMenuOwner) || rightClickedList < 0) return
+  muya.flush()
+  const state = muya.getState()
+  if (action === 'add') {
+    const added = addChecklistColumn(state, rightClickedList)
+    if (!added) return
+    muya.replaceContent(added.state)
+    const caret = { offset: 0 }
+    muya.setCursor({ anchor: caret, focus: caret, anchorPath: added.cursorPath, focusPath: added.cursorPath })
+    return
+  }
+  const split =
+    action === 'breakOut'
+      ? breakOutChecklist(state, rightClickedList)
+      : breakOutAllChecklists(state, rightClickedList)
+  if (split) muya.replaceContent(split)
 }
 
 const blurEditor = () => {
@@ -2048,6 +2079,7 @@ onMounted(() => {
   bus.on('deleteParagraph', handleParagraph)
   bus.on('insertParagraph', handleInsertParagraph)
   bus.on('closeOut', handleCloseOut)
+  bus.on('checklistColumns', handleChecklistColumns)
   bus.on('scroll-to-header', scrollToHeader)
   bus.on('scroll-to-anchor-element', scrollToAnchorElement)
   bus.on('screenshot-captured', handleScreenShot)
@@ -2218,6 +2250,7 @@ onBeforeUnmount(() => {
   bus.off('deleteParagraph', handleParagraph)
   bus.off('insertParagraph', handleInsertParagraph)
   bus.off('closeOut', handleCloseOut)
+  bus.off('checklistColumns', handleChecklistColumns)
   editor.value?.domNode.removeEventListener('contextmenu', onEditorContextMenu, true)
   bus.off('scroll-to-header', scrollToHeader)
   bus.off('scroll-to-anchor-element', scrollToAnchorElement)
