@@ -137,7 +137,12 @@
       "inlineCode": "Inline Code",
       "inlineMath": "Inline Math",
       "hyperlink": "Hyperlink",
-      "clearFormat": "Clear Formatting"
+      "clearFormat": "Clear Formatting",
+      "textStyle": "Text Style",
+      "untitledTextStyle": "Untitled Style",
+      "noTextStyles": "No Text Styles Yet",
+      "removeTextStyle": "Remove Text Style",
+      "editTextStyles": "Edit Text Styles..."
     },
     "theme": {
       "theme": "&Theme",
@@ -515,7 +520,8 @@
       "theme": "Theme",
       "image": "Image",
       "keybindings": "Keybindings",
-      "buddy": "Desk Buddy"
+      "buddy": "Desk Buddy",
+      "textStyles": "Text Styles"
     },
     "general": {
       "title": "General",
@@ -880,6 +886,36 @@
       "soundsNotes": "Short chirps when you click, tickle or pet the buddy. It never makes sounds on its own.",
       "commentary": "Comment on what you do",
       "commentaryNotes": "Buddy points things out and reacts when you switch files or check items off."
+    },
+    "textStyles": {
+      "title": "Text Styles",
+      "intro": "Give a look a name, like a green, bold \"Notification green\", then apply it with its shortcut or from Text Style in the editor's right-click menu. Use the shortcut again to go back to normal text. With nothing selected, it styles what you type next.",
+      "untitled": "Untitled style",
+      "changeShortcut": "Change shortcut",
+      "noShortcut": "No shortcut",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "delete": "Delete style",
+      "name": "Name",
+      "color": "Color",
+      "themeColor": "Theme",
+      "customColor": "Custom color",
+      "look": "Style",
+      "bold": "Bold",
+      "italic": "Italic",
+      "underline": "Underline",
+      "size": "Size",
+      "sizes": {
+        "small": "Small",
+        "normal": "Normal",
+        "large": "Large",
+        "larger": "Larger"
+      },
+      "empty": "No styles yet. Name one below to create it.",
+      "newNamePlaceholder": "Name a new style, e.g. Notification green",
+      "add": "Add Style",
+      "limit": "You can have up to {max} styles.",
+      "notes": "Styled text is saved in the Markdown as <span class=\"textstyle-…\">, so other apps show it as plain text. Moving a style up or down gives it that place's shortcut. Renaming or restyling a style updates all text already marked with it; deleting a style leaves that text plain."
     }
   },
   "about": {
@@ -973,7 +1009,8 @@
       "strike": "Strikethrough",
       "hyperlink": "Hyperlink",
       "image": "Image",
-      "clearFormat": "Clear Format"
+      "clearFormat": "Clear Format",
+      "textStyle": "Apply Text Style {n}"
     },
     "window": {
       "minimize": "Minimize",

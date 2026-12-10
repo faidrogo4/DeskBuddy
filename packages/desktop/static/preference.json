@@ -72,6 +72,17 @@
   "darkModeTheme": "dark",
   "customCss": "",
   "themeCustomizations": {},
+  "textStyles": [
+    {
+      "id": "notification-green",
+      "name": "Notification green",
+      "color": "#2e9d4f",
+      "bold": true,
+      "italic": false,
+      "underline": false,
+      "size": "normal"
+    }
+  ],
   "animateThemeBackground": true,
   "deskBuddyVisible": true,
   "deskBuddyName": "Buddy",

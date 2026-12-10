@@ -137,7 +137,12 @@
       "inlineCode": "Code en ligne",
       "inlineMath": "Math en ligne",
       "hyperlink": "Hyperlien",
-      "clearFormat": "Effacer le format"
+      "clearFormat": "Effacer le format",
+      "textStyle": "Style de texte",
+      "untitledTextStyle": "Style sans nom",
+      "noTextStyles": "Aucun style de texte",
+      "removeTextStyle": "Retirer le style de texte",
+      "editTextStyles": "Modifier les styles de texte..."
     },
     "theme": {
       "theme": "Thème (&T)",
@@ -515,7 +520,8 @@
       "theme": "Thème",
       "image": "Image",
       "keybindings": "Raccourcis clavier",
-      "buddy": "Desk Buddy"
+      "buddy": "Desk Buddy",
+      "textStyles": "Styles de texte"
     },
     "general": {
       "title": "Général",
@@ -880,6 +886,36 @@
       "soundsNotes": "De petits bruits quand vous cliquez, chatouillez ou caressez le compagnon. Il ne fait jamais de bruit de lui-même.",
       "commentary": "Commenter ce que vous faites",
       "commentaryNotes": "Buddy montre des éléments et réagit quand vous changez de fichier ou cochez des tâches."
+    },
+    "textStyles": {
+      "title": "Styles de texte",
+      "intro": "Donnez un nom à une apparence, par exemple « Alerte verte » en vert et en gras, puis appliquez-la avec son raccourci ou depuis Style de texte dans le menu contextuel de l'éditeur. Utilisez à nouveau le raccourci pour revenir au texte normal. Sans sélection, le style s'applique à ce que vous tapez ensuite.",
+      "untitled": "Style sans nom",
+      "changeShortcut": "Modifier le raccourci",
+      "noShortcut": "Aucun raccourci",
+      "moveUp": "Monter",
+      "moveDown": "Descendre",
+      "delete": "Supprimer le style",
+      "name": "Nom",
+      "color": "Couleur",
+      "themeColor": "Thème",
+      "customColor": "Couleur personnalisée",
+      "look": "Style",
+      "bold": "Gras",
+      "italic": "Italique",
+      "underline": "Souligné",
+      "size": "Taille",
+      "sizes": {
+        "small": "Petite",
+        "normal": "Normale",
+        "large": "Grande",
+        "larger": "Plus grande"
+      },
+      "empty": "Aucun style pour l'instant. Nommez-en un ci-dessous pour le créer.",
+      "newNamePlaceholder": "Nom du nouveau style, par ex. Alerte verte",
+      "add": "Ajouter un style",
+      "limit": "Vous pouvez avoir jusqu'à {max} styles.",
+      "notes": "Le texte stylé est enregistré dans le Markdown sous la forme <span class=\"textstyle-…\"> : les autres applications l'affichent donc comme du texte normal. Monter ou descendre un style lui donne le raccourci de cette position. Renommer ou modifier un style met à jour tout le texte déjà marqué avec lui ; supprimer un style laisse ce texte normal."
     }
   },
   "about": {
@@ -973,7 +1009,8 @@
       "strike": "Barré",
       "hyperlink": "Hyperlien",
       "image": "Image",
-      "clearFormat": "Effacer le format"
+      "clearFormat": "Effacer le format",
+      "textStyle": "Appliquer le style de texte {n}"
     },
     "window": {
       "minimize": "Réduire",

@@ -52,6 +52,9 @@ export const useListenForMainStore = defineStore('listenForMain', () => {
     window.electron.ipcRenderer.on('mt::editor-format-action', (_e, { type }) => {
       bus.emit('format', type)
     })
+    window.electron.ipcRenderer.on('mt::editor-text-style', (_e, action) => {
+      bus.emit('textStyle', action)
+    })
   }
 
   return {

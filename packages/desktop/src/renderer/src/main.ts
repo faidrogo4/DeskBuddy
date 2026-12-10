@@ -21,6 +21,7 @@ import Main from './Main.vue'
 import './assets/styles/fonts.css'
 import './assets/styles/index.css'
 import './assets/styles/checklist.css'
+import './assets/styles/textStyles.css'
 import './assets/styles/printService.css'
 
 // -----------------------------------------------

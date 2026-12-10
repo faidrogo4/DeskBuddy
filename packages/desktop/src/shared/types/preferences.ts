@@ -6,6 +6,8 @@
 // Kept intentionally open with `[key: string]: unknown` until the schema
 // is mechanically derived from schema.json in a follow-up.
 
+import type { TextStyle } from 'common/textStyles'
+
 export interface IUserPreferences {
   autoSave?: boolean
   autoSaveDelay?: number
@@ -66,6 +68,7 @@ export interface IUserPreferences {
   imageBedAlias?: { [key: string]: unknown }
   watcher?: { usePolling?: boolean; [key: string]: unknown }
   searchExclusions?: string[]
+  textStyles?: TextStyle[]
   searchMaxFileSize?: string
   searchIncludeHidden?: boolean
   searchNoIgnore?: boolean

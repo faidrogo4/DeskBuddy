@@ -36,6 +36,8 @@ import type CodeMirror from 'codemirror'
 import codeMirror, { setCursorAtFirstLine, setTextDirection } from '../../codeMirror'
 import { wordCount as getWordCount } from '@muyajs/core'
 import { adjustCursor } from '../../util'
+import { textStyleEdit } from '@/util/textStyleEdit'
+import type { TextStyleAction } from '@shared/types/ipc'
 import { createEditorPaneBus } from '@/bus/editorPane'
 import { oneDarkThemes, railscastsThemes } from '@/config'
 
@@ -247,6 +249,28 @@ const handleFileChange = (payload: unknown) => {
   }
 }
 
+// Source mode toggles the same span on the raw line, so a style can be added
+// while editing the Markdown directly.
+const handleTextStyle = (action: unknown) => {
+  const cm = editor.value
+  if (!cm || !isActive.value) return
+  const anchor = cm.getCursor('anchor')
+  const head = cm.getCursor('head')
+  if (anchor.line !== head.line) return
+  const { line } = anchor
+  const raw = cm.getLine(line)
+  const edit = textStyleEdit(
+    raw,
+    Math.min(anchor.ch, head.ch),
+    Math.max(anchor.ch, head.ch),
+    action as TextStyleAction,
+    preferencesStore.textStyles
+  )
+  if (!edit) return
+  if (edit.text !== raw) cm.replaceRange(edit.text, { line, ch: 0 }, { line, ch: raw.length })
+  cm.setSelection({ line, ch: edit.start }, { line, ch: edit.end })
+}
+
 const handleSelectAll = () => {
   if (!sourceCode.value) {
     return
@@ -453,6 +477,7 @@ onMounted(() => {
   bus.on('file-loaded', handleFileChange)
   bus.on('file-changed', handleFileChange)
   bus.on('selectAll', handleSelectAll)
+  bus.on('textStyle', handleTextStyle)
   bus.on('undo', handleUndo)
   bus.on('redo', handleRedo)
   bus.on('image-action', handleImageAction)
@@ -497,6 +522,7 @@ onBeforeUnmount(() => {
   bus.off('file-loaded', handleFileChange)
   bus.off('file-changed', handleFileChange)
   bus.off('selectAll', handleSelectAll)
+  bus.off('textStyle', handleTextStyle)
   bus.off('undo', handleUndo)
   bus.off('redo', handleRedo)
   bus.off('image-action', handleImageAction)

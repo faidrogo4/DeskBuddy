@@ -233,6 +233,12 @@ export interface ChecklistMenuContext {
   beforeToday: number
 }
 
+/**
+ * A named text style to toggle, by its 1-based position in the user's
+ * `textStyles` preference, or `'clear'` to take any style off the selection.
+ */
+export type TextStyleAction = { slot: number } | 'clear'
+
 export interface IpcSyncChannels {
   'mt::boot-info': { args: []; ret: BootInfo }
   'mt::editor-checklist-context': { args: [context: ChecklistMenuContext]; ret: boolean }
@@ -263,6 +269,7 @@ export interface IpcMainEventChannels {
   'mt::editor-close-tab': [tabId?: string]
   'mt::editor-edit-action': [action: string]
   'mt::editor-format-action': [payload: { type: string }]
+  'mt::editor-text-style': [action: TextStyleAction]
   'mt::editor-move-file': []
   'mt::editor-paragraph-action': [payload: { type: string }]
   'mt::editor-rename-file': []

@@ -81,6 +81,16 @@ const keybindings: Map<string, string> = new Map([
   ['format.hyperlink', 'Command+L'],
   ['format.image', 'Command+Shift+I'],
   ['format.clear-format', 'Shift+Command+R'],
+  // Named text styles, in the order the user lists them in Preferences.
+  ['format.text-style-1', 'Command+Option+1'],
+  ['format.text-style-2', 'Command+Option+2'],
+  ['format.text-style-3', 'Command+Option+3'],
+  ['format.text-style-4', 'Command+Option+4'],
+  ['format.text-style-5', 'Command+Option+5'],
+  ['format.text-style-6', 'Command+Option+6'],
+  ['format.text-style-7', 'Command+Option+7'],
+  ['format.text-style-8', 'Command+Option+8'],
+  ['format.text-style-9', 'Command+Option+9'],
 
   // Window menu
   ['window.minimize', 'Command+M'],

@@ -10,6 +10,7 @@ import { ensureWindowPosition, zoomIn, zoomOut } from './utils'
 import { TITLE_BAR_HEIGHT, editorWinOptions, isLinux, isOsx } from '../config'
 import { showEditorContextMenu } from '../contextMenu/editor'
 import { takeChecklistContext } from '../contextMenu/editor/checklist'
+import { readTextStyles } from 'common/textStyles'
 import { loadMarkdownFile } from '../filesystem/markdown'
 import { switchLanguage } from '../spellchecker'
 import fs from 'fs'
@@ -169,7 +170,11 @@ class EditorWindow extends BaseWindow {
           visible: preferences.getItem('deskBuddyVisible') !== false,
           setVisible: (visible) => preferences.setItem('deskBuddyVisible', visible)
         },
-        takeChecklistContext(win!)
+        takeChecklistContext(win!),
+        {
+          styles: readTextStyles(preferences.getItem('textStyles')),
+          acceleratorFor: (id) => this._accessor.keybindings.getAccelerator(id)
+        }
       )
     })
 

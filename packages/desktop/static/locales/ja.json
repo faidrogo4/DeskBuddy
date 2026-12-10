@@ -137,7 +137,12 @@
       "inlineCode": "インラインコード",
       "inlineMath": "インライン数式",
       "hyperlink": "ハイパーリンク",
-      "clearFormat": "書式をクリア"
+      "clearFormat": "書式をクリア",
+      "textStyle": "テキストスタイル",
+      "untitledTextStyle": "名前のないスタイル",
+      "noTextStyles": "テキストスタイルはまだありません",
+      "removeTextStyle": "テキストスタイルを解除",
+      "editTextStyles": "テキストスタイルを編集..."
     },
     "theme": {
       "theme": "テーマ (&T)",
@@ -515,7 +520,8 @@
       "theme": "テーマ",
       "image": "画像",
       "keybindings": "キーバインド",
-      "buddy": "Desk Buddy"
+      "buddy": "Desk Buddy",
+      "textStyles": "テキストスタイル"
     },
     "general": {
       "title": "全般",
@@ -880,6 +886,36 @@
       "soundsNotes": "クリック、くすぐり、なでたときに短い鳴き声を出します。自分から音を出すことはありません。",
       "commentary": "操作にコメントする",
       "commentaryNotes": "ファイルを切り替えたり項目にチェックを入れたりすると、Buddy が指さしたり反応したりします。"
+    },
+    "textStyles": {
+      "title": "テキストスタイル",
+      "intro": "緑の太字の「お知らせ（緑）」のように、見た目に名前を付けておき、ショートカットやエディタの右クリックメニューの「テキストスタイル」から適用します。もう一度ショートカットを使うと通常のテキストに戻ります。何も選択していないときは、次に入力する文字にスタイルが付きます。",
+      "untitled": "名前のないスタイル",
+      "changeShortcut": "ショートカットを変更",
+      "noShortcut": "ショートカットなし",
+      "moveUp": "上へ移動",
+      "moveDown": "下へ移動",
+      "delete": "スタイルを削除",
+      "name": "名前",
+      "color": "色",
+      "themeColor": "テーマ",
+      "customColor": "カスタム色",
+      "look": "書式",
+      "bold": "太字",
+      "italic": "斜体",
+      "underline": "下線",
+      "size": "サイズ",
+      "sizes": {
+        "small": "小",
+        "normal": "標準",
+        "large": "大",
+        "larger": "特大"
+      },
+      "empty": "スタイルはまだありません。下で名前を付けて作成してください。",
+      "newNamePlaceholder": "新しいスタイルの名前（例：お知らせ（緑））",
+      "add": "スタイルを追加",
+      "limit": "スタイルは {max} 個まで作成できます。",
+      "notes": "スタイルを付けたテキストは Markdown に <span class=\"textstyle-…\"> として保存されるため、他のアプリでは通常のテキストとして表示されます。スタイルを上下に移動すると、その位置のショートカットが割り当てられます。スタイルの名前や見た目を変えると、そのスタイルが付いたテキストすべてに反映されます。スタイルを削除すると、そのテキストは通常の表示になります。"
     }
   },
   "about": {
@@ -973,7 +1009,8 @@
       "strike": "取り消し線",
       "hyperlink": "ハイパーリンク",
       "image": "画像",
-      "clearFormat": "書式をクリア"
+      "clearFormat": "書式をクリア",
+      "textStyle": "テキストスタイル {n} を適用"
     },
     "window": {
       "minimize": "最小化",

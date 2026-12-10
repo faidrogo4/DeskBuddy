@@ -79,6 +79,7 @@ import { useCommandCenterStore } from '@/store/commandCenter'
 import { useProjectStore } from '@/store/project'
 import { useAutoUpdatesStore } from '@/store/autoUpdates'
 import { useNotificationStore } from '@/store/notification'
+import { applyTextStyleSheet } from '@/util/textStyleSheet'
 
 const mainStore = useMainStore()
 const editorStore = useEditorStore()
@@ -94,7 +95,7 @@ const timer = ref<ReturnType<typeof setTimeout> | null>(null)
 
 const { windowActive, platform, init } = storeToRefs(mainStore)
 const { showTabBar } = storeToRefs(layoutStore)
-const { sourceCode, theme, customCss, themeCustomizations, textDirection, zoom } =
+const { sourceCode, theme, customCss, themeCustomizations, textStyles, textDirection, zoom } =
   storeToRefs(preferencesStore)
 const { projectTree } = storeToRefs(projectStore)
 const { currentFile, selectionWordCount } = storeToRefs(editorStore)
@@ -140,6 +141,8 @@ watch(
   },
   { deep: true }
 )
+
+watch(textStyles, (styles) => applyTextStyleSheet(styles), { deep: true, immediate: true })
 
 watch(customCss, (value, oldValue) => {
   if (value !== oldValue) {

@@ -44,7 +44,7 @@ export default function(
     file(keybindings, preferences, recentlyUsedFiles),
     edit(keybindings),
     paragraph(keybindings, preferences),
-    format(keybindings),
+    format(keybindings, preferences),
     window(keybindings),
     theme(preferences),
     view(keybindings),
