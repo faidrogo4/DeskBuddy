@@ -225,13 +225,20 @@ export interface IpcSendChannels {
 // Sync channels (synchronous renderer → main)
 // =================================================================
 
-/** What a right-click in the editor landed on, for the close-out menu items. */
+/** What a right-click in the editor landed on, for the checklist menu items. */
 export interface ChecklistMenuContext {
   /** Open items in the right-clicked checklist; 0 outside one. */
   listOpen: number
   /** Open items in the file under a heading dated before today. */
   beforeToday: number
+  /**
+   * Checklists side by side in the right-clicked checklist's section, itself
+   * included; 0 outside a checklist or while sections are turned off.
+   */
+  columns: number
 }
+
+export type ChecklistColumnsAction = 'add' | 'breakOut' | 'breakOutAll'
 
 /**
  * A named text style to toggle, by its 1-based position in the user's
@@ -260,6 +267,7 @@ export interface IpcMainEventChannels {
   'mt::bootstrap-editor': [config: BootstrapEditorConfig]
   'mt::cm-copy-as-html': []
   'mt::cm-copy-as-rich': []
+  'mt::cm-checklist-columns': [action: ChecklistColumnsAction]
   'mt::cm-close-out': [kind: 'list' | 'beforeToday']
   'mt::cm-insert-paragraph': [direction: 'before' | 'after']
   'mt::cm-paste-as-plain-text': []

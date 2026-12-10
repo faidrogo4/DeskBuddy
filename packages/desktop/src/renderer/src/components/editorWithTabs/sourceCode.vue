@@ -31,6 +31,7 @@ import {
 import { useEditorStore } from '@/store/editor'
 import { usePreferencesStore } from '@/store/preferences'
 import { findMarkdownHeadingLine, scrollSourceEditorToLine } from '@/util/sourceModeToc'
+import { replaceImagePlaceholder } from '@/util/imagePlaceholder'
 import { storeToRefs } from 'pinia'
 import type CodeMirror from 'codemirror'
 import codeMirror, { setCursorAtFirstLine, setTextDirection } from '../../codeMirror'
@@ -316,57 +317,19 @@ interface ImageActionPayload {
   alt: string
 }
 
+// An image inserted in WYSIWYG mode finished copying/uploading while this view
+// is up: swap its placeholder here too, or leaving source mode hands the
+// placeholder back and the final link is lost.
 const handleImageAction = (payload: unknown) => {
   const cm = editor.value
   if (!cm) return
 
   const { id, result, alt } = payload as ImageActionPayload
-  const value: string = cm.getValue()
-  const focus = cm.getCursor('focus')
-  const anchor = cm.getCursor('anchor')
-  const lines: string[] = value.split('\n')
-  const index = lines.findIndex((line: string) => line.indexOf(id) > 0)
-
-  if (index > -1) {
-    const oldLine = lines[index]
-    lines[index] = oldLine.replace(new RegExp(`!\\[${id}\\]\\(.*\\)`), `![${alt}](${result})`)
-    const newValue = lines.join('\n')
-    cm.setValue(newValue)
-    const match = /(!\[.*\]\(.*\))/.exec(oldLine)
-    if (!match) {
-      // t('editor.sourceCode.imageStructureDeletedComment')
-      return
-    }
-    const range = {
-      start: match.index,
-      end: match.index + match[1].length
-    }
-    const delta = alt.length + result.length + 5 - match[1].length
-
-    const adjustPointer = (pointer: CodeMirror.Position) => {
-      if (!pointer) {
-        return
-      }
-      if (pointer.line !== index) {
-        return
-      }
-      if (pointer.ch <= range.start) {
-        // do nothing.
-      } else if (pointer.ch > range.start && pointer.ch < range.end) {
-        pointer.ch = range.start + alt.length + result.length + 5
-      } else {
-        pointer.ch += delta
-      }
-    }
-
-    adjustPointer(focus)
-    adjustPointer(anchor)
-    if (focus && anchor) {
-      cm.setSelection(anchor, focus, { scroll: true })
-    } else {
-      setCursorAtFirstLine(cm)
-    }
-  }
+  const edit = replaceImagePlaceholder(cm.getValue(), id, alt, result)
+  if (!edit) return
+  // replaceRange shifts the caret with the text and keeps the edit undoable on
+  // its own, which a whole-document setValue would not.
+  cm.replaceRange(edit.text, cm.posFromIndex(edit.start), cm.posFromIndex(edit.end))
 }
 
 // `cursorActivity` fires per drag step, so key the dedup on the ranges rather

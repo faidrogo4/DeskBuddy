@@ -5,6 +5,8 @@ import { dirname, resolve } from 'node:path'
 import { parse, compileScript } from 'vue/compiler-sfc'
 import ts from 'typescript'
 import { computed, ref, shallowRef } from 'vue'
+import CodeMirror from 'codemirror'
+import { replaceImagePlaceholder } from '../../../src/renderer/src/util/imagePlaceholder'
 
 // `handleImageAction` lives as a <script setup> closure in sourceCode.vue
 // (registered on the `image-action` bus during onMounted). The desktop unit
@@ -16,11 +18,6 @@ import { computed, ref, shallowRef } from 'vue'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const vuePath = resolve(here, '../../../src/renderer/src/components/editorWithTabs/sourceCode.vue')
-
-interface CMCursor {
-  line: number
-  ch: number
-}
 
 interface SetupBindings {
   editor: { value: unknown }
@@ -58,7 +55,7 @@ const loadComponent = (deps: Record<string, unknown>) => {
       createEditorPaneBus, ResizeObserver,
       useEditorStore, usePreferencesStore, storeToRefs, codeMirror,
       setCursorAtFirstLine, setTextDirection, getWordCount, adjustCursor, bus,
-      oneDarkThemes, railscastsThemes } = __deps
+      oneDarkThemes, railscastsThemes, replaceImagePlaceholder } = __deps
     ${js}
     return module.exports`
   ) as (deps: Record<string, unknown>, exports: object, module: object) => SetupModule
@@ -92,30 +89,26 @@ const makeDeps = (over: Record<string, unknown> = {}) => ({
   bus: { on: () => {}, off: () => {}, emit: () => {} },
   oneDarkThemes: [],
   railscastsThemes: [],
+  replaceImagePlaceholder,
   ...over
 })
 
-interface StubCM {
-  getValue: () => string
-  setValue: (v: string) => void
-  getCursor: (which: string) => CMCursor | null
-  setSelection: ReturnType<typeof vi.fn>
+// CodeMirror measures text through Range rects, which jsdom does not lay out.
+const emptyRect = { top: 0, left: 0, right: 0, bottom: 0, width: 0, height: 0, x: 0, y: 0 }
+Range.prototype.getBoundingClientRect = () => ({ ...emptyRect, toJSON: () => emptyRect }) as DOMRect
+Range.prototype.getClientRects = () =>
+  ({ length: 0, item: () => null, [Symbol.iterator]: [][Symbol.iterator] }) as unknown as DOMRectList
+
+const makeCM = (value: string, caret: CodeMirror.Position = { line: 0, ch: 0 }): CodeMirror.Editor => {
+  const host = document.createElement('div')
+  document.body.appendChild(host)
+  const cm = CodeMirror(host, { value })
+  cm.setCursor(caret)
+  return cm
 }
 
-const makeCM = (value: string, focus: CMCursor | null, anchor: CMCursor | null): StubCM => {
-  let current = value
-  return {
-    getValue: () => current,
-    setValue: (v: string) => {
-      current = v
-    },
-    getCursor: (which: string) => (which === 'focus' ? focus : anchor),
-    setSelection: vi.fn()
-  }
-}
-
-const bootHandler = (cm: StubCM, deps: Record<string, unknown> = makeDeps()) => {
-  const comp = loadComponent(deps)
+const bootHandler = (cm: CodeMirror.Editor) => {
+  const comp = loadComponent(makeDeps())
   const ret = comp.setup(
     { markdown: '', muyaIndexCursor: null, textDirection: 'ltr' },
     { expose: () => {} }
@@ -124,93 +117,60 @@ const bootHandler = (cm: StubCM, deps: Record<string, unknown> = makeDeps()) => 
   return ret.handleImageAction
 }
 
+const caret = (cm: CodeMirror.Editor) => {
+  const { line, ch } = cm.getCursor()
+  return { line, ch }
+}
+
 describe('sourceCode handleImageAction', () => {
-  it('rewrites ![id](old) to ![alt](result) on the matched line', () => {
-    const cm = makeCM('![abc123](old.png) tail', { line: 0, ch: 0 }, { line: 0, ch: 0 })
-    bootHandler(cm)({ id: 'abc123', result: 'new.png', alt: 'cat' })
-    expect(cm.getValue()).toBe('![cat](new.png) tail')
+  it('swaps the placeholder for the final link and leaves the rest of the line', () => {
+    const cm = makeCM('see ![loading-mu-4](/tmp/a.png) and (more)')
+    bootHandler(cm)({ id: 'loading-mu-4', result: 'assets/b.png', alt: 'cat' })
+    expect(cm.getValue()).toBe('see ![cat](assets/b.png) and (more)')
   })
 
-  it('rewrites only the line carrying the id, leaving siblings intact', () => {
-    const cm = makeCM('before\n![abc123](old.png)\nafter', { line: 0, ch: 0 }, { line: 0, ch: 0 })
-    bootHandler(cm)({ id: 'abc123', result: 'new.png', alt: 'cat' })
-    expect(cm.getValue()).toBe('before\n![cat](new.png)\nafter')
+  it('leaves the other lines alone', () => {
+    const cm = makeCM('before\n![loading-mu-4](/tmp/a.png)\nafter')
+    bootHandler(cm)({ id: 'loading-mu-4', result: 'b.png', alt: '' })
+    expect(cm.getValue()).toBe('before\n![](b.png)\nafter')
   })
 
-  it('shifts a cursor sitting after the image by the length delta', () => {
-    // ![abc123](old.png) is 18 chars; ![cat](new.png) is 15 -> delta -3.
-    const focus = { line: 0, ch: 20 }
-    const anchor = { line: 0, ch: 20 }
-    const cm = makeCM('![abc123](old.png) tail', focus, anchor)
-    bootHandler(cm)({ id: 'abc123', result: 'new.png', alt: 'cat' })
-    expect(focus.ch).toBe(17)
-    expect(anchor.ch).toBe(17)
-    expect(cm.setSelection).toHaveBeenCalledWith(anchor, focus, { scroll: true })
+  it('shifts a caret after the image by the change in length', () => {
+    // The 27-char placeholder becomes the 10-char `![](b.png)`.
+    const cm = makeCM('![loading-mu-4](/tmp/a.png) tail', { line: 0, ch: 28 })
+    bootHandler(cm)({ id: 'loading-mu-4', result: 'b.png', alt: '' })
+    expect(caret(cm)).toEqual({ line: 0, ch: 11 })
   })
 
-  it('clamps a cursor inside the old image to the end of the new image text', () => {
-    // New image text length = alt(3) + result(7) + 5 = 15.
-    const focus = { line: 0, ch: 5 }
-    const anchor = { line: 0, ch: 5 }
-    const cm = makeCM('![abc123](old.png)', focus, anchor)
-    bootHandler(cm)({ id: 'abc123', result: 'new.png', alt: 'cat' })
-    expect(focus.ch).toBe(15)
-    expect(anchor.ch).toBe(15)
+  it('moves a caret inside the placeholder to the end of the new link', () => {
+    const cm = makeCM('![loading-mu-4](/tmp/a.png) tail', { line: 0, ch: 5 })
+    bootHandler(cm)({ id: 'loading-mu-4', result: 'b.png', alt: '' })
+    expect(caret(cm)).toEqual({ line: 0, ch: 10 })
   })
 
-  it('leaves a cursor at or before the image start untouched', () => {
-    const focus = { line: 0, ch: 0 }
-    const anchor = { line: 0, ch: 0 }
-    const cm = makeCM('![abc123](old.png) tail', focus, anchor)
-    bootHandler(cm)({ id: 'abc123', result: 'new.png', alt: 'cat' })
-    expect(focus.ch).toBe(0)
-    expect(anchor.ch).toBe(0)
+  it('leaves a caret before the image or on another line where it was', () => {
+    const before = makeCM('ab ![loading-mu-4](/tmp/a.png)', { line: 0, ch: 2 })
+    bootHandler(before)({ id: 'loading-mu-4', result: 'b.png', alt: '' })
+    expect(caret(before)).toEqual({ line: 0, ch: 2 })
+
+    const below = makeCM('![loading-mu-4](/tmp/a.png)\nplain text', { line: 1, ch: 4 })
+    bootHandler(below)({ id: 'loading-mu-4', result: 'b.png', alt: '' })
+    expect(caret(below)).toEqual({ line: 1, ch: 4 })
   })
 
-  it('only adjusts pointers that sit on the rewritten line', () => {
-    const focus = { line: 1, ch: 4 }
-    const anchor = { line: 1, ch: 4 }
-    const cm = makeCM('![abc123](old.png)\nplain text line', focus, anchor)
-    bootHandler(cm)({ id: 'abc123', result: 'new.png', alt: 'cat' })
-    // Image is on line 0; line-1 pointers are off the edited line, so untouched.
-    expect(focus.ch).toBe(4)
-    expect(anchor.ch).toBe(4)
+  it('makes the swap one undo step that brings the placeholder back', () => {
+    const cm = makeCM('x ![loading-mu-4](/tmp/a.png)')
+    bootHandler(cm)({ id: 'loading-mu-4', result: 'b.png', alt: '' })
+    expect(cm.historySize().undo).toBe(1)
+    cm.undo()
+    expect(cm.getValue()).toBe('x ![loading-mu-4](/tmp/a.png)')
   })
 
-  it('does nothing when the id is absent from every line', () => {
-    const deps = makeDeps()
-    const cm = makeCM('no images here', { line: 0, ch: 3 }, { line: 0, ch: 3 })
-    bootHandler(cm, deps)({ id: 'zzz', result: 'r.png', alt: 'x' })
-    expect(cm.getValue()).toBe('no images here')
-    expect(cm.setSelection).not.toHaveBeenCalled()
-    expect(deps.setCursorAtFirstLine as ReturnType<typeof vi.fn>).not.toHaveBeenCalled()
-  })
-
-  it('early-returns on the structure-deleted branch (id present, no image markup)', () => {
-    // The id still appears (indexOf > 0) but the ![..](..) was deleted, so the
-    // broad image regex finds no match -> early return, no selection change.
-    const deps = makeDeps()
-    const cm = makeCM('see abc123 ref', { line: 0, ch: 10 }, { line: 0, ch: 10 })
-    bootHandler(cm, deps)({ id: 'abc123', result: 'r.png', alt: 'x' })
-    expect(cm.getValue()).toBe('see abc123 ref')
-    expect(cm.setSelection).not.toHaveBeenCalled()
-    expect(deps.setCursorAtFirstLine as ReturnType<typeof vi.fn>).not.toHaveBeenCalled()
-  })
-
-  it('skips an image whose id starts at column 0 (indexOf > 0 quirk)', () => {
-    // findIndex uses `line.indexOf(id) > 0` (strict), so a line that begins
-    // with the id renders no rewrite. Pinning the off-by-one rather than fixing.
-    const cm = makeCM('abc123](old.png)', { line: 0, ch: 0 }, { line: 0, ch: 0 })
-    bootHandler(cm)({ id: 'abc123', result: 'new.png', alt: 'cat' })
-    expect(cm.getValue()).toBe('abc123](old.png)')
-  })
-
-  it('falls back to setCursorAtFirstLine when a pointer is null after a rewrite', () => {
-    const deps = makeDeps()
-    const cm = makeCM('![abc123](old.png)', { line: 0, ch: 5 }, null)
-    bootHandler(cm, deps)({ id: 'abc123', result: 'new.png', alt: 'cat' })
-    expect(cm.getValue()).toBe('![cat](new.png)')
-    expect(cm.setSelection).not.toHaveBeenCalled()
-    expect(deps.setCursorAtFirstLine as ReturnType<typeof vi.fn>).toHaveBeenCalledTimes(1)
+  it('does nothing once the placeholder was deleted', () => {
+    const cm = makeCM('see loading-mu-4 mentioned', { line: 0, ch: 3 })
+    bootHandler(cm)({ id: 'loading-mu-4', result: 'b.png', alt: '' })
+    expect(cm.getValue()).toBe('see loading-mu-4 mentioned')
+    expect(cm.historySize().undo).toBe(0)
+    expect(caret(cm)).toEqual({ line: 0, ch: 3 })
   })
 })

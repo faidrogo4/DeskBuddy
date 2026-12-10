@@ -225,6 +225,9 @@
     "editDictionary": "Edit Dictionary...",
     "closeOutList": "Close Out This List ({count} open)",
     "closeOutBeforeToday": "Close Out Everything Before Today ({count} open)",
+    "addChecklistColumn": "Add Checklist Column",
+    "breakOutChecklist": "Break Out This Checklist",
+    "breakOutAllChecklists": "Break Out All {count} Checklists",
     "sideBar": {
       "newFile": "New File",
       "newDirectory": "New Directory",
@@ -1162,8 +1165,7 @@
       "failed": "Print failed"
     },
     "sourceCode": {
-      "cursorNullComment": "Cursor null comment",
-      "imageStructureDeletedComment": "Image structure deleted comment"
+      "cursorNullComment": "Cursor null comment"
     },
     "spellcheck": {
       "disabledError": "Spellcheck disabled error",

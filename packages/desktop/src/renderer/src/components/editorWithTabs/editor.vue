@@ -155,8 +155,15 @@ import {
   claimContextMenu,
   closeOutBeforeToday,
   closeOutList,
+  outermostTaskLists,
   ownsContextMenu
 } from './closeOut'
+import {
+  addChecklistColumn,
+  breakOutAllChecklists,
+  breakOutChecklist,
+  renderedColumnCount
+} from './checklistColumns'
 import { toDay } from '@/util/checklistDays'
 import { applyTextStyle } from '@/util/textStyleEdit'
 import { attachTextStyleGuard } from '@/util/textStyleGuard'
@@ -1057,12 +1064,15 @@ const imageAction = async (
   return destImagePath
 }
 
-// Adapt the engine's `imageAction` contract (`{ src, alt, title }`) to the
-// desktop's `imageAction(image, id, alt)`. The engine handles a single inline
-// image edit (no `id` round-trip / source-mode bus event), so we pass `null`
-// for `id`.
-const muyaImageAction = (state: { src: string; alt?: string; title?: string }): Promise<string> =>
-  imageAction(state.src, null, state.alt ?? '')
+// Adapt the engine's `imageAction` contract (`{ src, alt, title, id }`) to the
+// desktop's `imageAction(image, id, alt)`. `id` names the placeholder image the
+// engine shows meanwhile, which source mode swaps if it is up when this ends.
+const muyaImageAction = (state: {
+  src: string
+  alt?: string
+  title?: string
+  id?: string
+}): Promise<string> => imageAction(state.src, state.id ?? null, state.alt ?? '')
 
 const imagePathPicker = () => {
   return editorStore.ASK_FOR_IMAGE_PATH()
@@ -1782,8 +1792,12 @@ const onEditorContextMenu = (event: MouseEvent) => {
   const target = event.target instanceof Element ? event.target : null
   const { list, listOpen, beforeToday } = checklistContext(root, target, toDay(new Date()))
   rightClickedList = list
+  const clickedList = list >= 0 ? outermostTaskLists(root)[list] : undefined
+  // Columns are drawn by the sections decoration, so without it there is
+  // nothing to add a column to.
+  const columns = clickedList && checklistSections.value ? renderedColumnCount(clickedList) : 0
   claimContextMenu(contextMenuOwner)
-  window.electron.ipcRenderer.sendSync('mt::editor-checklist-context', { listOpen, beforeToday })
+  window.electron.ipcRenderer.sendSync('mt::editor-checklist-context', { listOpen, beforeToday, columns })
 }
 
 const handleCloseOut = (kind: unknown) => {
@@ -1798,6 +1812,26 @@ const handleCloseOut = (kind: unknown) => {
         : null
       : closeOutBeforeToday(state, toDay(new Date()))
   if (result?.closed) muya.replaceContent(result.state)
+}
+
+const handleChecklistColumns = (action: unknown) => {
+  const muya = editor.value
+  if (!muya || !ownsContextMenu(contextMenuOwner) || rightClickedList < 0) return
+  muya.flush()
+  const state = muya.getState()
+  if (action === 'add') {
+    const added = addChecklistColumn(state, rightClickedList)
+    if (!added) return
+    muya.replaceContent(added.state)
+    const caret = { offset: 0 }
+    muya.setCursor({ anchor: caret, focus: caret, anchorPath: added.cursorPath, focusPath: added.cursorPath })
+    return
+  }
+  const split =
+    action === 'breakOut'
+      ? breakOutChecklist(state, rightClickedList)
+      : breakOutAllChecklists(state, rightClickedList)
+  if (split) muya.replaceContent(split)
 }
 
 const blurEditor = () => {
@@ -2064,6 +2098,7 @@ onMounted(() => {
   bus.on('deleteParagraph', handleParagraph)
   bus.on('insertParagraph', handleInsertParagraph)
   bus.on('closeOut', handleCloseOut)
+  bus.on('checklistColumns', handleChecklistColumns)
   bus.on('textStyle', handleTextStyle)
   bus.on('scroll-to-header', scrollToHeader)
   bus.on('scroll-to-anchor-element', scrollToAnchorElement)
@@ -2235,6 +2270,7 @@ onBeforeUnmount(() => {
   bus.off('deleteParagraph', handleParagraph)
   bus.off('insertParagraph', handleInsertParagraph)
   bus.off('closeOut', handleCloseOut)
+  bus.off('checklistColumns', handleChecklistColumns)
   bus.off('textStyle', handleTextStyle)
   editor.value?.domNode.removeEventListener('contextmenu', onEditorContextMenu, true)
   bus.off('scroll-to-header', scrollToHeader)

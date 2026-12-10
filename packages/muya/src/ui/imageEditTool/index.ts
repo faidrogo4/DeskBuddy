@@ -2,13 +2,15 @@ import type { VNode } from 'snabbdom';
 import type Format from '../../block/base/format';
 import type { Muya } from '../../index';
 import type { ImageToken } from '../../inlineRenderer/types';
+import type { IImageActionState } from '../../types';
 import type { IImagePathSuggestion } from '../imagePicker';
 import type { IBaseOptions } from '../types';
 import { EVENT_KEYS, isWin, URL_REG } from '../../config';
 import { getUniqueId, isHTMLInputElement, isKeyboardEvent } from '../../utils';
 
 import { query } from '../../utils/dom';
-import { getImageInfo, getImageSrc } from '../../utils/image';
+import { getImageSrc } from '../../utils/image';
+import { findLoadingImage } from '../../utils/loadingImage';
 import { h, patch } from '../../utils/snabbdom';
 import BaseFloat from '../baseFloat';
 import { ImagePathPicker } from '../imagePicker';
@@ -40,7 +42,7 @@ type Options = {
      */
     imagePathAutoComplete?: (src: string) => Promise<IImagePathSuggestion[]>;
     /** Image upload action handler */
-    imageAction?: (state: IState) => Promise<string>;
+    imageAction?: (state: IImageActionState) => Promise<string>;
 } & IBaseOptions;
 
 /** Default float options for image edit tool */
@@ -405,7 +407,7 @@ export class ImageEditTool extends BaseFloat {
         this.hide();
 
         // Upload image and get new URL
-        const uploadedSrc = await this.options.imageAction!({ src, title, alt });
+        const uploadedSrc = await this.options.imageAction!({ src, title, alt, id: loadingId });
 
         // Store local path mapping if available
         const { src: localPath } = getImageSrc(src);
@@ -413,20 +415,12 @@ export class ImageEditTool extends BaseFloat {
             this.muya.editor.inlineRenderer.renderer.urlMap.set(uploadedSrc, localPath);
         }
 
-        // Find and update the image element
-        const imageWrapper = query<HTMLElement>(
-            `span[data-id=${loadingId}]`,
-            this.muya.domNode,
-        );
-
-        if (imageWrapper) {
-            const imageInfo = getImageInfo(imageWrapper);
-            this._block!.replaceImage(imageInfo, {
-                alt,
-                src: uploadedSrc,
-                title,
-            });
-        }
+        const placeholder = findLoadingImage(this.muya.domNode, loadingId);
+        placeholder?.block.replaceImage(placeholder.imageInfo, {
+            alt,
+            src: uploadedSrc,
+            title,
+        });
     }
 
     /**

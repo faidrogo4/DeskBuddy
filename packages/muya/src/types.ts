@@ -112,6 +112,13 @@ export interface IImageActionState {
     alt: string;
     /** Image title. */
     title: string;
+    /**
+     * Alt of the `loading-<id>` placeholder image that stands in for the image
+     * until the action resolves. An embedder that shows the document somewhere
+     * muya does not render (a source-code view) needs it to find and replace
+     * the placeholder there.
+     */
+    id?: string;
 }
 
 export type Nullable<T> = T | null | undefined | void;

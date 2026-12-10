@@ -225,6 +225,9 @@
     "editDictionary": "Woordenboek bewerken...",
     "closeOutList": "Deze lijst afsluiten ({count} open)",
     "closeOutBeforeToday": "Alles vóór vandaag afsluiten ({count} open)",
+    "addChecklistColumn": "Checklistkolom toevoegen",
+    "breakOutChecklist": "Deze checklist losmaken",
+    "breakOutAllChecklists": "Alle {count} checklists losmaken",
     "sideBar": {
       "newFile": "Nieuw bestand",
       "newDirectory": "Nieuwe map",
@@ -1162,8 +1165,7 @@
       "failed": "Afdrukken mislukt"
     },
     "sourceCode": {
-      "cursorNullComment": "Cursor null opmerking",
-      "imageStructureDeletedComment": "Afbeeldingsstructuur verwijderd opmerking"
+      "cursorNullComment": "Cursor null opmerking"
     },
     "spellcheck": {
       "disabledError": "Spellingcontrole uitgeschakeld fout",

@@ -225,6 +225,9 @@
     "editDictionary": "Editar Diccionario...",
     "closeOutList": "Cerrar esta lista ({count} pendientes)",
     "closeOutBeforeToday": "Cerrar todo lo anterior a hoy ({count} pendientes)",
+    "addChecklistColumn": "Añadir columna de lista de tareas",
+    "breakOutChecklist": "Separar esta lista",
+    "breakOutAllChecklists": "Separar las {count} listas",
     "sideBar": {
       "newFile": "Nuevo Archivo",
       "newDirectory": "Nuevo Directorio",
@@ -1162,8 +1165,7 @@
       "failed": "Impresión fallida"
     },
     "sourceCode": {
-      "cursorNullComment": "Comentario de cursor nulo",
-      "imageStructureDeletedComment": "Comentario de estructura de imagen eliminada"
+      "cursorNullComment": "Comentario de cursor nulo"
     },
     "spellcheck": {
       "disabledError": "Error al deshabilitar el corrector ortográfico",

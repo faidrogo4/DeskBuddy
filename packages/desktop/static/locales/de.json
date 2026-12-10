@@ -225,6 +225,9 @@
     "editDictionary": "Wörterbuch bearbeiten...",
     "closeOutList": "Diese Liste abschließen ({count} offen)",
     "closeOutBeforeToday": "Alles vor heute abschließen ({count} offen)",
+    "addChecklistColumn": "Checkliste als Spalte hinzufügen",
+    "breakOutChecklist": "Diese Checkliste herauslösen",
+    "breakOutAllChecklists": "Alle {count} Checklisten herauslösen",
     "sideBar": {
       "newFile": "Neue Datei",
       "newDirectory": "Neuer Ordner",
@@ -1162,8 +1165,7 @@
       "failed": "Drucken fehlgeschlagen"
     },
     "sourceCode": {
-      "cursorNullComment": "Cursor-Null-Kommentar",
-      "imageStructureDeletedComment": "Bildstruktur-gelöscht-Kommentar"
+      "cursorNullComment": "Cursor-Null-Kommentar"
     },
     "spellcheck": {
       "disabledError": "Fehler beim Deaktivieren der Rechtschreibprüfung",

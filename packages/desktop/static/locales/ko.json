@@ -225,6 +225,9 @@
     "editDictionary": "사전 편집...",
     "closeOutList": "이 목록 마감 (미완료 {count}개)",
     "closeOutBeforeToday": "오늘 이전 항목 모두 마감 (미완료 {count}개)",
+    "addChecklistColumn": "체크리스트 열 추가",
+    "breakOutChecklist": "이 체크리스트 분리",
+    "breakOutAllChecklists": "체크리스트 {count}개 모두 분리",
     "sideBar": {
       "newFile": "새 파일",
       "newDirectory": "새 디렉터리",
@@ -1162,8 +1165,7 @@
       "failed": "인쇄 실패"
     },
     "sourceCode": {
-      "cursorNullComment": "커서 null 주석",
-      "imageStructureDeletedComment": "이미지 구조 삭제 주석"
+      "cursorNullComment": "커서 null 주석"
     },
     "spellcheck": {
       "disabledError": "맞춤법 검사 비활성화 오류",

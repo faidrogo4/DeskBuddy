@@ -1,12 +1,12 @@
-import type Format from '../block/base/format';
 import type Parent from '../block/base/parent';
 import type { Muya } from '../muya';
 import { ScrollPage } from '../block/scrollPage';
 import { IMAGE_EXT_REG, URL_REG } from '../config';
 import { findContentDOM } from '../selection/dom';
 import { getUniqueId } from '../utils';
-import { getBlock, query } from '../utils/dom';
-import { checkImageContentType, encodeImageSrc, getImageInfo, getImageSrc } from '../utils/image';
+import { getBlock } from '../utils/dom';
+import { checkImageContentType, encodeImageSrc, getImageSrc } from '../utils/image';
+import { findLoadingImage } from '../utils/loadingImage';
 import logger from '../utils/logger';
 
 const debug = logger('editor:dragDropImage:');
@@ -203,22 +203,13 @@ async function persistDroppedImage(
         return;
 
     try {
-        const newSrc = await imageAction({ src: path, alt: name, title: '' });
+        const newSrc = await imageAction({ src: path, alt: name, title: '', id: loadingId });
         const { src } = getImageSrc(path);
         if (src)
             muya.editor.inlineRenderer.renderer.urlMap.set(newSrc, src);
 
-        const imageWrapper = query<HTMLElement>(
-            `span[data-id=${loadingId}]`,
-            muya.domNode,
-        );
-        if (imageWrapper) {
-            const imageInfo = getImageInfo(imageWrapper);
-            const block = getBlock(
-                findContentDOM(imageWrapper),
-            ) as Format | undefined;
-            block?.replaceImage(imageInfo, { alt: name, src: newSrc });
-        }
+        const placeholder = findLoadingImage(muya.domNode, loadingId);
+        placeholder?.block.replaceImage(placeholder.imageInfo, { alt: name, src: newSrc });
     }
     catch (error) {
         debug.warn(`Unexpected error on image action: ${String(error)}`);

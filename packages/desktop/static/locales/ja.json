@@ -225,6 +225,9 @@
     "editDictionary": "辞書の編集...",
     "closeOutList": "このリストを締める（未完了 {count} 件）",
     "closeOutBeforeToday": "今日より前をすべて締める（未完了 {count} 件）",
+    "addChecklistColumn": "チェックリストの列を追加",
+    "breakOutChecklist": "このチェックリストを切り離す",
+    "breakOutAllChecklists": "{count} 個のチェックリストをすべて切り離す",
     "sideBar": {
       "newFile": "新しいファイル",
       "newDirectory": "新しいフォルダー",
@@ -1162,8 +1165,7 @@
       "failed": "印刷に失敗しました"
     },
     "sourceCode": {
-      "cursorNullComment": "カーソル null コメント",
-      "imageStructureDeletedComment": "画像構造削除コメント"
+      "cursorNullComment": "カーソル null コメント"
     },
     "spellcheck": {
       "disabledError": "スペルチェックの無効化エラー",

@@ -112,3 +112,41 @@ describe('closed-out items', () => {
     expect(root().hasAttribute('data-checklist-complete')).toBe(false)
   })
 })
+
+describe('checklist columns', () => {
+  const columns = (): Array<string | null> =>
+    Array.from(container.querySelectorAll<HTMLElement>(':scope > .mu-task-list')).map((el) => {
+      const count = el.getAttribute('data-checklist-columns')
+      return count && `${count}${el.hasAttribute('data-checklist-column-last') ? ' last' : ''}`
+    })
+
+  it('marks checklists that sit directly next to each other as one row', () => {
+    container.innerHTML =
+      list(item('a', false)) + list(item('b', false), 'ol') + list(item('c', false)) + '<hr>' + list(item('d', false))
+    decorateChecklists(container, labels)
+    expect(columns()).toEqual(['3', '3', '3 last', null])
+    expect(root(1).style.getPropertyValue('--checklist-columns')).toBe('3')
+  })
+
+  it('does not count a nested list as a column', () => {
+    container.innerHTML = list(item('a', false, list(item('a1', false)))) + '<p>x</p>' + list(item('b', false))
+    decorateChecklists(container, labels)
+    expect(columns()).toEqual([null, null])
+  })
+
+  it('drops the columns once a checklist is split off or the decoration is cleared', () => {
+    container.innerHTML = list(item('a', false)) + list(item('b', false))
+    decorateChecklists(container, labels)
+    expect(columns()).toEqual(['2', '2 last'])
+
+    root(0).after(document.createElement('hr'))
+    decorateChecklists(container, labels)
+    expect(columns()).toEqual([null, null])
+
+    container.innerHTML = list(item('a', false)) + list(item('b', false))
+    decorateChecklists(container, labels)
+    clearChecklists(container)
+    expect(columns()).toEqual([null, null])
+    expect(root(0).style.getPropertyValue('--checklist-columns')).toBe('')
+  })
+})

@@ -225,6 +225,9 @@
     "editDictionary": "編輯字典…",
     "closeOutList": "結束此清單（{count} 項未完成）",
     "closeOutBeforeToday": "結束今天之前的所有事項（{count} 項未完成）",
+    "addChecklistColumn": "新增清單欄",
+    "breakOutChecklist": "拆出此清單",
+    "breakOutAllChecklists": "拆開全部 {count} 個清單",
     "sideBar": {
       "newFile": "新建檔案",
       "newDirectory": "新建資料夾",
@@ -1162,8 +1165,7 @@
       "failed": "列印失敗"
     },
     "sourceCode": {
-      "cursorNullComment": "游標空值註解",
-      "imageStructureDeletedComment": "圖片結構已刪除註解"
+      "cursorNullComment": "游標空值註解"
     },
     "spellcheck": {
       "disabledError": "拼字檢查停用錯誤",

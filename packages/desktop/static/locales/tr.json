@@ -225,6 +225,9 @@
     "editDictionary": "Sözlüğü Düzenle...",
     "closeOutList": "Bu listeyi kapat ({count} açık)",
     "closeOutBeforeToday": "Bugünden öncekilerin tümünü kapat ({count} açık)",
+    "addChecklistColumn": "Kontrol listesi sütunu ekle",
+    "breakOutChecklist": "Bu kontrol listesini ayır",
+    "breakOutAllChecklists": "{count} kontrol listesinin tümünü ayır",
     "sideBar": {
       "newFile": "Yeni Dosya",
       "newDirectory": "Yeni Klasör",
@@ -1162,8 +1165,7 @@
       "failed": "Yazdırma başarısız"
     },
     "sourceCode": {
-      "cursorNullComment": "İmleç boş yorumu",
-      "imageStructureDeletedComment": "Görsel yapısı silindi yorumu"
+      "cursorNullComment": "İmleç boş yorumu"
     },
     "spellcheck": {
       "disabledError": "Yazım denetimi devre dışı hatası",
