@@ -220,6 +220,9 @@
     "editDictionary": "Edit Dictionary...",
     "closeOutList": "Close Out This List ({count} open)",
     "closeOutBeforeToday": "Close Out Everything Before Today ({count} open)",
+    "addChecklistColumn": "Add Checklist Column",
+    "breakOutChecklist": "Break Out This Checklist",
+    "breakOutAllChecklists": "Break Out All {count} Checklists",
     "sideBar": {
       "newFile": "New File",
       "newDirectory": "New Directory",

@@ -220,6 +220,9 @@
     "editDictionary": "Редактировать словарь...",
     "closeOutList": "Закрыть этот список (открыто: {count})",
     "closeOutBeforeToday": "Закрыть всё до сегодняшнего дня (открыто: {count})",
+    "addChecklistColumn": "Добавить столбец чек-листа",
+    "breakOutChecklist": "Отделить этот чек-лист",
+    "breakOutAllChecklists": "Разделить все чек-листы ({count})",
     "sideBar": {
       "newFile": "Новый файл",
       "newDirectory": "Новая папка",

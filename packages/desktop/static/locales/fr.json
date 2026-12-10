@@ -220,6 +220,9 @@
     "editDictionary": "Modifier le dictionnaire...",
     "closeOutList": "Clore cette liste ({count} ouvertes)",
     "closeOutBeforeToday": "Clore tout ce qui précède aujourd'hui ({count} ouvertes)",
+    "addChecklistColumn": "Ajouter une colonne de liste de tâches",
+    "breakOutChecklist": "Détacher cette liste",
+    "breakOutAllChecklists": "Détacher les {count} listes",
     "sideBar": {
       "newFile": "Nouveau fichier",
       "newDirectory": "Nouveau dossier",
