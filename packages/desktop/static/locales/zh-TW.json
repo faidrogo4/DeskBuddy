@@ -137,7 +137,12 @@
       "inlineCode": "行內程式碼",
       "inlineMath": "行內數學",
       "hyperlink": "超連結",
-      "clearFormat": "清除格式"
+      "clearFormat": "清除格式",
+      "textStyle": "文字樣式",
+      "untitledTextStyle": "未命名樣式",
+      "noTextStyles": "還沒有文字樣式",
+      "removeTextStyle": "移除文字樣式",
+      "editTextStyles": "編輯文字樣式…"
     },
     "theme": {
       "theme": "主題(&T)",
@@ -518,7 +523,8 @@
       "theme": "主題",
       "image": "圖片",
       "keybindings": "按鍵綁定",
-      "buddy": "Desk Buddy"
+      "buddy": "Desk Buddy",
+      "textStyles": "文字樣式"
     },
     "general": {
       "title": "一般",
@@ -883,6 +889,36 @@
       "soundsNotes": "在你點擊、搔癢或撫摸時發出簡短的聲音。它從不自己發出聲音。",
       "commentary": "對你的操作發表評論",
       "commentaryNotes": "當你切換檔案或勾選項目時，Buddy 會指出內容並做出反應。"
+    },
+    "textStyles": {
+      "title": "文字樣式",
+      "intro": "為一種外觀取個名字，例如綠色粗體的「提醒綠」，再用它的快速鍵或編輯器右鍵選單中的「文字樣式」來套用。再次使用快速鍵即可回到一般文字。未選取任何內容時，樣式會套用到你接下來輸入的文字。",
+      "untitled": "未命名樣式",
+      "changeShortcut": "變更快速鍵",
+      "noShortcut": "無快速鍵",
+      "moveUp": "上移",
+      "moveDown": "下移",
+      "delete": "刪除樣式",
+      "name": "名稱",
+      "color": "顏色",
+      "themeColor": "主題",
+      "customColor": "自訂顏色",
+      "look": "字形",
+      "bold": "粗體",
+      "italic": "斜體",
+      "underline": "底線",
+      "size": "大小",
+      "sizes": {
+        "small": "小",
+        "normal": "正常",
+        "large": "大",
+        "larger": "更大"
+      },
+      "empty": "還沒有樣式。在下方輸入名稱即可建立。",
+      "newNamePlaceholder": "新樣式名稱，例如：提醒綠",
+      "add": "新增樣式",
+      "limit": "最多可建立 {max} 個樣式。",
+      "notes": "套用樣式的文字在 Markdown 中儲存為 <span class=\"textstyle-…\">，因此其他應用程式會將其顯示為一般文字。上移或下移樣式會讓它取得該位置的快速鍵。重新命名或修改樣式會更新所有已套用該樣式的文字；刪除樣式後，這些文字會恢復為一般文字。"
     }
   },
   "about": {
@@ -976,7 +1012,8 @@
       "strike": "刪除線",
       "hyperlink": "超連結",
       "image": "圖片",
-      "clearFormat": "清除格式"
+      "clearFormat": "清除格式",
+      "textStyle": "套用文字樣式 {n}"
     },
     "window": {
       "minimize": "最小化",

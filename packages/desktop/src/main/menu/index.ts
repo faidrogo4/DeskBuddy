@@ -576,6 +576,10 @@ class AppMenu {
       if (prefs.autoSave !== undefined) {
         this.updateAutoSaveMenu(prefs.autoSave)
       }
+      if (prefs.textStyles !== undefined) {
+        // Format > Text Style lists the styles by name.
+        this.updateAppMenu()
+      }
       if (prefs.texMathDollars !== undefined) {
         // The Paragraph menu lists Math Block only while the option is on.
         this.updateAppMenu()

@@ -137,7 +137,12 @@
       "inlineCode": "Código Inline",
       "inlineMath": "Matemática Inline",
       "hyperlink": "Hiperlink",
-      "clearFormat": "Limpar Formatação"
+      "clearFormat": "Limpar Formatação",
+      "textStyle": "Estilo de Texto",
+      "untitledTextStyle": "Estilo sem Nome",
+      "noTextStyles": "Nenhum Estilo de Texto Ainda",
+      "removeTextStyle": "Remover Estilo de Texto",
+      "editTextStyles": "Editar Estilos de Texto..."
     },
     "theme": {
       "theme": "&Tema",
@@ -518,7 +523,8 @@
       "theme": "Tema",
       "image": "Imagem",
       "keybindings": "Atalhos de Teclado",
-      "buddy": "Desk Buddy"
+      "buddy": "Desk Buddy",
+      "textStyles": "Estilos de texto"
     },
     "general": {
       "title": "Geral",
@@ -883,6 +889,36 @@
       "soundsNotes": "Sons curtinhos quando você clica, faz cócegas ou carinho. Ele nunca faz barulho sozinho.",
       "commentary": "Comentar o que você faz",
       "commentaryNotes": "O Buddy aponta coisas e reage quando você troca de arquivo ou marca itens."
+    },
+    "textStyles": {
+      "title": "Estilos de texto",
+      "intro": "Dê um nome a uma aparência, como um \"Aviso verde\" em verde e negrito, e aplique-a com o atalho ou pelo Estilo de texto no menu de clique direito do editor. Use o atalho de novo para voltar ao texto normal. Sem nada selecionado, o estilo vale para o que você digitar em seguida.",
+      "untitled": "Estilo sem nome",
+      "changeShortcut": "Alterar atalho",
+      "noShortcut": "Sem atalho",
+      "moveUp": "Mover para cima",
+      "moveDown": "Mover para baixo",
+      "delete": "Excluir estilo",
+      "name": "Nome",
+      "color": "Cor",
+      "themeColor": "Tema",
+      "customColor": "Cor personalizada",
+      "look": "Estilo",
+      "bold": "Negrito",
+      "italic": "Itálico",
+      "underline": "Sublinhado",
+      "size": "Tamanho",
+      "sizes": {
+        "small": "Pequeno",
+        "normal": "Normal",
+        "large": "Grande",
+        "larger": "Maior"
+      },
+      "empty": "Nenhum estilo ainda. Dê um nome abaixo para criar um.",
+      "newNamePlaceholder": "Nome do novo estilo, ex.: Aviso verde",
+      "add": "Adicionar estilo",
+      "limit": "Você pode ter até {max} estilos.",
+      "notes": "O texto com estilo é salvo no Markdown como <span class=\"textstyle-…\">, então outros aplicativos o mostram como texto normal. Mover um estilo para cima ou para baixo dá a ele o atalho daquela posição. Renomear ou alterar um estilo atualiza todo o texto já marcado com ele; excluir um estilo deixa esse texto normal."
     }
   },
   "about": {
@@ -976,7 +1012,8 @@
       "strike": "Riscado",
       "hyperlink": "Hiperlink",
       "image": "Imagem",
-      "clearFormat": "Limpar Formato"
+      "clearFormat": "Limpar Formato",
+      "textStyle": "Aplicar estilo de texto {n}"
     },
     "window": {
       "minimize": "Minimizar",

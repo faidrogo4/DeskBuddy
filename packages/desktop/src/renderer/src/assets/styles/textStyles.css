@@ -1,0 +1,22 @@
+/*
+ * Named text styles (common/textStyles.ts) are stored as
+ * `<span class="textstyle-…">`. Muya shows a raw HTML tag's markers as grey
+ * source while the caret is inside the tag; for these spans the markup is
+ * bookkeeping, not something to edit, so the markers stay hidden and a faint
+ * outline shows which run the caret is in. Each style's look comes from the
+ * `#text-styles` sheet that util/textStyleSheet.ts writes.
+ */
+.editor-component span.mu-html-tag:has(+ span.mu-raw-html[class*='textstyle-']),
+.editor-component span.mu-raw-html[class*='textstyle-'] + span.mu-html-tag {
+  /* Zero-size text rather than display: none, so the caret can still sit at
+     either edge. `pre` rather than `nowrap`: text typed at an edge lands in
+     this node first, and under `nowrap` Chrome would type a space as U+00A0. */
+  font-size: 0;
+  white-space: pre;
+}
+
+.editor-component span.mu-html-tag + span.mu-raw-html[class*='textstyle-'] {
+  outline: 1px dashed var(--editorColor30);
+  outline-offset: 1px;
+  border-radius: 2px;
+}

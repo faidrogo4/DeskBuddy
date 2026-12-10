@@ -137,7 +137,12 @@
       "inlineCode": "行内代码",
       "inlineMath": "行内数学",
       "hyperlink": "超链接",
-      "clearFormat": "清除格式"
+      "clearFormat": "清除格式",
+      "textStyle": "文本样式",
+      "untitledTextStyle": "未命名样式",
+      "noTextStyles": "还没有文本样式",
+      "removeTextStyle": "移除文本样式",
+      "editTextStyles": "编辑文本样式…"
     },
     "theme": {
       "theme": "主题(&T)",
@@ -518,7 +523,8 @@
       "theme": "主题",
       "image": "图片",
       "keybindings": "快捷键",
-      "buddy": "Desk Buddy"
+      "buddy": "Desk Buddy",
+      "textStyles": "文本样式"
     },
     "general": {
       "title": "通用",
@@ -883,6 +889,36 @@
       "soundsNotes": "在你点击、挠痒或抚摸时发出简短的声音。它从不自己发出声音。",
       "commentary": "对你的操作发表评论",
       "commentaryNotes": "当你切换文件或勾选项目时，Buddy 会指出内容并做出反应。"
+    },
+    "textStyles": {
+      "title": "文本样式",
+      "intro": "给一种外观起个名字，比如绿色加粗的“提醒绿”，然后用它的快捷键或编辑器右键菜单中的“文本样式”来应用。再次使用快捷键即可恢复为普通文本。未选中任何内容时，样式会应用到你接下来输入的文字。",
+      "untitled": "未命名样式",
+      "changeShortcut": "更改快捷键",
+      "noShortcut": "无快捷键",
+      "moveUp": "上移",
+      "moveDown": "下移",
+      "delete": "删除样式",
+      "name": "名称",
+      "color": "颜色",
+      "themeColor": "主题",
+      "customColor": "自定义颜色",
+      "look": "字形",
+      "bold": "粗体",
+      "italic": "斜体",
+      "underline": "下划线",
+      "size": "大小",
+      "sizes": {
+        "small": "小",
+        "normal": "正常",
+        "large": "大",
+        "larger": "更大"
+      },
+      "empty": "还没有样式。在下方输入名称即可创建。",
+      "newNamePlaceholder": "新样式名称，例如：提醒绿",
+      "add": "添加样式",
+      "limit": "最多可创建 {max} 个样式。",
+      "notes": "带样式的文本在 Markdown 中保存为 <span class=\"textstyle-…\">，因此其他应用会将其显示为普通文本。上移或下移样式会使它获得该位置的快捷键。重命名或修改样式会更新所有已使用该样式的文本；删除样式后，这些文本会恢复为普通文本。"
     }
   },
   "about": {
@@ -976,7 +1012,8 @@
       "strike": "删除线",
       "hyperlink": "超链接",
       "image": "图片",
-      "clearFormat": "清除格式"
+      "clearFormat": "清除格式",
+      "textStyle": "应用文本样式 {n}"
     },
     "window": {
       "minimize": "最小化",

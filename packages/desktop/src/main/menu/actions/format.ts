@@ -1,5 +1,15 @@
-import { type BrowserWindow, type Menu, type MenuItem } from 'electron'
+import {
+  ipcMain,
+  type BrowserWindow,
+  type Menu,
+  type MenuItem,
+  type MenuItemConstructorOptions
+} from 'electron'
 import { COMMANDS } from '../../commands'
+import { t } from '../../i18n'
+import { TEXT_STYLE_COMMAND_IDS, textStyleCommandId, type TextStyle } from 'common/textStyles'
+import type { TextStyleAction } from '@shared/types/ipc'
+import { textStyleSwatch } from '../textStyleSwatch'
 import type { CommandManager } from '../../commands'
 
 const MENU_ID_FORMAT_MAP: Readonly<Record<string, string>> = Object.freeze({
@@ -74,7 +84,68 @@ export const underline = (win: Win): void => {
 
 // --- Commands -------------------------------------------------------------
 
+const sendTextStyle = (win: Win, action: TextStyleAction): void => {
+  if (win && win.webContents) {
+    win.webContents.send('mt::editor-text-style', action)
+  }
+}
+
+/** Toggles the style in `slot` (1-based) of the user's list on the selection. */
+export const textStyle = (win: Win, slot: number): void => {
+  sendTextStyle(win, { slot })
+}
+
+export const clearTextStyle = (win: Win): void => {
+  sendTextStyle(win, 'clear')
+}
+
+/**
+ * The "Text Style" submenu shared by the Format menu and the editor's
+ * right-click menu: one item per style with its shortcut, then "Remove Text
+ * Style" and a way into Preferences to define styles.
+ */
+export const getTextStyleMenuItems = (
+  styles: readonly TextStyle[],
+  acceleratorFor: (commandId: string) => string | null
+): MenuItemConstructorOptions[] => {
+  const items: MenuItemConstructorOptions[] = styles.slice(0, TEXT_STYLE_COMMAND_IDS.length).map(
+    (style, index) => ({
+      id: `textStyle${index + 1}MenuItem`,
+      label: style.name || t('menu.format.untitledTextStyle'),
+      icon: textStyleSwatch(style.color),
+      accelerator: acceleratorFor(textStyleCommandId(index + 1)) || undefined,
+      click(_menuItem, focusedWindow) {
+        textStyle(focusedWindow as BrowserWindow | undefined, index + 1)
+      }
+    })
+  )
+  if (!items.length) {
+    items.push({ label: t('menu.format.noTextStyles'), enabled: false })
+  }
+  items.push(
+    { type: 'separator' },
+    {
+      id: 'removeTextStyleMenuItem',
+      label: t('menu.format.removeTextStyle'),
+      enabled: styles.length > 0,
+      click(_menuItem, focusedWindow) {
+        clearTextStyle(focusedWindow as BrowserWindow | undefined)
+      }
+    },
+    {
+      label: t('menu.format.editTextStyles'),
+      click() {
+        ipcMain.emit('app-create-settings-window', 'text-styles')
+      }
+    }
+  )
+  return items
+}
+
 export const loadFormatCommands = (commandManager: CommandManager): void => {
+  TEXT_STYLE_COMMAND_IDS.forEach((id, index) => {
+    commandManager.add(id, (win: Win) => textStyle(win, index + 1))
+  })
   commandManager.add(COMMANDS.FORMAT_CLEAR_FORMAT, clearFormat)
   commandManager.add(COMMANDS.FORMAT_EMPHASIS, emphasis)
   commandManager.add(COMMANDS.FORMAT_HIGHLIGHT, highlight)

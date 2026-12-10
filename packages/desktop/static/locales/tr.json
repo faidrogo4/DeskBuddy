@@ -137,7 +137,12 @@
       "inlineCode": "Satır İçi Kod",
       "inlineMath": "Satır İçi Matematik",
       "hyperlink": "Köprü",
-      "clearFormat": "Biçimlendirmeyi Temizle"
+      "clearFormat": "Biçimlendirmeyi Temizle",
+      "textStyle": "Metin Stili",
+      "untitledTextStyle": "Adsız Stil",
+      "noTextStyles": "Henüz Metin Stili Yok",
+      "removeTextStyle": "Metin Stilini Kaldır",
+      "editTextStyles": "Metin Stillerini Düzenle..."
     },
     "theme": {
       "theme": "&Tema",
@@ -518,7 +523,8 @@
       "theme": "Tema",
       "image": "Görsel",
       "keybindings": "Kısayol Tuşları",
-      "buddy": "Desk Buddy"
+      "buddy": "Desk Buddy",
+      "textStyles": "Metin Stilleri"
     },
     "general": {
       "title": "Genel",
@@ -883,6 +889,36 @@
       "soundsNotes": "Tıkladığında, gıdıkladığında ya da sevdiğinde kısa sesler çıkarır. Kendi kendine asla ses çıkarmaz.",
       "commentary": "Yaptıklarına yorum yap",
       "commentaryNotes": "Dosya değiştirdiğinde ya da madde işaretlediğinde Buddy bir şeyleri gösterir ve tepki verir."
+    },
+    "textStyles": {
+      "title": "Metin Stilleri",
+      "intro": "Bir görünüme, örneğin yeşil ve kalın bir \"Bildirim yeşili\"ne ad ver; sonra kısayoluyla ya da düzenleyicinin sağ tık menüsündeki Metin Stili'nden uygula. Normal metne dönmek için kısayolu yeniden kullan. Hiçbir şey seçili değilse stil, sonra yazacağın metne uygulanır.",
+      "untitled": "Adsız stil",
+      "changeShortcut": "Kısayolu değiştir",
+      "noShortcut": "Kısayol yok",
+      "moveUp": "Yukarı taşı",
+      "moveDown": "Aşağı taşı",
+      "delete": "Stili sil",
+      "name": "Ad",
+      "color": "Renk",
+      "themeColor": "Tema",
+      "customColor": "Özel renk",
+      "look": "Biçim",
+      "bold": "Kalın",
+      "italic": "İtalik",
+      "underline": "Altı çizili",
+      "size": "Boyut",
+      "sizes": {
+        "small": "Küçük",
+        "normal": "Normal",
+        "large": "Büyük",
+        "larger": "Daha büyük"
+      },
+      "empty": "Henüz stil yok. Oluşturmak için aşağıda bir ad ver.",
+      "newNamePlaceholder": "Yeni stilin adı, ör. Bildirim yeşili",
+      "add": "Stil Ekle",
+      "limit": "En fazla {max} stil oluşturabilirsin.",
+      "notes": "Stil verilmiş metin Markdown'da <span class=\"textstyle-…\"> olarak kaydedilir, bu yüzden diğer uygulamalar onu normal metin olarak gösterir. Bir stili yukarı ya da aşağı taşımak ona o sıranın kısayolunu verir. Bir stili yeniden adlandırmak ya da değiştirmek, onunla işaretlenmiş tüm metni günceller; silinen bir stilin metni normal kalır."
     }
   },
   "about": {
@@ -976,7 +1012,8 @@
       "strike": "Üstü Çizili",
       "hyperlink": "Köprü",
       "image": "Görsel",
-      "clearFormat": "Biçimlendirmeyi Temizle"
+      "clearFormat": "Biçimlendirmeyi Temizle",
+      "textStyle": "{n}. metin stilini uygula"
     },
     "window": {
       "minimize": "Simge Durumuna Küçült",

@@ -165,6 +165,10 @@ import {
   renderedColumnCount
 } from './checklistColumns'
 import { toDay } from '@/util/checklistDays'
+import { applyTextStyle } from '@/util/textStyleEdit'
+import { attachTextStyleGuard } from '@/util/textStyleGuard'
+import { readTextStyles, textStyleCss } from 'common/textStyles'
+import type { TextStyleAction } from '@shared/types/ipc'
 import { useI18n } from 'vue-i18n'
 // Importing the engine entrypoint auto-injects its editor CSS (the muya.ts
 // module imports its stylesheets at load time). Desktop themes still target the
@@ -1419,7 +1423,10 @@ const handleExport = async (options: unknown) => {
   const muya = editor.value
   if (!muya) return
 
-  const extraCss = await getCssForOptions(opts as unknown as PdfCssOptions)
+  // Styled text is exported as its class, so the styles travel with it.
+  const extraCss =
+    (await getCssForOptions(opts as unknown as PdfCssOptions)) +
+    textStyleCss(readTextStyles(preferencesStore.textStyles))
   const htmlToc = getHtmlToc(muya.getTOC(), opts as unknown as HtmlTocOptions)
   const markdown = muya.getMarkdown()
   const header = (opts.header ?? null) as HeaderFooterPart | null
@@ -1583,6 +1590,14 @@ const handleInlineFormat = (type: unknown) => {
     return
   }
   editor.value && editor.value.format(type as string)
+}
+
+let detachTextStyleGuard: (() => void) | null = null
+
+const handleTextStyle = (action: unknown) => {
+  const muya = editor.value
+  if (!muya || sourceCode.value || !isActive.value) return
+  applyTextStyle(muya.getSelection(), action as TextStyleAction, readTextStyles(preferencesStore.textStyles))
 }
 
 const handleDialogTableConfirm = () => {
@@ -2012,6 +2027,7 @@ onMounted(() => {
     focus: isActive.value && editorStore.TAKE_OPEN_INTENT(currentFile.value?.pathname) !== false
   })
   editor.value = muya
+  detachTextStyleGuard = attachTextStyleGuard(muya)
   syncChecklistSections(checklistSections.value)
   if (currentFile.value) handleFileChange(currentFile.value)
   // The first document's content is set via constructor options, so no
@@ -2083,6 +2099,7 @@ onMounted(() => {
   bus.on('insertParagraph', handleInsertParagraph)
   bus.on('closeOut', handleCloseOut)
   bus.on('checklistColumns', handleChecklistColumns)
+  bus.on('textStyle', handleTextStyle)
   bus.on('scroll-to-header', scrollToHeader)
   bus.on('scroll-to-anchor-element', scrollToAnchorElement)
   bus.on('screenshot-captured', handleScreenShot)
@@ -2254,6 +2271,7 @@ onBeforeUnmount(() => {
   bus.off('insertParagraph', handleInsertParagraph)
   bus.off('closeOut', handleCloseOut)
   bus.off('checklistColumns', handleChecklistColumns)
+  bus.off('textStyle', handleTextStyle)
   editor.value?.domNode.removeEventListener('contextmenu', onEditorContextMenu, true)
   bus.off('scroll-to-header', scrollToHeader)
   bus.off('scroll-to-anchor-element', scrollToAnchorElement)
@@ -2282,6 +2300,7 @@ onBeforeUnmount(() => {
       editor.value.flush()
       engineHistoryByTab.set(loadedTabId, editor.value.getHistory())
     }
+    detachTextStyleGuard?.()
     editor.value.destroy()
     editor.value = null
   }

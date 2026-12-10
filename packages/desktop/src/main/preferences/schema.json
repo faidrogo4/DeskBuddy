@@ -367,6 +367,35 @@
     "type": "object",
     "default": {}
   },
+  "textStyles": {
+    "description": "Editor--Named text styles applied with a shortcut or the right-click menu.--internal",
+    "type": "array",
+    "maxItems": 9,
+    "items": {
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+        "name": { "type": "string" },
+        "color": { "type": ["string", "null"] },
+        "bold": { "type": "boolean" },
+        "italic": { "type": "boolean" },
+        "underline": { "type": "boolean" },
+        "size": { "enum": ["small", "normal", "large", "larger"] }
+      },
+      "required": ["id", "name", "color", "bold", "italic", "underline", "size"]
+    },
+    "default": [
+      {
+        "id": "notification-green",
+        "name": "Notification green",
+        "color": "#2e9d4f",
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "size": "normal"
+      }
+    ]
+  },
   "animateThemeBackground": {
     "description": "Theme--Animate the background of animated themes.",
     "type": "boolean",

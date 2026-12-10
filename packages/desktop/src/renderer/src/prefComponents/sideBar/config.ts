@@ -6,7 +6,8 @@ import {
   Picture as ImageIcon,
   Reading as SpellIcon,
   Operation as KeyBindingIcon,
-  Avatar as DeskBuddyIcon
+  Avatar as DeskBuddyIcon,
+  EditPen as TextStylesIcon
 } from '@element-plus/icons-vue'
 
 import preferences from '../../../../main/preferences/schema.json'
@@ -102,6 +103,12 @@ export const getCategory = (): PrefCategory[] => [
     label: 'image',
     icon: ImageIcon,
     path: '/preference/image'
+  },
+  {
+    name: t('preferences.categories.textStyles'),
+    label: 'text-styles',
+    icon: TextStylesIcon,
+    path: '/preference/text-styles'
   },
   {
     name: t('preferences.categories.keybindings'),

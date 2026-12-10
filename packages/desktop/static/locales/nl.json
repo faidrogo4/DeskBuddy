@@ -137,7 +137,12 @@
       "inlineCode": "Inline code",
       "inlineMath": "Inline wiskunde",
       "hyperlink": "Hyperlink",
-      "clearFormat": "Opmaak wissen"
+      "clearFormat": "Opmaak wissen",
+      "textStyle": "Tekststijl",
+      "untitledTextStyle": "Naamloze stijl",
+      "noTextStyles": "Nog geen tekststijlen",
+      "removeTextStyle": "Tekststijl verwijderen",
+      "editTextStyles": "Tekststijlen bewerken..."
     },
     "theme": {
       "theme": "&Thema",
@@ -518,7 +523,8 @@
       "theme": "Thema",
       "image": "Afbeelding",
       "keybindings": "Sneltoetsen",
-      "buddy": "Desk Buddy"
+      "buddy": "Desk Buddy",
+      "textStyles": "Tekststijlen"
     },
     "general": {
       "title": "Algemeen",
@@ -883,6 +889,36 @@
       "soundsNotes": "Korte piepjes als je de buddy aanklikt, kietelt of aait. Uit zichzelf maakt hij nooit geluid.",
       "commentary": "Reageren op wat je doet",
       "commentaryNotes": "Buddy wijst dingen aan en reageert als je van bestand wisselt of iets afvinkt."
+    },
+    "textStyles": {
+      "title": "Tekststijlen",
+      "intro": "Geef een uiterlijk een naam, zoals een groene, vette \"Melding groen\", en pas het toe met de sneltoets of via Tekststijl in het rechtsklikmenu van de editor. Gebruik de sneltoets nog eens om terug te gaan naar gewone tekst. Zonder selectie krijgt wat je daarna typt de stijl.",
+      "untitled": "Naamloze stijl",
+      "changeShortcut": "Sneltoets wijzigen",
+      "noShortcut": "Geen sneltoets",
+      "moveUp": "Omhoog",
+      "moveDown": "Omlaag",
+      "delete": "Stijl verwijderen",
+      "name": "Naam",
+      "color": "Kleur",
+      "themeColor": "Thema",
+      "customColor": "Eigen kleur",
+      "look": "Opmaak",
+      "bold": "Vet",
+      "italic": "Cursief",
+      "underline": "Onderstreept",
+      "size": "Grootte",
+      "sizes": {
+        "small": "Klein",
+        "normal": "Normaal",
+        "large": "Groot",
+        "larger": "Groter"
+      },
+      "empty": "Nog geen stijlen. Geef hieronder een naam op om er een te maken.",
+      "newNamePlaceholder": "Naam van een nieuwe stijl, bijv. Melding groen",
+      "add": "Stijl toevoegen",
+      "limit": "Je kunt tot {max} stijlen hebben.",
+      "notes": "Opgemaakte tekst wordt in de Markdown opgeslagen als <span class=\"textstyle-…\">, dus andere apps tonen hem als gewone tekst. Verplaats je een stijl omhoog of omlaag, dan krijgt hij de sneltoets van die plek. Een stijl hernoemen of aanpassen werkt door in alle tekst die er al mee is gemarkeerd; verwijder je een stijl, dan wordt die tekst gewoon."
     }
   },
   "about": {
@@ -976,7 +1012,8 @@
       "strike": "Doorgestreept",
       "hyperlink": "Hyperlink",
       "image": "Afbeelding",
-      "clearFormat": "Opmaak wissen"
+      "clearFormat": "Opmaak wissen",
+      "textStyle": "Tekststijl {n} toepassen"
     },
     "window": {
       "minimize": "Minimaliseren",

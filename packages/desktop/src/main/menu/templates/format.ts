@@ -2,8 +2,11 @@ import { type BrowserWindow, type MenuItemConstructorOptions } from 'electron'
 import * as actions from '../actions/format'
 import { t } from '../../i18n'
 import type Keybindings from '../../keyboard/shortcutHandler'
+import type Preference from '../../preferences'
+import { readTextStyles } from 'common/textStyles'
 
-export default function(keybindings: Keybindings): MenuItemConstructorOptions {
+export default function(keybindings: Keybindings, preferences: Preference): MenuItemConstructorOptions {
+  const textStyles = readTextStyles(preferences.getItem('textStyles'))
   return {
     id: 'formatMenuItem',
     label: t('menu.format.format'),
@@ -115,6 +118,14 @@ export default function(keybindings: Keybindings): MenuItemConstructorOptions {
         click(_menuItem, focusedWindow) {
           actions.image(focusedWindow as BrowserWindow | undefined)
         }
+      },
+      {
+        type: 'separator'
+      },
+      {
+        id: 'textStyleMenuItem',
+        label: t('menu.format.textStyle'),
+        submenu: actions.getTextStyleMenuItems(textStyles, (id) => keybindings.getAccelerator(id))
       },
       {
         type: 'separator'

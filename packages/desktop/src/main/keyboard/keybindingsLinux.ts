@@ -85,6 +85,18 @@ const keybindings: Map<string, string> = new Map([
   ['format.hyperlink', 'Ctrl+L'],
   ['format.image', 'Ctrl+Shift+I'],
   ['format.clear-format', 'Ctrl+Shift+R'],
+  // Named text styles, in the order the user lists them in Preferences.
+  // Alt+digit is free of the Ubuntu system shortcuts noted above; Ctrl+Shift+digit is
+  // not usable because the shortcut matcher sees the shifted character (`!`, not `1`).
+  ['format.text-style-1', 'Alt+1'],
+  ['format.text-style-2', 'Alt+2'],
+  ['format.text-style-3', 'Alt+3'],
+  ['format.text-style-4', 'Alt+4'],
+  ['format.text-style-5', 'Alt+5'],
+  ['format.text-style-6', 'Alt+6'],
+  ['format.text-style-7', 'Alt+7'],
+  ['format.text-style-8', 'Alt+8'],
+  ['format.text-style-9', 'Alt+9'],
 
   // Window menu
   ['window.minimize', 'Ctrl+M'],

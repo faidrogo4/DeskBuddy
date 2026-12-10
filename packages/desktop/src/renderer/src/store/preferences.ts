@@ -3,6 +3,7 @@ import bus from '../bus'
 import { setLanguage } from '../i18n'
 import type { ThemeCustomizations } from '../util/themeCustomization'
 import type { AutoSaveSchedule, AutoSaveSchedules } from '../util/autoSaveSchedule'
+import type { TextStyle } from 'common/textStyles'
 
 // Finite-value unions where the runtime currently constrains the field.
 // We keep these as plain strings everywhere else to avoid forcing prematurely
@@ -100,6 +101,7 @@ export interface PreferencesState {
   darkModeTheme: string
   customCss: string
   themeCustomizations: ThemeCustomizations
+  textStyles: TextStyle[]
   animateThemeBackground: boolean
 
   // ----- Desk buddy -----
@@ -239,6 +241,7 @@ export const usePreferencesStore = defineStore('preferences', {
     darkModeTheme: 'dark',
     customCss: '',
     themeCustomizations: {},
+    textStyles: [],
     animateThemeBackground: true,
 
     deskBuddyVisible: true,

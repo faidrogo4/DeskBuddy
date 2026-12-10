@@ -15,6 +15,8 @@ import spellcheckMenuBuilder, { buildMisspelledWordItems } from './spellcheck'
 import { getDeskBuddyMenuItem, type DeskBuddyMenuState } from './deskBuddy'
 import { getChecklistColumnMenuItems, getCloseOutMenuItems } from './checklist'
 import type { ChecklistMenuContext } from '@shared/types/ipc'
+import type { TextStyle } from 'common/textStyles'
+import { getTextStyleMenuItems } from '../../menu/actions/format'
 import { t } from '../../i18n'
 import { isOsx } from '../../config'
 
@@ -47,6 +49,12 @@ type ContextMenuEvent = {
   readonly defaultPrevented?: boolean
 }
 
+/** The user's named text styles and the shortcut each is bound to. */
+export interface TextStyleMenuState {
+  styles: readonly TextStyle[]
+  acceleratorFor: (commandId: string) => string | null
+}
+
 // Dynamically fetch menu items to ensure correct translation
 const getContextItems = (): MenuItemConstructorOptions[] => [
   getInsertBefore(),
@@ -73,7 +81,8 @@ export const showEditorContextMenu = (
   params: ContextMenuParams,
   isSpellcheckerEnabled: boolean,
   deskBuddy?: DeskBuddyMenuState,
-  checklist?: ChecklistMenuContext | null
+  checklist?: ChecklistMenuContext | null,
+  textStyles?: TextStyleMenuState
 ): void => {
   const {
     isEditable,
@@ -129,6 +138,16 @@ export const showEditorContextMenu = (
       }
       menu.append(new MenuItem(item))
     })
+    if (textStyles) {
+      menu.append(new MenuItem(SEPARATOR))
+      menu.append(
+        new MenuItem({
+          id: 'textStyleContextMenuItem',
+          label: t('menu.format.textStyle'),
+          submenu: getTextStyleMenuItems(textStyles.styles, textStyles.acceleratorFor)
+        })
+      )
+    }
     const checklistItems = [
       ...getChecklistColumnMenuItems(checklist ?? null),
       ...getCloseOutMenuItems(checklist ?? null)
