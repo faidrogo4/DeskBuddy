@@ -1125,8 +1125,7 @@
       "failed": "Impresión fallida"
     },
     "sourceCode": {
-      "cursorNullComment": "Comentario de cursor nulo",
-      "imageStructureDeletedComment": "Comentario de estructura de imagen eliminada"
+      "cursorNullComment": "Comentario de cursor nulo"
     },
     "spellcheck": {
       "disabledError": "Error al deshabilitar el corrector ortográfico",

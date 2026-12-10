@@ -1116,8 +1116,7 @@
       "notificationNotFound": "未找到通知"
     },
     "sourceCode": {
-      "cursorNullComment": "光标位置无注释",
-      "imageStructureDeletedComment": "图片结构注释已删除"
+      "cursorNullComment": "光标位置无注释"
     },
     "export": {
       "error": "导出错误",

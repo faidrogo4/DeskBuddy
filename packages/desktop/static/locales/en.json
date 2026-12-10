@@ -1125,8 +1125,7 @@
       "failed": "Print failed"
     },
     "sourceCode": {
-      "cursorNullComment": "Cursor null comment",
-      "imageStructureDeletedComment": "Image structure deleted comment"
+      "cursorNullComment": "Cursor null comment"
     },
     "spellcheck": {
       "disabledError": "Spellcheck disabled error",

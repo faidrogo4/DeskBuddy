@@ -1125,8 +1125,7 @@
       "failed": "Не удалось выполнить печать"
     },
     "sourceCode": {
-      "cursorNullComment": "Комментарий о нулевом курсоре",
-      "imageStructureDeletedComment": "Комментарий об удалённой структуре изображения"
+      "cursorNullComment": "Комментарий о нулевом курсоре"
     },
     "spellcheck": {
       "disabledError": "Ошибка: проверка орфографии отключена",

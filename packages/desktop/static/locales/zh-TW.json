@@ -1125,8 +1125,7 @@
       "failed": "列印失敗"
     },
     "sourceCode": {
-      "cursorNullComment": "游標空值註解",
-      "imageStructureDeletedComment": "圖片結構已刪除註解"
+      "cursorNullComment": "游標空值註解"
     },
     "spellcheck": {
       "disabledError": "拼字檢查停用錯誤",

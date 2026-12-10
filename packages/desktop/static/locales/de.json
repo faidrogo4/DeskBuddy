@@ -1125,8 +1125,7 @@
       "failed": "Drucken fehlgeschlagen"
     },
     "sourceCode": {
-      "cursorNullComment": "Cursor-Null-Kommentar",
-      "imageStructureDeletedComment": "Bildstruktur-gelöscht-Kommentar"
+      "cursorNullComment": "Cursor-Null-Kommentar"
     },
     "spellcheck": {
       "disabledError": "Fehler beim Deaktivieren der Rechtschreibprüfung",

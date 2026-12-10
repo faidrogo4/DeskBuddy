@@ -1,11 +1,13 @@
 import type Content from '../block/base/content';
 import type Format from '../block/base/format';
+import type { Muya } from '../muya';
 import type { Nullable } from '../types';
 import type Clipboard from './index';
 import { CLASS_NAMES } from '../config';
 import { SelectionType } from '../selection/types';
 import { getUniqueId } from '../utils';
 import { encodeImageSrc, getImageInfo } from '../utils/image';
+import { findLoadingImage } from '../utils/loadingImage';
 import { readFileAsDataURL, resolveClipboardImagePath } from '../utils/paste';
 
 /**
@@ -39,30 +41,53 @@ function insertImageText(anchorBlock: Content, src: string, alt = ''): string {
     return imageText;
 }
 
+// The block holding placeholder `id` once `imageAction` settles. The block it
+// was inserted into is only a fallback for when nothing is rendered to search
+// (headless use); once a document rebuild has detached that block's DOM, the
+// placeholder is gone from the live document.
+function placeholderBlock(
+    muya: Muya,
+    id: string,
+    anchorBlock: Content,
+): Content | null {
+    const live = findLoadingImage(muya.domNode, id);
+    if (live)
+        return live.block;
+
+    return anchorBlock.domNode?.isConnected === false ? null : anchorBlock;
+}
+
 /**
  * Replace the `loading-<id>` placeholder image previously inserted by
  * {@link insertImageText} with the final `![](src)`, once `imageAction`
- * resolved. The cursor is seated right after the swapped image.
+ * resolved. The cursor is seated right after the swapped image. Returns the
+ * block now holding the image and the image's offset in it, or `null` when the
+ * placeholder is no longer in the document.
  */
 function replacePlaceholderImage(
+    muya: Muya,
     anchorBlock: Content,
+    id: string,
     placeholderText: string,
     src: string,
-): void {
-    const index = anchorBlock.text.indexOf(placeholderText);
-    if (index === -1)
-        return;
+): { block: Content; index: number } | null {
+    const block = placeholderBlock(muya, id, anchorBlock);
+    const index = block ? block.text.indexOf(placeholderText) : -1;
+    if (!block || index === -1)
+        return null;
 
     const escapedSrc = encodeImageSrc(src);
     const imageText = `![](${escapedSrc})`;
 
-    anchorBlock.text
-        = anchorBlock.text.substring(0, index)
+    block.text
+        = block.text.substring(0, index)
             + imageText
-            + anchorBlock.text.substring(index + placeholderText.length);
+            + block.text.substring(index + placeholderText.length);
 
     const offset = index + imageText.length;
-    anchorBlock.setCursor(offset, offset, true);
+    block.setCursor(offset, offset, true);
+
+    return { block, index };
 }
 
 /**
@@ -96,11 +121,11 @@ async function insertImageSrc(
     const placeholderText = insertImageText(anchorBlock, src, id);
 
     let finalSrc = src;
-    const resolved = await imageAction({ src, alt: '', title: '' });
+    const resolved = await imageAction({ src, alt: '', title: '', id });
     if (resolved)
         finalSrc = resolved;
 
-    replacePlaceholderImage(anchorBlock, placeholderText, finalSrc);
+    replacePlaceholderImage(clipboard.muya, anchorBlock, id, placeholderText, finalSrc);
 }
 
 // Resolve a pasted image to an `src`: a clipboard FILE path (via the
@@ -293,12 +318,15 @@ async function replaceImageAt(
     const placeholderText = spliceImageText(block, range, src, id);
 
     let finalSrc = src;
-    const resolved = await imageAction({ src, alt: '', title: '' });
+    const resolved = await imageAction({ src, alt: '', title: '', id });
     if (resolved)
         finalSrc = resolved;
 
-    replacePlaceholderImage(block, placeholderText, finalSrc);
-    reselectImageAt(clipboard, block, range.start);
+    const swapped = replacePlaceholderImage(clipboard.muya, block, id, placeholderText, finalSrc);
+    // Both candidates are format blocks: `block` itself or the live block
+    // holding the placeholder, and images only render in format blocks.
+    if (swapped)
+        reselectImageAt(clipboard, swapped.block as Format, swapped.index);
 }
 
 /**

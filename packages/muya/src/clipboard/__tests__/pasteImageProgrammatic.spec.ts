@@ -63,6 +63,7 @@ describe('clipboard.pasteImage — programmatic image insert (screenshot)', () =
             src: '/abs/2026-screenshot.png',
             alt: '',
             title: '',
+            id: expect.stringMatching(/^loading-/),
         });
         expect(anchorBlock.text).toBe('![](assets/shot.png)');
     });

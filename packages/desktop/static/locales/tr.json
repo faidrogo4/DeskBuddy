@@ -1125,8 +1125,7 @@
       "failed": "Yazdırma başarısız"
     },
     "sourceCode": {
-      "cursorNullComment": "İmleç boş yorumu",
-      "imageStructureDeletedComment": "Görsel yapısı silindi yorumu"
+      "cursorNullComment": "İmleç boş yorumu"
     },
     "spellcheck": {
       "disabledError": "Yazım denetimi devre dışı hatası",
