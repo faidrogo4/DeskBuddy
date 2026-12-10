@@ -142,11 +142,14 @@ describe('attachDragDropImageHandlers — local image FILE', () => {
         expect(createdBlocks[0].text).toMatch(/^!\[loading-[^\]]+\]\(\/abs\/shot\.png\)$/);
         // clientY in the top half → inserted above the anchor.
         expect(createdBlocks[0].insertedBefore).toBe(true);
-        // imageAction persisted the file per the embedder preference.
+        // imageAction persisted the file per the embedder preference, and was
+        // told which placeholder stands in for it.
+        const loadingId = createdBlocks[0].text.match(/^!\[([^\]]+)\]/)?.[1];
         expect(imageAction).toHaveBeenCalledWith({
             src: '/abs/shot.png',
             alt: 'shot.png',
             title: '',
+            id: loadingId,
         });
     });
 
@@ -194,6 +197,7 @@ describe('attachDragDropImageHandlers — local image FILE', () => {
             src: '/abs/My Photos (2024)/shot.png',
             alt: 'shot.png',
             title: '',
+            id: expect.stringMatching(/^loading-/),
         });
     });
 

@@ -38,6 +38,6 @@ export type { IWordAssistOptions } from './ui/wordAssist';
 export { renderDiagramForExport } from './utils/diagram/render';
 export type { IExportRenderOptions } from './utils/diagram/render';
 export type { IImageInfo } from './utils/image';
-export { getImageInfo } from './utils/image';
+export { encodeImageSrc, getImageInfo } from './utils/image';
 export { escapeHTML, sanitize, unescapeHTML, wordCount } from './utils/index';
 export { generateGithubSlug } from './utils/slug';

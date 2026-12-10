@@ -1053,12 +1053,15 @@ const imageAction = async (
   return destImagePath
 }
 
-// Adapt the engine's `imageAction` contract (`{ src, alt, title }`) to the
-// desktop's `imageAction(image, id, alt)`. The engine handles a single inline
-// image edit (no `id` round-trip / source-mode bus event), so we pass `null`
-// for `id`.
-const muyaImageAction = (state: { src: string; alt?: string; title?: string }): Promise<string> =>
-  imageAction(state.src, null, state.alt ?? '')
+// Adapt the engine's `imageAction` contract (`{ src, alt, title, id }`) to the
+// desktop's `imageAction(image, id, alt)`. `id` names the placeholder image the
+// engine shows meanwhile, which source mode swaps if it is up when this ends.
+const muyaImageAction = (state: {
+  src: string
+  alt?: string
+  title?: string
+  id?: string
+}): Promise<string> => imageAction(state.src, state.id ?? null, state.alt ?? '')
 
 const imagePathPicker = () => {
   return editorStore.ASK_FOR_IMAGE_PATH()

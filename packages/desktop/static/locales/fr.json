@@ -1125,8 +1125,7 @@
       "failed": "Échec de l'impression"
     },
     "sourceCode": {
-      "cursorNullComment": "Commentaire de curseur nul",
-      "imageStructureDeletedComment": "Commentaire de structure d'image supprimée"
+      "cursorNullComment": "Commentaire de curseur nul"
     },
     "spellcheck": {
       "disabledError": "Erreur de désactivation de la vérification orthographique",

@@ -1125,8 +1125,7 @@
       "failed": "인쇄 실패"
     },
     "sourceCode": {
-      "cursorNullComment": "커서 null 주석",
-      "imageStructureDeletedComment": "이미지 구조 삭제 주석"
+      "cursorNullComment": "커서 null 주석"
     },
     "spellcheck": {
       "disabledError": "맞춤법 검사 비활성화 오류",

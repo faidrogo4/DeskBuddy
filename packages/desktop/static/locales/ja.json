@@ -1125,8 +1125,7 @@
       "failed": "印刷に失敗しました"
     },
     "sourceCode": {
-      "cursorNullComment": "カーソル null コメント",
-      "imageStructureDeletedComment": "画像構造削除コメント"
+      "cursorNullComment": "カーソル null コメント"
     },
     "spellcheck": {
       "disabledError": "スペルチェックの無効化エラー",

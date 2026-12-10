@@ -1125,8 +1125,7 @@
       "failed": "Afdrukken mislukt"
     },
     "sourceCode": {
-      "cursorNullComment": "Cursor null opmerking",
-      "imageStructureDeletedComment": "Afbeeldingsstructuur verwijderd opmerking"
+      "cursorNullComment": "Cursor null opmerking"
     },
     "spellcheck": {
       "disabledError": "Spellingcontrole uitgeschakeld fout",
