@@ -272,6 +272,17 @@ test.describe('Named text styles', () => {
   test('IME composition across paragraphs keeps tags paired', async() => {
     await selectAcrossParagraphs(IN_THERE)
     const cdp = await page.context().newCDPSession(page)
+    // A real IME sends a `Process` keydown (keyCode 229) before composing, and
+    // that is where the cross-block cut happens. `imeSetComposition` alone
+    // skips it, and cutting inside `compositionstart` instead can strand the
+    // composed text in a replaced node (seen once on CI).
+    await cdp.send('Input.dispatchKeyEvent', {
+      type: 'rawKeyDown',
+      key: 'Process',
+      code: 'KeyI',
+      windowsVirtualKeyCode: 229,
+      nativeVirtualKeyCode: 229
+    })
     await cdp.send('Input.imeSetComposition', { text: 'い', selectionStart: 1, selectionEnd: 1 })
     await cdp.send('Input.insertText', { text: 'Z' })
     await expect.poll(() => markdown(page, app)).toBe('First {g}plumb{/}Zere\n')
