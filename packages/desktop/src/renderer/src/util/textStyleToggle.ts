@@ -330,6 +330,21 @@ export const replaceStyledRange = (raw: string, start: number, end: number, inse
 }
 
 /**
+ * The Markdown for `[start, end)` of `raw` taken on its own: the selected text
+ * with the styles it has, each in a whole span, so a copy that starts or ends
+ * inside a span doesn't carry half of it.
+ */
+export const styledSlice = (raw: string, start: number, end: number): string => {
+  const segments = parse(raw)
+  const spots = layout(segments)
+  const [lo, hi] = start <= end ? [start, end] : [end, start]
+  const from = contentOffset(segments, place(segments, spots, lo))
+  const to = contentOffset(segments, place(segments, spots, hi))
+  const { content, styles } = toChars(segments)
+  return serialize(fromChars(content.slice(from, to), styles.slice(from, to)))
+}
+
+/**
  * Close the style span the caret is in at the caret and reopen it after, so a
  * paragraph break there leaves a whole span on each side. Null outside a span.
  */

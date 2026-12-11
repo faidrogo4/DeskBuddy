@@ -5,6 +5,7 @@ import {
   rangeTouchesTag,
   replaceStyledRange,
   splitStyleAt,
+  styledSlice,
   textStyleAt,
   toggleTextStyle,
   type StyledEdit
@@ -225,5 +226,36 @@ describe('splitStyleAt', () => {
 
   it('is null outside a span', () => {
     expect(split('Call| {g}plumber{/}')).toBeNull()
+  })
+})
+
+describe('styledSlice', () => {
+  const slice = (input: string): string => {
+    const { raw, start, end } = parseMarks(input)
+    return shrink(styledSlice(raw, start, end))
+  }
+
+  it('closes a span the selection ends inside', () => {
+    expect(slice('Call [the {g}plumb]er{/} now')).toBe('the {g}plumb{/}')
+  })
+
+  it('reopens a span the selection starts inside', () => {
+    expect(slice('Call the {g}plumb[er{/} now]')).toBe('{g}er{/} now')
+  })
+
+  it('keeps whole spans and plain text as they are', () => {
+    expect(slice('[Call {g}the{/} {r}plumber{/}]')).toBe('Call {g}the{/} {r}plumber{/}')
+    expect(slice('Call [the] {g}plumber{/}')).toBe('the')
+  })
+
+  it('reads a selection whose ends sit on tags as the text between them', () => {
+    const raw = expand('Call {g}plumber{/} now')
+    const open = raw.indexOf('<span')
+    expect(shrink(styledSlice(raw, open, raw.length))).toBe('{g}plumber{/} now')
+    expect(shrink(styledSlice(raw, raw.length, open))).toBe('{g}plumber{/} now')
+  })
+
+  it('is empty for an empty selection', () => {
+    expect(slice('Call {g}plu|mber{/}')).toBe('')
   })
 })

@@ -131,6 +131,172 @@ test.describe('Named text styles', () => {
     await expect.poll(() => markdown(page, app)).toBe('Call the {g}plumbY{/}\n')
   })
 
+  // Selects `er</span> now` in LINE: from inside the span to the end of the line.
+  const selectSpanTail = async(): Promise<void> => {
+    await setSourceMarkdown(page, app, LINE)
+    await caretAtEnd(page)
+    await press(page, 'Shift+ArrowLeft', ' now'.length + 1 + 'er'.length)
+  }
+
+  // Selects `Call the <span …>pl`: from plain text into the span.
+  const selectSpanHead = async(): Promise<void> => {
+    await setSourceMarkdown(page, app, LINE)
+    await caretAtEnd(page)
+    await press(page, 'ArrowLeft', ' now'.length + 1 + 'umber'.length)
+    await page.keyboard.press('Shift+Home')
+  }
+
+  const webContents = (action: 'cut' | 'paste') =>
+    app.evaluate(({ BrowserWindow }, name) => {
+      BrowserWindow.getAllWindows()[0].webContents[name]()
+    }, action)
+
+  test('cutting a selection that cuts a span keeps its tags paired', async() => {
+    await selectSpanTail()
+    await webContents('cut')
+    await expect.poll(() => markdown(page, app)).toBe('Call the {g}plumb{/}\n')
+    // The clipboard gets the cut text with its style, in a whole span.
+    expect(await app.evaluate(({ clipboard }) => clipboard.readText())).toBe(`${SPAN}er</span> now`)
+  })
+
+  test('cutting from plain text into a span keeps its tags paired', async() => {
+    await selectSpanHead()
+    await webContents('cut')
+    await expect.poll(() => markdown(page, app)).toBe('{g}umber{/} now\n')
+    expect(await app.evaluate(({ clipboard }) => clipboard.readText())).toBe(`Call the ${SPAN}pl</span>`)
+  })
+
+  test('copying part of a span copies it as a whole span', async() => {
+    await selectSpanHead()
+    await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].webContents.copy())
+    await expect
+      .poll(() => app.evaluate(({ clipboard }) => clipboard.readText()))
+      .toBe(`Call the ${SPAN}pl</span>`)
+    expect(await markdown(page, app)).toBe('Call the {g}plumber{/} now\n')
+  })
+
+  test('pasting over a selection that cuts a span keeps its tags paired', async() => {
+    await selectSpanTail()
+    await app.evaluate(({ clipboard }) => clipboard.writeText('ing'))
+    await webContents('paste')
+    await expect.poll(() => markdown(page, app)).toBe('Call the {g}plumbing{/}\n')
+  })
+
+  test('pasting several lines inside a span leaves a whole span on each line', async() => {
+    await selectSpanTail()
+    await app.evaluate(({ clipboard }) => clipboard.writeText('ing\n\nthe sink'))
+    await webContents('paste')
+    await expect.poll(() => markdown(page, app)).not.toBe(LINE.replaceAll(SPAN, '{g}').replaceAll('</span>', '{/}'))
+    const result = await markdown(page, app)
+    for (const paragraph of result.trim().split(/\n\n+/)) {
+      expect(paragraph.split('{g}').length, paragraph).toBe(paragraph.split('{/}').length)
+    }
+    expect(result.replaceAll('{g}', '').replaceAll('{/}', '')).toBe('Call the plumbing\n\nthe sink\n')
+  })
+
+  test('IME composition over a selection that cuts a span keeps its tags paired', async() => {
+    await selectSpanTail()
+    const cdp = await page.context().newCDPSession(page)
+    await cdp.send('Input.imeSetComposition', { text: 'い', selectionStart: 1, selectionEnd: 1 })
+    await cdp.send('Input.imeSetComposition', { text: 'いん', selectionStart: 2, selectionEnd: 2 })
+    await cdp.send('Input.insertText', { text: 'ing' })
+    await expect.poll(() => markdown(page, app)).toBe('Call the {g}plumbing{/}\n')
+  })
+
+  const TWO_LINES = `First ${SPAN}plumber</span> here\n\nSecond ${SPAN}sink</span> there\n`
+
+  // Selects from inside `plumber` (after `plumb`) to `to` raw characters into
+  // the second paragraph, through the editor so both paragraphs are tracked.
+  const selectAcrossParagraphs = async(to: number): Promise<void> => {
+    await setSourceMarkdown(page, app, TWO_LINES)
+    await caretAtEnd(page)
+    await page.evaluate(
+      ({ from, to }) => {
+        type Block = {
+          muya: { setCursor(cursor: object): void }
+        }
+        const [first, second] = [...document.querySelectorAll('span.mu-paragraph-content')].map(
+          (el) => (el as unknown as { __MUYA_BLOCK__: Block }).__MUYA_BLOCK__
+        )
+        first.muya.setCursor({
+          anchor: { offset: from },
+          focus: { offset: to },
+          anchorBlock: first,
+          focusBlock: second
+        })
+      },
+      { from: 'First '.length + SPAN.length + 'plumb'.length, to }
+    )
+  }
+  // Inside `sink`, after `si`; and in the plain text after the span.
+  const INSIDE_SINK = 'Second '.length + SPAN.length + 'si'.length
+  const IN_THERE = 'Second '.length + SPAN.length + 'sink</span> th'.length
+
+  test('cutting across paragraphs from inside a span keeps its tags paired', async() => {
+    await selectAcrossParagraphs(IN_THERE)
+    await webContents('cut')
+    await expect.poll(() => markdown(page, app)).toBe('First {g}plumb{/}ere\n')
+    expect(await app.evaluate(({ clipboard }) => clipboard.readText())).toBe(
+      `${SPAN}er</span> here\n\nSecond ${SPAN}sink</span> th\n`
+    )
+  })
+
+  test('pasting across paragraphs from one span into another keeps both whole', async() => {
+    await selectAcrossParagraphs(INSIDE_SINK)
+    await app.evaluate(({ clipboard }) => clipboard.writeText('XY'))
+    await webContents('paste')
+    // The paste lands between the two halves, unstyled, rather than inside either.
+    await expect.poll(() => markdown(page, app)).toBe('First {g}plumb{/}XY{g}nk{/} there\n')
+  })
+
+  test('typing and Backspace across paragraphs keep tags paired', async() => {
+    await selectAcrossParagraphs(IN_THERE)
+    await page.keyboard.type('Z')
+    await expect.poll(() => markdown(page, app)).toBe('First {g}plumb{/}Zere\n')
+
+    await selectAcrossParagraphs(IN_THERE)
+    await page.keyboard.press('Backspace')
+    await expect.poll(() => markdown(page, app)).toBe('First {g}plumb{/}ere\n')
+
+    await selectAcrossParagraphs(INSIDE_SINK)
+    await page.keyboard.press('Delete')
+    await expect.poll(() => markdown(page, app)).toBe('First {g}plumb{/}{g}nk{/} there\n')
+  })
+
+  test('Enter across paragraphs leaves whole spans on both lines', async() => {
+    await selectAcrossParagraphs(INSIDE_SINK)
+    await page.keyboard.press('Enter')
+    await expect.poll(() => markdown(page, app)).toBe('First {g}plumb{/}\n\n{g}nk{/} there\n')
+  })
+
+  test('IME composition across paragraphs keeps tags paired', async() => {
+    await selectAcrossParagraphs(IN_THERE)
+    const cdp = await page.context().newCDPSession(page)
+    // A real IME sends a `Process` keydown (keyCode 229) before composing, and
+    // that is where the cross-block cut happens. `imeSetComposition` alone
+    // skips it, and cutting inside `compositionstart` instead can strand the
+    // composed text in a replaced node (seen once on CI).
+    await cdp.send('Input.dispatchKeyEvent', {
+      type: 'rawKeyDown',
+      key: 'Process',
+      code: 'KeyI',
+      windowsVirtualKeyCode: 229,
+      nativeVirtualKeyCode: 229
+    })
+    await cdp.send('Input.imeSetComposition', { text: 'い', selectionStart: 1, selectionEnd: 1 })
+    await cdp.send('Input.insertText', { text: 'Z' })
+    await expect.poll(() => markdown(page, app)).toBe('First {g}plumb{/}Zere\n')
+  })
+
+  test('copying across paragraphs copies whole spans', async() => {
+    await selectAcrossParagraphs(INSIDE_SINK)
+    await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].webContents.copy())
+    await expect
+      .poll(() => app.evaluate(({ clipboard }) => clipboard.readText()))
+      .toBe(`${SPAN}er</span> here\n\nSecond ${SPAN}si</span>\n`)
+    expect(await markdown(page, app)).toBe(TWO_LINES.replaceAll(SPAN, '{g}').replaceAll('</span>', '{/}'))
+  })
+
   test('in source mode the shortcut wraps the selected Markdown', async() => {
     await setSourceMarkdown(page, app, 'Call the plumber\n')
     await enterSourceMode(page, app)
