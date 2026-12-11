@@ -5,7 +5,11 @@ import path from 'path'
 import log from 'electron-log'
 import { electronLocalshortcut, isValidElectronAccelerator } from '@hfelix/electron-localshortcut'
 import { isFile2 } from 'common/filesystem'
-import { isEqualAccelerator } from 'common/keybinding'
+import {
+  isEqualAccelerator,
+  shiftedDigitKeyFromAccelerator,
+  shiftedDigitKeyFromInput
+} from 'common/keybinding'
 import { isLinux, isOsx } from '../config'
 import { getKeyboardInfo, keyboardLayoutMonitor, type KeyboardInfo } from '../keyboard'
 import keybindingsDarwin from './keybindingsDarwin'
@@ -16,11 +20,20 @@ import type { AppEnvironment } from '../app/env'
 
 type ShortcutCallback = (win: BrowserWindow) => void
 
+interface ShiftedDigitState {
+  callbacks: Map<string, () => void>
+  // Set while the current keystroke was handled as a Shift+digit shortcut, so the
+  // library's character-based match (e.g. `Ctrl+=` for Shift+0 on a German
+  // layout) doesn't fire a second command for the same keystroke.
+  handledCurrentKey: boolean
+}
+
 class Keybindings {
   configPath: string
   commandManager: CommandManager
   userKeybindings: Map<string, string>
   keys: Map<string, string>
+  private shiftedDigits = new WeakMap<BrowserWindow, ShiftedDigitState>()
 
   /**
    * @param commandManager The command manager instance.
@@ -66,14 +79,59 @@ class Keybindings {
     // This makes it possible to receive key down events before Chromium/Electron and we
     // can handle reserved Chromium shortcuts. Afterwards prevent the default action of
     // the event so the native menu is not triggered.
+    const digitKey = shiftedDigitKeyFromAccelerator(accelerator)
+    if (digitKey) {
+      this._shiftedDigitState(win).callbacks.set(digitKey, () => callback(win))
+      return
+    }
     electronLocalshortcut.register(win, accelerator, () => {
-      callback(win)
+      if (!this.shiftedDigits.get(win)?.handledCurrentKey) {
+        callback(win)
+      }
       return true // prevent default action
     })
   }
 
   unregisterAccelerator(win: BrowserWindow, accelerator: string): void {
+    const digitKey = shiftedDigitKeyFromAccelerator(accelerator)
+    if (digitKey) {
+      this.shiftedDigits.get(win)?.callbacks.delete(digitKey)
+      return
+    }
     electronLocalshortcut.unregister(win, accelerator)
+  }
+
+  /**
+   * The shortcut library matches on the character a key produces, which for
+   * Shift+digit is a symbol, so these shortcuts are matched on the physical
+   * key here instead. The listener is prepended so it runs before the
+   * library's own `before-input-event` listener on the same keystroke.
+   */
+  private _shiftedDigitState(win: BrowserWindow): ShiftedDigitState {
+    let state = this.shiftedDigits.get(win)
+    if (state) return state
+    const newState: ShiftedDigitState = { callbacks: new Map(), handledCurrentKey: false }
+    win.webContents.prependListener('before-input-event', (event, input) => {
+      if (input.type !== 'keyDown') return
+      newState.handledCurrentKey = false
+      if (input.isComposing) return
+      const key = shiftedDigitKeyFromInput({
+        code: input.code,
+        ctrl: input.control,
+        meta: input.meta,
+        alt: input.alt,
+        shift: input.shift
+      })
+      const callback = key ? newState.callbacks.get(key) : undefined
+      if (callback) {
+        newState.handledCurrentKey = true
+        event.preventDefault()
+        callback()
+      }
+    })
+    state = newState
+    this.shiftedDigits.set(win, state)
+    return state
   }
 
   registerEditorKeyHandlers(win: BrowserWindow): void {

@@ -51,6 +51,7 @@ import {
   getAcceleratorFromKeyboardEvent
 } from '@hfelix/electron-localshortcut'
 import { ref, watch, useTemplateRef, nextTick } from 'vue'
+import { shiftedDigitAcceleratorFromInput } from 'common/keybinding'
 import { useI18n } from 'vue-i18n'
 
 // Shape returned by `getAcceleratorFromKeyboardEvent`. The `@hfelix`
@@ -127,7 +128,17 @@ const handleKeyDown = (event: KeyboardEvent): void => {
     return
   }
 
-  const keybinding = getAcceleratorFromKeyboardEvent(event) as AcceleratorResult
+  // Record Ctrl+Shift+1 as pressed, not as the layout's shifted symbol (`Ctrl+!`).
+  const digitAccelerator = shiftedDigitAcceleratorFromInput({
+    code: event.code,
+    ctrl: event.ctrlKey,
+    meta: event.metaKey,
+    alt: event.altKey,
+    shift: event.shiftKey
+  })
+  const keybinding: AcceleratorResult = digitAccelerator
+    ? { accelerator: digitAccelerator, isValid: true }
+    : (getAcceleratorFromKeyboardEvent(event) as AcceleratorResult)
   currentKeybinding = keybinding
   // Verify whether the given key binding is valid for Electron.
   isKeybindingValid.value = keybinding.isValid && isValidElectronAccelerator(keybinding.accelerator)
