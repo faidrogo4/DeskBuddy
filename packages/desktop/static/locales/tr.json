@@ -863,7 +863,12 @@
         "noWordsAvailable": "Sözcük yok",
         "options": "Seçenekler",
         "title": "Özel Sözlük",
-        "word": "Sözcük"
+        "word": "Sözcük",
+        "addPlaceholder": "Kelime ekle",
+        "add": "Ekle",
+        "singleWordOnly": "Boşluk içermeyen tek bir kelime girin",
+        "wordTooLong": "Bu kelime sözlük için çok uzun",
+        "alreadyAdded": "“{word}” zaten sözlüğünüzde"
       },
       "defaultLanguage": "Varsayılan dil",
       "enableSpellChecking": "Yazım denetimini etkinleştir",
@@ -1129,7 +1134,8 @@
   },
   "spellchecker": {
     "failedToRemoveWord": "Sözcük sözlükten kaldırılamadı",
-    "unexpectedError": "Beklenmeyen yazım denetleyici hatası"
+    "unexpectedError": "Beklenmeyen yazım denetleyici hatası",
+    "failedToAddWord": "Kelime sözlüğe eklenemedi"
   },
   "editor": {
     "export": {

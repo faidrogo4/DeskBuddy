@@ -863,7 +863,12 @@
         "noWordsAvailable": "Нет доступных слов",
         "options": "Параметры",
         "title": "Личный словарь",
-        "word": "Слово"
+        "word": "Слово",
+        "addPlaceholder": "Добавить слово",
+        "add": "Добавить",
+        "singleWordOnly": "Введите одно слово без пробелов",
+        "wordTooLong": "Это слово слишком длинное для словаря",
+        "alreadyAdded": "«{word}» уже есть в вашем словаре"
       },
       "defaultLanguage": "Язык по умолчанию",
       "enableSpellChecking": "Включить проверку орфографии",
@@ -1129,7 +1134,8 @@
   },
   "spellchecker": {
     "failedToRemoveWord": "Не удалось удалить слово из словаря",
-    "unexpectedError": "Непредвиденная ошибка проверки орфографии"
+    "unexpectedError": "Непредвиденная ошибка проверки орфографии",
+    "failedToAddWord": "Не удалось добавить слово в словарь"
   },
   "editor": {
     "export": {

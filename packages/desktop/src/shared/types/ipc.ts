@@ -90,6 +90,7 @@ export interface IpcInvokeChannels {
   'mt::rg::start': { args: [req: unknown]; ret: { searchId: string } }
   'mt::shell::open-external': { args: [url: string]; ret: void }
   'mt::shell::open-path': { args: [fullPath: string]; ret: string }
+  'mt::spellchecker-add-word': { args: [word: string]; ret: boolean }
   'mt::spellchecker-get-available-dictionaries': { args: []; ret: string[] }
   'mt::spellchecker-get-custom-dictionary-words': { args: []; ret: string[] }
   'mt::spellchecker-get-known-words': { args: []; ret: string[] }

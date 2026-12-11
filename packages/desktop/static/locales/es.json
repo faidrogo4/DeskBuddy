@@ -863,7 +863,12 @@
         "noWordsAvailable": "No hay palabras disponibles",
         "options": "Opciones",
         "title": "Diccionario Personalizado",
-        "word": "Palabra"
+        "word": "Palabra",
+        "addPlaceholder": "Añadir una palabra",
+        "add": "Añadir",
+        "singleWordOnly": "Escribe una sola palabra, sin espacios",
+        "wordTooLong": "Esa palabra es demasiado larga para el diccionario",
+        "alreadyAdded": "«{word}» ya está en tu diccionario"
       },
       "defaultLanguage": "Idioma predeterminado",
       "enableSpellChecking": "Habilitar corrección ortográfica",
@@ -1129,7 +1134,8 @@
   },
   "spellchecker": {
     "failedToRemoveWord": "Error al eliminar palabra del diccionario",
-    "unexpectedError": "Error inesperado del corrector ortográfico"
+    "unexpectedError": "Error inesperado del corrector ortográfico",
+    "failedToAddWord": "No se pudo añadir la palabra al diccionario"
   },
   "editor": {
     "export": {

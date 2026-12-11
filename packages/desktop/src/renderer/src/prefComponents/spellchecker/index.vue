@@ -64,6 +64,32 @@
       <div class="description">
         {{ t('preferences.spellchecker.customDictionary.description') }}
       </div>
+      <form
+        class="add-word"
+        @submit.prevent="handleAddWord"
+      >
+        <el-input
+          v-model="newWord"
+          size="small"
+          :placeholder="t('preferences.spellchecker.customDictionary.addPlaceholder')"
+          :aria-label="t('preferences.spellchecker.customDictionary.addPlaceholder')"
+          @input="addWordError = ''"
+        />
+        <el-button
+          size="small"
+          native-type="submit"
+          :disabled="!newWord.trim()"
+        >
+          {{ t('preferences.spellchecker.customDictionary.add') }}
+        </el-button>
+      </form>
+      <div
+        v-if="addWordError"
+        class="add-word-error"
+        role="alert"
+      >
+        {{ addWordError }}
+      </div>
       <el-table
         :data="wordsInCustomDictionary"
         :empty-text="t('preferences.spellchecker.customDictionary.noWordsAvailable')"
@@ -114,6 +140,7 @@ import notice from '@/services/notification'
 import { useI18n } from 'vue-i18n'
 import { Delete } from '@element-plus/icons-vue'
 import type { PrefSelectOption } from '../common/types'
+import { checkDictionaryWord, type DictionaryWordProblem } from 'common/dictionaryWord'
 
 interface CustomDictionaryWord {
   word: string
@@ -123,6 +150,8 @@ const { t } = useI18n()
 const isOsx = checkIsOsx
 const availableDictionaries = ref<PrefSelectOption<string>[]>([])
 const wordsInCustomDictionary = ref<CustomDictionaryWord[]>([])
+const newWord = ref('')
+const addWordError = ref('')
 
 const preferenceStore = usePreferencesStore()
 
@@ -195,6 +224,39 @@ const onSelectChange = (type: keyof PreferencesState, value: unknown): void => {
 // bool component requires `onChange` to be present.
 const noop = (): void => {}
 
+const ADD_WORD_PROBLEM_KEYS: Record<Exclude<DictionaryWordProblem, 'empty'>, string> = {
+  spaces: 'preferences.spellchecker.customDictionary.singleWordOnly',
+  tooLong: 'preferences.spellchecker.customDictionary.wordTooLong',
+  duplicate: 'preferences.spellchecker.customDictionary.alreadyAdded'
+}
+
+const handleAddWord = async (): Promise<void> => {
+  const check = checkDictionaryWord(
+    newWord.value,
+    wordsInCustomDictionary.value.map((item) => item.word)
+  )
+  if (!check.ok) {
+    addWordError.value =
+      check.problem === 'empty' ? '' : t(ADD_WORD_PROBLEM_KEYS[check.problem], { word: newWord.value.trim() })
+    return
+  }
+  try {
+    const added = await window.electron.ipcRenderer.invoke('mt::spellchecker-add-word', check.word)
+    if (!added) {
+      addWordError.value = t('spellchecker.failedToAddWord')
+      return
+    }
+    newWord.value = ''
+    addWordError.value = ''
+    // Main broadcasts `mt::spellchecker-dictionary-changed`, but a word that
+    // was only ignored for this session is kept without a broadcast.
+    loadCustomDictionary()
+  } catch (error) {
+    log.error(error)
+    addWordError.value = t('spellchecker.failedToAddWord')
+  }
+}
+
 const handleDeleteClick = (selectedItem: CustomDictionaryWord): void => {
   if (selectedItem && typeof selectedItem.word === 'string') {
     window.electron.ipcRenderer
@@ -221,6 +283,17 @@ const handleDeleteClick = (selectedItem: CustomDictionaryWord): void => {
 </script>
 
 <style scoped>
+.add-word {
+  display: flex;
+  gap: 8px;
+  max-width: 420px;
+  margin: 12px 0 8px;
+}
+.add-word-error {
+  margin-bottom: 8px;
+  color: var(--deleteColor);
+  font-size: 13px;
+}
 .pref-spellchecker {
   & div.description {
     margin-top: 10px;
@@ -315,5 +388,11 @@ const handleDeleteClick = (selectedItem: CustomDictionaryWord): void => {
 .pref-spellchecker .el-input__icon,
 .pref-spellchecker .el-input__inner {
   line-height: 30px;
+}
+/* The rules above style the language select's inner input; the add-word box
+   already has el-input's own border, so it must not get a second one. */
+.pref-spellchecker .add-word input.el-input__inner {
+  height: 100%;
+  border: none;
 }
 </style>

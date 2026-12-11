@@ -863,7 +863,12 @@
         "noWordsAvailable": "사용 가능한 단어 없음",
         "options": "옵션",
         "title": "사용자 정의 사전",
-        "word": "단어"
+        "word": "단어",
+        "addPlaceholder": "단어 추가",
+        "add": "추가",
+        "singleWordOnly": "공백 없이 단어 하나를 입력하세요",
+        "wordTooLong": "사전에 추가하기에는 단어가 너무 깁니다",
+        "alreadyAdded": "“{word}”은(는) 이미 사전에 있습니다"
       },
       "defaultLanguage": "기본 언어",
       "enableSpellChecking": "맞춤법 검사 활성화",
@@ -1129,7 +1134,8 @@
   },
   "spellchecker": {
     "failedToRemoveWord": "사전에서 단어 제거 실패",
-    "unexpectedError": "예상치 못한 맞춤법 검사 오류"
+    "unexpectedError": "예상치 못한 맞춤법 검사 오류",
+    "failedToAddWord": "사전에 단어를 추가하지 못했습니다"
   },
   "editor": {
     "export": {

@@ -863,7 +863,12 @@
         "noWordsAvailable": "无可用单词",
         "options": "选项",
         "title": "自定义词典",
-        "word": "单词"
+        "word": "单词",
+        "addPlaceholder": "添加单词",
+        "add": "添加",
+        "singleWordOnly": "请输入一个不含空格的单词",
+        "wordTooLong": "该单词太长，无法加入词典",
+        "alreadyAdded": "“{word}”已在您的词典中"
       },
       "defaultLanguage": "默认语言",
       "enableSpellChecking": "启用拼写检查",
@@ -1129,7 +1134,8 @@
   },
   "spellchecker": {
     "failedToRemoveWord": "从词典中删除单词失败",
-    "unexpectedError": "意外的拼写检查器错误"
+    "unexpectedError": "意外的拼写检查器错误",
+    "failedToAddWord": "无法将单词添加到词典"
   },
   "editor": {
     "insertTable": {
