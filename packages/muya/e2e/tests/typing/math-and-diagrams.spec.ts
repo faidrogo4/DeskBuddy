@@ -21,7 +21,7 @@ test.describe('math and diagrams', () => {
         });
         // KaTeX renders asynchronously into .mu-math-render; wait for it.
         await expect(page.locator(editor.katex).first()).toBeVisible({ timeout: 10_000 });
-        expect(await getMarkdown(page)).toContain('a \\ne b');
+        await expect.poll(() => getMarkdown(page)).toContain('a \\ne b');
     });
 
     test('mermaid diagram block renders SVG', async ({ page }) => {
@@ -51,7 +51,7 @@ test.describe('math and diagrams', () => {
         await expect(page.locator(editor.katex)).toHaveCount(1);
 
         // The source markdown round-trips losslessly through the serializer.
-        expect(await getMarkdown(page)).toContain('$x^2$');
+        await expect.poll(() => getMarkdown(page)).toContain('$x^2$');
     });
 
     test('clicking the rendered inline KaTeX activates the source for editing', async ({ page }) => {
@@ -95,6 +95,6 @@ test.describe('math and diagrams', () => {
         expect(selection!.anchorBlockName).toBe('paragraph.content');
 
         // The source still round-trips after the click activated edit mode.
-        expect(await getMarkdown(page)).toContain('$x^2$');
+        await expect.poll(() => getMarkdown(page)).toContain('$x^2$');
     });
 });

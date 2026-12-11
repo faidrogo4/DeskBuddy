@@ -12,11 +12,11 @@ test.describe('edges / empty and tiny documents', () => {
         await page.evaluate(() => window.muya!.setContent(''));
 
         // muya normalizes the empty input to one empty paragraph block.
-        const state = await page.evaluate(() => window.muya!.getState() as Array<{ name: string; text?: string }>);
-        expect(state.length).toBeGreaterThan(0);
         // The first block should be a paragraph with empty (or absent) text.
-        expect(state[0].name).toBe('paragraph');
-        expect((state[0].text ?? '').length).toBe(0);
+        await expect.poll(() => page.evaluate(() => {
+            const state = window.muya!.getState() as Array<{ name: string; text?: string }>;
+            return { first: state[0]?.name, textLength: (state[0]?.text ?? '').length };
+        })).toEqual({ first: 'paragraph', textLength: 0 });
 
         // A paragraph block is rendered in the DOM, and can be focused.
         await expect(page.locator(editor.paragraph).first()).toBeVisible();
@@ -25,8 +25,7 @@ test.describe('edges / empty and tiny documents', () => {
         // Editor is alive: typing a single character lands in state.
         await page.keyboard.type('x');
         await expect(page.locator(editor.paragraph).first()).toContainText('x');
-        const md = await getMarkdown(page);
-        expect(md.trim()).toBe('x');
+        await expect.poll(async () => (await getMarkdown(page)).trim()).toBe('x');
     });
 
     test('setContent("a") — single character round-trips and cursor is valid', async ({ page }) => {

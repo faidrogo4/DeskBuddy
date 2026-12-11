@@ -11,7 +11,7 @@ test.describe('nested emphasis delimiters (#2086)', () => {
         await expect(outer).toHaveCount(1);
         await expect(outer.locator('em')).toHaveText('b');
         await expect(outer.locator('.mu-plain-text').last()).toHaveText(' c');
-        expect(await getMarkdown(page)).toContain('*a *b* c*');
+        await expect.poll(() => getMarkdown(page)).toContain('*a *b* c*');
     });
 
     test('`**a **b** c**` renders a strong inside a strong', async ({ page }) => {
@@ -31,6 +31,6 @@ test.describe('nested emphasis delimiters (#2086)', () => {
         const outer = page.locator(`${editor.paragraphContent} > em`);
         await expect(outer).toHaveCount(1);
         await expect(outer.locator('em')).toHaveText('b');
-        expect(await getMarkdown(page)).toContain('*a *b* c*');
+        await expect.poll(() => getMarkdown(page)).toContain('*a *b* c*');
     });
 });

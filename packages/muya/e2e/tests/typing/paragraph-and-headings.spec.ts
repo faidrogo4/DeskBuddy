@@ -11,7 +11,7 @@ test.describe('paragraphs and headings', () => {
         await page.keyboard.press('End');
         await slowType(page, ' world');
         await expect(para).toContainText('hello world');
-        expect(await getMarkdown(page)).toContain('hello world');
+        await expect.poll(() => getMarkdown(page)).toContain('hello world');
     });
 
     test('slash menu converts an empty paragraph to atx-heading level 1', async ({ page }) => {
@@ -32,7 +32,7 @@ test.describe('paragraphs and headings', () => {
             }] as unknown as Parameters<NonNullable<typeof window.muya>['setContent']>[0]);
         });
         await expect(page.locator(editor.setextHeading).first()).toBeVisible();
-        expect(await getMarkdown(page)).toContain('Setext Title');
+        await expect.poll(() => getMarkdown(page)).toContain('Setext Title');
     });
 
     // ATX shortcut: typing `#`..`######` + a space at the start of an empty
@@ -55,7 +55,7 @@ test.describe('paragraphs and headings', () => {
             await expect(heading).toHaveJSProperty('tagName', `H${level}`);
             await expect(page.locator(editor.paragraph)).toHaveCount(0);
             // Markdown round-trips with the right number of leading hashes.
-            expect(await getMarkdown(page)).toContain(`${hashes} Title`);
+            await expect.poll(() => getMarkdown(page)).toContain(`${hashes} Title`);
         });
     }
 
@@ -69,7 +69,7 @@ test.describe('paragraphs and headings', () => {
 
         await expect(page.locator(editor.paragraph).first()).toBeVisible();
         await expect(page.locator(editor.atxHeading)).toHaveCount(0);
-        expect(await getMarkdown(page)).toContain('####### x');
+        await expect.poll(() => getMarkdown(page)).toContain('####### x');
     });
 
     // Shift+Enter inserts a soft line break inside a single paragraph: the text
@@ -97,7 +97,7 @@ test.describe('paragraphs and headings', () => {
             undefined,
             { timeout: 5000 },
         );
-        expect(await getMarkdown(page)).toBe('a\nb\n');
+        await expect.poll(() => getMarkdown(page)).toBe('a\nb\n');
 
         // Move the caret to the start of the second visual line (before `b`) and
         // Backspace to delete the soft break, rejoining the lines into `ab`.
@@ -109,7 +109,7 @@ test.describe('paragraphs and headings', () => {
             undefined,
             { timeout: 5000 },
         );
-        expect(await getMarkdown(page)).toBe('ab\n');
+        await expect.poll(() => getMarkdown(page)).toBe('ab\n');
         await expect(page.locator(editor.paragraph)).toHaveCount(1);
         await expect(page.locator(editor.softLineBreak)).toHaveCount(0);
     });
@@ -131,7 +131,7 @@ test.describe('paragraphs and headings', () => {
             undefined,
             { timeout: 5000 },
         );
-        expect(await getMarkdown(page)).toBe('a\n\nb\n');
+        await expect.poll(() => getMarkdown(page)).toBe('a\n\nb\n');
     });
 
     test('undo after the paragraph break brings back the soft line break', async ({ page }) => {
