@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import type { ElectronApplication, Page } from 'playwright'
 import { readFileSync } from 'node:fs'
-import { expectNoRendererErrors, launchWithMarkdown, sendIpcToRenderer } from './helpers'
+import { clickIntoPane, expectNoRendererErrors, launchWithMarkdown, sendIpcToRenderer } from './helpers'
 
 const alpha = '# Daily notes\n\n- [ ] First task\n  - [ ] Nested task\n- [x] Last task\n\nAlpha text\n'
 const beta = '# Journal\n\nBeta text\n'
@@ -26,7 +26,7 @@ test.describe('split view input recovery', () => {
     ;({ app, page, filePath } = launched)
     await sendIpcToRenderer(app, 'mt::new-untitled-tab', true, beta)
     await expect(page.locator('.tabs-container > li')).toHaveCount(2)
-    ids = await page.locator('.tabs-container > li').evaluateAll(tabs => tabs.map(tab => tab.getAttribute('data-id')!))
+    ids = await page.locator('.tabs-container > li').evaluateAll(tabs => tabs.map(tab => tab.getAttribute('data-id') ?? ''))
     await runStore(page, 'START_SPLIT_VIEW', [{ tabId: ids[0], otherTabId: ids[1], direction: 'vertical' }])
     await expect(page.locator('.editor-pane').nth(1)).toContainText('Beta text')
   })
@@ -40,8 +40,8 @@ test.describe('split view input recovery', () => {
   test('typing and list edits stay independent while repeatedly switching panes', async() => {
     const panes = page.locator('.editor-pane')
     for (let round = 0; round < 5; round++) {
-      for (const pane of [0, 1]) {
-        await panes.nth(pane).locator('.mu-paragraph-content').last().click()
+      for (const pane of [0, 1] as const) {
+        await clickIntoPane(page, pane, panes.nth(pane).locator('.mu-paragraph-content').last())
         await page.keyboard.press('End')
         await page.keyboard.type(` pane${pane}round${round}`)
         await page.keyboard.press('Enter')
@@ -80,7 +80,7 @@ test.describe('split view input recovery', () => {
       muya.flush()
     })
     const left = page.locator('.editor-pane').nth(0)
-    await left.locator('.mu-paragraph-content').last().click()
+    await clickIntoPane(page, 0, left.locator('.mu-paragraph-content').last())
     await page.keyboard.press('End')
     await page.keyboard.type('+continuedTyping', { delay: 20 })
     await expect(left).toContainText('Alpha text recovered+continuedTyping')
@@ -108,7 +108,7 @@ test.describe('split view input recovery', () => {
     await expect(page.locator('.editor-pane').nth(0)).toContainText('First task')
     await expect(page.locator('.editor-pane').nth(0)).toContainText('Alpha text')
     await expect(page.locator('.editor-pane').nth(1)).toContainText('Beta text')
-    await page.locator('.editor-pane').nth(1).locator('.mu-paragraph-content').last().click()
+    await clickIntoPane(page, 1, page.locator('.editor-pane').nth(1).locator('.mu-paragraph-content').last())
     await page.keyboard.press('End')
     await page.keyboard.type(' still editable')
     await expect(page.locator('.editor-pane').nth(1)).toContainText('Beta text still editable')

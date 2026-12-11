@@ -13,6 +13,9 @@ const skipOnWindows = process.platform === 'win32'
 
 let tmpDir: string
 let binDir: string
+// Stands in for "PATH without pandoc". A real system dir such as /usr/bin can
+// hold an installed pandoc, which turned the "missing" cases into hits.
+let emptyDir: string
 let originalPath: string | undefined
 let originalShell: string | undefined
 let originalHome: string | undefined
@@ -28,6 +31,8 @@ beforeAll(async() => {
   tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'mt-pandoc-discovery-'))
   binDir = path.join(tmpDir, 'asdf-shims')
   await fs.ensureDir(binDir)
+  emptyDir = path.join(tmpDir, 'empty-bin')
+  await fs.ensureDir(emptyDir)
   await fs.writeFile(path.join(binDir, 'pandoc'), '#!/bin/sh\nexit 0\n', { mode: 0o755 })
 
   originalPath = process.env.PATH
@@ -40,7 +45,7 @@ beforeEach(() => {
   if (skipOnWindows) return
   // No shell, nothing on PATH, no override: each case opts into one difference.
   process.env.SHELL = '/usr/sbin/nologin'
-  process.env.PATH = '/usr/bin:/bin'
+  process.env.PATH = emptyDir
   process.env.HOME = tmpDir
   delete process.env.DESKBUDDY_PANDOC
   setPlatform('freebsd')
@@ -62,13 +67,13 @@ afterAll(async() => {
 
 describe.skipIf(skipOnWindows)('pandoc discovery (#2751)', () => {
   it('remembers a hit, so one export does not resolve three times', async() => {
-    process.env.PATH = `${binDir}:/usr/bin:/bin`
+    process.env.PATH = `${binDir}:${emptyDir}`
 
     const pandoc = await loadPandoc()
     await expect(pandoc.exists()).resolves.toBe(true)
 
     // Out of reach now — only a remembered answer can still say yes.
-    process.env.PATH = '/usr/bin:/bin'
+    process.env.PATH = emptyDir
     await expect(pandoc.exists()).resolves.toBe(true)
   })
 
@@ -76,13 +81,14 @@ describe.skipIf(skipOnWindows)('pandoc discovery (#2751)', () => {
     const pandoc = await loadPandoc()
     await expect(pandoc.exists()).resolves.toBe(false)
 
-    process.env.PATH = `${binDir}:/usr/bin:/bin`
+    process.env.PATH = `${binDir}:${emptyDir}`
     await expect(pandoc.exists()).resolves.toBe(true)
   })
 
   it('finds a pandoc only the login shell knows about', async() => {
     process.env.SHELL = await writeFakeShell(
       path.join(tmpDir, 'login-shell'),
+      // The fake shell runs its probe under this PATH, which needs real tools.
       `${binDir}:/usr/bin:/bin`
     )
 
@@ -101,7 +107,7 @@ describe.skipIf(skipOnWindows)('pandoc discovery (#2751)', () => {
     const notExecutable = path.join(tmpDir, 'pandoc-not-a-binary')
     await fs.writeFile(notExecutable, 'text\n', { mode: 0o644 })
     process.env.DESKBUDDY_PANDOC = notExecutable
-    process.env.PATH = `${binDir}:/usr/bin:/bin`
+    process.env.PATH = `${binDir}:${emptyDir}`
 
     const pandoc = await loadPandoc()
     await expect(pandoc.exists()).resolves.toBe(false)

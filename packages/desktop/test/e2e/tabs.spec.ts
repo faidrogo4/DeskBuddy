@@ -251,7 +251,12 @@ test.describe('Tab management', () => {
         tabSelector,
         { timeout: 5000 }
       )
-      await aPage.waitForTimeout(250)
+      // Type only once B is the active tab AND its document is mounted in the
+      // editor; otherwise the keystrokes can land in A's still-mounted content.
+      await expect.poll(() => activeTabId(aPage), { timeout: 5000 }).not.toBe(aTabId)
+      await expect
+        .poll(async() => (await getMarkdownContent(aPage, aApp)).trim(), { timeout: 5000 })
+        .toBe('bravo')
       await placeCaretInEditor(aPage)
       await typeIntoEditor(aPage, ' MARKERB end')
       await expect
@@ -276,20 +281,19 @@ test.describe('Tab management', () => {
       // the on-disk baseline 'alpha' — proving the history rode the tab switch
       // with the right tab. The keystroke run may have been recorded as one or
       // (rarely, if a render split it) a few engine undo boundaries, so undo
-      // until the document settles on the baseline; each step must keep removing
-      // A's text and never resurrect B's.
-      await expect
-        .poll(
-          async() => {
-            const current = (await getMarkdownContent(aPage, aApp)).trim()
-            if (current === 'alpha') return current
-            await sendIpcToRenderer(aApp, 'mt::editor-edit-action', 'undo')
-            await aPage.waitForTimeout(300)
-            return (await getMarkdownContent(aPage, aApp)).trim()
-          },
-          { timeout: 8000 }
-        )
-        .toBe('alpha')
+      // until the document settles on the baseline. Each undo is sent only
+      // after the previous one has visibly changed the document, so a slow
+      // re-render can't make the loop fire extra undos against a stale read.
+      for (let step = 0; step < 6; step++) {
+        const before = (await getMarkdownContent(aPage, aApp)).trim()
+        if (before === 'alpha') break
+        expect(before).not.toContain('MARKERB')
+        await sendIpcToRenderer(aApp, 'mt::editor-edit-action', 'undo')
+        await expect
+          .poll(async() => (await getMarkdownContent(aPage, aApp)).trim(), { timeout: 5000 })
+          .not.toBe(before)
+      }
+      expect((await getMarkdownContent(aPage, aApp)).trim()).toBe('alpha')
       // It reverted A's edit, NOT B's (B's edit never appears).
       expect((await getMarkdownContent(aPage, aApp)).trim()).not.toContain('MARKERB')
       // Undoing back to the exact on-disk content clears A's unsaved indicator.

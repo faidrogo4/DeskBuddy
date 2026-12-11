@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test'
 import type { ElectronApplication, Page } from 'playwright'
 import { readFileSync } from 'node:fs'
 import {
+  clickIntoPane,
   enterSourceMode,
   exitSourceMode,
   expectNoRendererErrors,
@@ -27,7 +28,7 @@ const runStore = (page: Page, action: string, args: unknown[] = []) =>
 const fileIds = (page: Page) =>
   page
     .locator('.tabs-container > li')
-    .evaluateAll((tabs) => tabs.map((tab) => tab.getAttribute('data-id')!))
+    .evaluateAll((tabs) => tabs.map((tab) => tab.getAttribute('data-id') ?? ''))
 
 test.describe('split view', () => {
   let app: ElectronApplication
@@ -62,17 +63,16 @@ test.describe('split view', () => {
       await expect(panes.nth(1).locator('.editor-component')).toContainText('beta text')
       const left = await panes.nth(0).boundingBox()
       const right = await panes.nth(1).boundingBox()
-      expect(left).not.toBeNull()
-      expect(right).not.toBeNull()
+      if (!left || !right) throw new Error('both panes should be laid out')
       if (direction === 'vertical') {
-        expect(right!.x).toBeGreaterThan(left!.x + left!.width)
-        expect(right!.y).toBe(left!.y)
+        expect(right.x).toBeGreaterThan(left.x + left.width)
+        expect(right.y).toBe(left.y)
       } else {
-        expect(right!.y).toBeGreaterThan(left!.y + left!.height)
-        expect(right!.x).toBe(left!.x)
+        expect(right.y).toBeGreaterThan(left.y + left.height)
+        expect(right.x).toBe(left.x)
       }
       await enterSourceMode(page, app)
-      await panes.nth(1).locator('.source-code .CodeMirror').click()
+      await clickIntoPane(page, 1, panes.nth(1).locator('.source-code .CodeMirror'))
       await page.evaluate(() => {
         const el = document.querySelector('[data-pane="1"] .CodeMirror') as Element & {
           CodeMirror: { replaceRange(text: string, pos: { line: number; ch: number }): void }
@@ -117,12 +117,12 @@ test.describe('split view', () => {
   test('rendered editing, undo, and saving affect only the active file', async() => {
     await runStore(page, 'START_SPLIT_VIEW', [{ tabId: ids[0], otherTabId: ids[1], direction: 'vertical' }])
     const panes = page.locator('.editor-pane')
-    await panes.nth(0).locator('.mu-paragraph-content').first().click()
+    await clickIntoPane(page, 0, panes.nth(0).locator('.mu-paragraph-content').first())
     await page.keyboard.press('End')
     await page.keyboard.type(' left end', { delay: 20 })
     await expect(panes.nth(0).locator('.editor-component')).toContainText('alpha text left end')
     await expect(panes.nth(1).locator('.editor-component')).toContainText('beta text')
-    await panes.nth(1).locator('.mu-paragraph-content').first().click()
+    await clickIntoPane(page, 1, panes.nth(1).locator('.mu-paragraph-content').first())
     await page.keyboard.press('End')
     await page.keyboard.type(' right end', { delay: 20 })
     await expect(panes.nth(1).locator('.editor-component')).toContainText('beta text right end')
@@ -130,7 +130,7 @@ test.describe('split view', () => {
     await expect(panes.nth(1).locator('.editor-component')).toContainText('beta text')
     await expect(panes.nth(1).locator('.editor-component')).not.toContainText('right end')
     await expect(panes.nth(0).locator('.editor-component')).toContainText('alpha text left end')
-    await panes.nth(0).locator('.mu-paragraph-content').first().click()
+    await clickIntoPane(page, 0, panes.nth(0).locator('.mu-paragraph-content').first())
     await runStore(page, 'FILE_SAVE')
     await expect.poll(() => readFileSync(alphaPath, 'utf8').trim()).toBe('alpha text left end')
   })
