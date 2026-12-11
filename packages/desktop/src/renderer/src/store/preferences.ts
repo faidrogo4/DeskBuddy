@@ -388,6 +388,14 @@ export const usePreferencesStore = defineStore('preferences', {
       this.SET_USER_DATA({ type: 'autoSaveSchedules', value: next })
     },
 
+    COPY_AUTO_SAVE_SCHEDULE(from: string, to: string): void {
+      const schedule = this.autoSaveSchedules[from]
+      if (!schedule || from === to) return
+      const next = { ...this.autoSaveSchedules, [to]: { ...schedule } }
+      this.autoSaveSchedules = next
+      this.SET_USER_DATA({ type: 'autoSaveSchedules', value: next })
+    },
+
     MOVE_AUTO_SAVE_SCHEDULE(from: string, to: string): void {
       const schedule = this.autoSaveSchedules[from]
       if (!schedule || from === to) return

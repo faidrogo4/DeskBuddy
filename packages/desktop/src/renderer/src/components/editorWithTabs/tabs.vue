@@ -54,7 +54,7 @@
             <el-icon
               v-if="hasSchedule(item.file)"
               class="schedule-icon"
-              :size="12"
+              :size="14"
               :title="t('autoSaveSchedule.tabIndicator')"
               @click.stop="bus.emit('TABS::auto-save-schedule', item.file.id)"
             >
@@ -448,11 +448,10 @@ onBeforeUnmount(() => {
 .schedule-icon {
   margin-left: 4px;
   cursor: pointer;
-  opacity: 0.6;
+  color: var(--themeColor);
 }
 
 .schedule-icon:hover {
-  opacity: 1;
   color: var(--focusColor);
 }
 
