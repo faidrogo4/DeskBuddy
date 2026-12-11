@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test'
-import { _electron, type ElectronApplication, type Page } from 'playwright'
+import { _electron, type ElectronApplication, type Locator, type Page } from 'playwright'
 import * as fs from 'node:fs'
 import * as os from 'node:os'
 import * as path from 'node:path'
@@ -376,5 +376,31 @@ export const sendIpcToRenderer = async(
       win.webContents.send(payload.channel, ...payload.args)
     },
     { channel, args }
+  )
+}
+
+/**
+ * Click into a split-view pane's block and wait until typing will land there:
+ * the editor store has made that pane active, and a frame has passed so
+ * muya's `clickHandler` (which re-syncs its cached caret in a
+ * `requestAnimationFrame`) has run. Typing straight after the click raced
+ * that deferred sync on slow CI runners.
+ */
+export const clickIntoPane = async(page: Page, pane: 0 | 1, block: Locator): Promise<void> => {
+  await block.click()
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const root = document.querySelector('#app') as Element & {
+          __vue_app__: {
+            config: { globalProperties: { $pinia: { _s: Map<string, { activePane: number }> } } }
+          }
+        }
+        return root.__vue_app__.config.globalProperties.$pinia._s.get('editor')?.activePane
+      })
+    )
+    .toBe(pane)
+  await page.evaluate(
+    () => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
   )
 }

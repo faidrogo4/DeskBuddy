@@ -38,7 +38,10 @@ describe('isExecutableFile', () => {
     expect(isExecutableFile(path.join(dir, 'absent'))).toBe(false)
   })
 
-  it.skipIf(skipOnWindows)('refuses a bit this process does not own', async() => {
+  // Root passes access(X_OK) whenever any execute bit is set, so this only
+  // holds for an ordinary user (as on CI). Containers often run tests as root.
+  const runningAsRoot = process.getuid?.() === 0
+  it.skipIf(skipOnWindows || runningAsRoot)('refuses a bit this process does not own', async() => {
     // Only the "other" bit, with this user as owner: POSIX consults the owner
     // bits alone, so a bit test calls it executable and the spawn gets EACCES.
     expect(isExecutableFile(await write('other-x-only', 0o001))).toBe(false)
