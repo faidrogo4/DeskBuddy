@@ -147,7 +147,6 @@
     "theme": {
       "theme": "Thème (&T)",
       "dark": "Sombre",
-      "followThemDisabled": "Sélection du thème désactivée lorsque le thème du système est suivi",
       "lightThemes": "— Thèmes Clairs —",
       "darkThemes": "— Thèmes Sombres —",
       "customThemes": "— Thèmes Personnalisés —",

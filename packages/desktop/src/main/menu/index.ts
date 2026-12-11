@@ -35,11 +35,6 @@ interface AddEditorMenuOptions {
   sourceCodeModeEnabled?: boolean
 }
 
-interface ThemeMenuChange {
-  theme?: string
-  followSystemTheme?: boolean
-}
-
 class AppMenu {
   private readonly _preferences: Preference
   private readonly _keybindings: Keybindings
@@ -186,10 +181,8 @@ class AppMenu {
   addEditorMenu(window: BrowserWindow, options: AddEditorMenuOptions = {}): void {
     const isSourceMode = !!options.sourceCodeModeEnabled
     const { windowMenus } = this
-    windowMenus.set(window.id, this._buildEditorMenu())
-
-    const entry = windowMenus.get(window.id)!
-    const menu = entry.menu!
+    const { menu } = this._buildEditorMenu()
+    windowMenus.set(window.id, { menu, type: MenuType.EDITOR })
 
     // Set source-code editor if preferred.
     const sourceCodeModeMenuItem = menu.getMenuItemById('sourceCodeModeMenuItem')
@@ -381,39 +374,6 @@ class AppMenu {
   }
 
   /**
-   * Update theme menu state across editor menus.
-   */
-  updateThemeMenu = ({ theme, followSystemTheme }: ThemeMenuChange = {}): void => {
-    this.windowMenus.forEach((value) => {
-      const { menu, type } = value
-      if (type !== MenuType.EDITOR || !menu) {
-        return
-      }
-
-      const themeMenus = menu.getMenuItemById('themeMenu')
-      if (!themeMenus || !themeMenus.submenu) {
-        return
-      }
-
-      themeMenus.submenu.items.forEach((item) => {
-        if (item.type === 'radio' && typeof followSystemTheme !== 'undefined') {
-          item.enabled = !followSystemTheme
-        }
-
-        if (item.id === 'follow-system-theme' && typeof followSystemTheme !== 'undefined') {
-          item.checked = followSystemTheme
-        }
-
-        if (item.type === 'radio' && typeof theme !== 'undefined') {
-          item.checked = item.id === theme
-        } else if (item.id && item.id === theme) {
-          item.checked = true
-        }
-      })
-    })
-  }
-
-  /**
    * Update all auto save entries from editor menus to the given state.
    */
   updateAutoSaveMenu = (autoSave: boolean): void => {
@@ -431,7 +391,7 @@ class AppMenu {
     })
   }
 
-  _buildEditorMenu(recentUsedDocuments: string[] | null = null): WindowMenuEntry {
+  _buildEditorMenu(recentUsedDocuments: string[] | null = null): WindowMenuEntry & { menu: Menu } {
     if (!recentUsedDocuments) {
       recentUsedDocuments = this.getRecentlyUsedDocuments()
     }
