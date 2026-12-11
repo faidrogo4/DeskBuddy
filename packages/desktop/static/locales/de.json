@@ -147,7 +147,6 @@
     "theme": {
       "theme": "Design (&T)",
       "dark": "Dunkel",
-      "followThemDisabled": "Themenauswahl deaktiviert, wenn dem Systemdesign gefolgt wird",
       "lightThemes": "— Helle Designs —",
       "darkThemes": "— Dunkle Designs —",
       "customThemes": "— Eigene Designs —",

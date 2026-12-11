@@ -147,7 +147,6 @@
     "theme": {
       "theme": "&Theme",
       "dark": "Dark",
-      "followThemDisabled": "Theme selection disabled when following system theme",
       "lightThemes": "— Light Themes —",
       "darkThemes": "— Dark Themes —",
       "customThemes": "— Custom Themes —",

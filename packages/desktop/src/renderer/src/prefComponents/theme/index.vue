@@ -15,10 +15,7 @@
           class="theme"
           :class="[
             themeItem.name,
-            {
-              active: themeItem.name === theme,
-              disabled: followSystemTheme
-            }
+            { active: themeItem.name === theme }
           ]"
           :style="animatedCardStyle(themeItem.name)"
           :data-theme="themeItem.name"
@@ -269,7 +266,7 @@ const onCardLeave = (): void => {
 const onCardClick = (id: string): void => {
   hidePreview()
   dismissedId = id
-  if (!followSystemTheme.value) onSelectChange('theme', id)
+  preferenceStore.PICK_THEME(id)
 }
 
 // The preview is pinned to where the card was, so it hides while the page
@@ -680,22 +677,11 @@ const onSelectChange = (type: keyof PreferencesState, value: unknown): void => {
       }
     }
 
-    /* Disabled state when followSystemTheme is on */
-    &.disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
-    }
-
     /* Active theme - use outline instead of border to avoid layout shift? */
     &.active {
       box-shadow: var(--floatShadow);
       outline: 2px solid var(--themeColor);
       outline-offset: -2px;
-    }
-
-    /* Active + disabled: slightly more visible */
-    &.disabled.active {
-      opacity: 0.7;
     }
   }
   & h3 {

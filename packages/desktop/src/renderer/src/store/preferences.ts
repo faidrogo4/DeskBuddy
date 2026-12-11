@@ -361,6 +361,17 @@ export const usePreferencesStore = defineStore('preferences', {
       })
     },
 
+    // Picking a theme by hand stops following the system theme, in one
+    // message so main never sees the new theme while following is still on.
+    PICK_THEME(theme: string): void {
+      this.followSystemTheme = false
+      this.theme = theme
+      window.electron.ipcRenderer.send('mt::set-user-preference', {
+        followSystemTheme: false,
+        theme
+      })
+    },
+
     SET_USER_DATA({ type, value }: SetUserDataPayload): void {
       window.electron.ipcRenderer.send('mt::set-user-data', { [type]: plainData(value) })
     },

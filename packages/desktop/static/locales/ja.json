@@ -147,7 +147,6 @@
     "theme": {
       "theme": "テーマ (&T)",
       "dark": "ダーク",
-      "followThemDisabled": "システムテーマに従う場合、テーマ選択は無効です",
       "lightThemes": "— ライトテーマ —",
       "darkThemes": "— ダークテーマ —",
       "customThemes": "— カスタムテーマ —",

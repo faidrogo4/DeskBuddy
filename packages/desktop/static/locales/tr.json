@@ -147,7 +147,6 @@
     "theme": {
       "theme": "&Tema",
       "dark": "Koyu",
-      "followThemDisabled": "Sistem temasını takip ederken tema seçimi devre dışı",
       "lightThemes": "— Açık Temalar —",
       "darkThemes": "— Koyu Temalar —",
       "customThemes": "— Özel Temalar —",
