@@ -266,6 +266,7 @@ jobs:
       # Create the release as a draft (assets allowed), then promote it to a
       # published release in the next step.
       - name: Create draft release with assets
+        id: draft
         uses: softprops/action-gh-release@v2.6.2
         with:
           draft: true
@@ -281,8 +282,11 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+      # By id, not tag: a draft has no tag until it is published, so finding it
+      # by tag waits on the release list, which can lag the upload (v0.27.0
+      # failed here with "release not found").
       - name: Promote draft to published release
-        run: gh release edit "${TAG}" --draft=false --repo "${GITHUB_REPOSITORY}"
+        run: gh api -X PATCH "repos/${GITHUB_REPOSITORY}/releases/${RELEASE_ID}" -F draft=false --silent
         env:
-          TAG: ${{ needs.validate.outputs.tag }}
+          RELEASE_ID: ${{ steps.draft.outputs.id }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
