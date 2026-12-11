@@ -52,12 +52,12 @@ After some modifications you can save your file via <kbd>CmdOrCtrl</kbd>+<kbd>S<
 
 ### Scheduled autosave
 
-Right-click a tab and choose *Scheduled Autosave* to save that file every few minutes, daily or weekly at a set time. The file is only written when it has unsaved changes, and a timer icon on the tab shows a schedule is on (click it to change the schedule). Schedules are stored per file path and are kept across restarts.
+Right-click a tab and choose *Scheduled Autosave* to save that file every few minutes, daily or weekly at a set time. The file is only written when it has unsaved changes, and only while it's open in DeskBuddy: a closed file keeps its schedule and picks it up again when you reopen it. A timer icon on the tab shows a schedule is on (click it to change the schedule). Schedules are stored per file path and are kept across restarts.
 
-A schedule follows its tab when the file's path changes:
+When a file's path changes:
 
 - **Rename or move:** the schedule moves to the new path.
-- **Save As:** the schedule also moves to the new file, so the original file is left without one. Reopen the original and set its schedule again if you want both to keep saving. If the new path already had a schedule of its own, that one is kept and the original keeps its schedule.
+- **Save As:** the original file keeps its schedule, and the new file gets a copy of it. If the new path already had a schedule of its own, that one is kept.
 
 ### Open a directory
 
