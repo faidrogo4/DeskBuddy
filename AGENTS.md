@@ -41,7 +41,7 @@ root holds only shared tooling and CI-facing scripts.
   pnpm-workspace.yaml       `packages: ['packages/*']` plus allowBuilds.
   pnpm-lock.yaml            Single lockfile, shared across all packages.
   eslint.config.js          Root ESLint v9 flat config (covers desktop +
-                            muyajs; website has its own ESLint v8 config
+                            muyajs; website has its own ESLint v9 config
                             and is ignored here).
   scripts/                  Workspace-level scripts. postinstall.ts,
                             minify-locales.ts, generateThirdPartyLicense.ts,
@@ -128,11 +128,13 @@ root holds only shared tooling and CI-facing scripts.
                             wired in playwright.config.ts but deferred
                             until BACKLOG Phase 3 lands engine-independent
                             specs.
-    website/                deskbuddy-website (Vite + React 18). Standalone
-                            toolchain; depends on @muyajs/core from npm,
-                            not on the local muyajs package. Not part of
-                            desktop CI today.
-      src/ / public/ / build/ / vite.config.ts / tsconfig.json
+    website/                deskbuddy-website (Next.js 15 + React 19,
+                            deployed to Cloudflare Workers through
+                            @opennextjs/cloudflare). Standalone toolchain.
+                            Its own workflow (website-deploy.yml) lints,
+                            type-checks and builds it; the Cloudflare deploy
+                            is skipped until the CLOUDFLARE_* secrets are set.
+      src/ / content/ / public/ / next.config.ts / wrangler.toml
 ```
 
 The root has no `src/`, `test/`, `static/`, or `build/` of its own anymore — they all live in `packages/desktop/`.
@@ -170,9 +172,10 @@ pnpm run minify-locales
 pnpm run perf:inspect       # attach when ready
 pnpm run perf:inspect-brk   # break on first line
 
-# Website (not yet wired into CI)
-pnpm --filter deskbuddy-website dev      # Vite dev server
-pnpm --filter deskbuddy-website build    # static build → packages/website/build/
+# Website (checked by website-deploy.yml, not by desktop CI)
+pnpm --filter deskbuddy-website dev      # Next.js dev server on :3000
+pnpm --filter deskbuddy-website build    # next build
+pnpm --filter deskbuddy-website cf:build # OpenNext build for Cloudflare
 ```
 
 If you need to invoke a script directly inside a package, use
