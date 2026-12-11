@@ -44,7 +44,9 @@ export const createAutoSaveScheduler = (deps: AutoSaveSchedulerDeps) => {
       let schedule: AutoSaveSchedule | undefined = schedules[tab.pathname]
 
       // A rename or Save As changes the tab's pathname; the schedule follows the
-      // tab unless the new path already has one of its own.
+      // tab unless the new path already has one of its own. After Save As the
+      // original file still exists but no longer has a schedule; this is the
+      // documented behaviour (docs/end-user/BASICS.md, "Scheduled autosave").
       if (
         previous &&
         tab.pathname &&
