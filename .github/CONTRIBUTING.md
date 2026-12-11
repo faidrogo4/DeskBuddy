@@ -62,4 +62,4 @@ There are also other ways you can help DeskBuddy:
 
 ## Developer Documentation
 
-For more details, please [visit the developer documentation](https://github.com/faidrogo4/DeskBuddy/blob/develop/packages/website/content/docs/dev/README.md).
+For more details, please [visit the developer documentation](https://github.com/faidrogo4/DeskBuddy/blob/develop/docs/dev/README.md).
