@@ -48,8 +48,8 @@ const keybindings: Map<string, string> = new Map([
   ['edit.screenshot', ''], // macOS only
 
   // Paragraph menu
-  // NOTE: We cannot set a default value for heading size because `Ctrl+Alt` is an alias
-  //       to `AltGr` on Windows and `Ctrl+Shift+1` is mapped to the underlying character.
+  // NOTE: Headings have no default `Ctrl+Alt+digit` because `Ctrl+Alt` is an alias to
+  //       `AltGr` on Windows.
   ['paragraph.heading-1', ''],
   ['paragraph.heading-2', ''],
   ['paragraph.heading-3', ''],
