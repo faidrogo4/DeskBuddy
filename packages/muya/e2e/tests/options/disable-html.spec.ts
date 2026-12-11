@@ -122,7 +122,7 @@ test.describe('options / disableHtml', () => {
         await expect(live).toHaveAttribute('data-raw', '<u>under</u>');
 
         // Round-trips losslessly back to the raw-html source.
-        expect(await getMarkdown(page)).toBe('<u>under</u>\n');
+        await expect.poll(() => getMarkdown(page)).toBe('<u>under</u>\n');
     });
 
     test('disableHtml: true — inline <b> raw-html renders the same as with disableHtml: false', async ({ page }) => {

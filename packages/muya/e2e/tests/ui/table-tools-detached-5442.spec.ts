@@ -88,7 +88,7 @@ test.describe('table tools whose table left the document (#5442)', () => {
             await clickFloatItem(page, selector, i);
 
         expect(errors, `renderer pageerrors: ${errors.join(' | ')}`).toEqual([]);
-        expect(await getMarkdown(page)).toBe('Hello\n');
+        await expect.poll(() => getMarkdown(page)).toBe('Hello\n');
     });
 
     test('every column toolbar item is inert once Undo removed the table', async ({ page }) => {
@@ -106,7 +106,7 @@ test.describe('table tools whose table left the document (#5442)', () => {
             await clickFloatItem(page, selector, i);
 
         expect(errors, `renderer pageerrors: ${errors.join(' | ')}`).toEqual([]);
-        expect(await getMarkdown(page)).toBe('Hello\n');
+        await expect.poll(() => getMarkdown(page)).toBe('Hello\n');
     });
 
     test('the row menu still edits a table that is in the document', async ({ page }) => {

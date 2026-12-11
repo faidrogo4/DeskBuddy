@@ -11,7 +11,7 @@ import { metaKey } from '../helpers/keyboard'
 
 test('round-trips a &nbsp; entity through state unchanged', async ({ page }) => {
   await page.evaluate(() => window.muya!.setContent('Jul&nbsp;21'))
-  expect(await getMarkdown(page)).toContain('Jul&nbsp;21')
+  await expect.poll(() => getMarkdown(page)).toContain('Jul&nbsp;21')
 })
 
 test('placing the caret inside &nbsp; brings the literal back into flow (editable)', async ({ page }) => {
@@ -73,7 +73,7 @@ test('typing right after a &nbsp; lands at the correct offset', async ({ page })
   })
   await page.keyboard.type('Z')
   await page.waitForTimeout(50)
-  expect(await getMarkdown(page)).toContain('a&nbsp;bZ')
+  await expect.poll(() => getMarkdown(page)).toContain('a&nbsp;bZ')
 })
 
 test('copying a selection across &nbsp; preserves the entity', async ({ browserName, context, page }) => {

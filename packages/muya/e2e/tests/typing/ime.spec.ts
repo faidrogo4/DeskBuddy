@@ -163,8 +163,7 @@ test.describe('IME composition', () => {
         expect(after.isComposed).toBe(false);
         expect(after.text.startsWith('hello')).toBe(true);
 
-        const md = await getMarkdown(page);
-        expect(md).toContain('你好');
+        await expect.poll(() => getMarkdown(page)).toContain('你好');
     });
 
     test('CJK pinyin commits text inside a list item', async ({ page }) => {

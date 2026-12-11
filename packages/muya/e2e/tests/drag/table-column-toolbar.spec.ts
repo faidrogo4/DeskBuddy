@@ -169,7 +169,7 @@ test.describe('TableColumnToolbar (per-column alignment popup)', () => {
             .toEqual(['none', 'none']);
         // The center marker is gone; a bare dashes delimiter remains.
         await expect.poll(async () => getMarkdown(page)).not.toMatch(/:-+:/);
-        expect(await getMarkdown(page)).toMatch(/-{3,}/);
+        await expect.poll(() => getMarkdown(page)).toMatch(/-{3,}/);
     });
 
     test('the toolbar hides when the inline format picker is opened over a cell', async ({ page }) => {
