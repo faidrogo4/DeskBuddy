@@ -41,7 +41,7 @@ root holds only shared tooling and CI-facing scripts.
   pnpm-workspace.yaml       `packages: ['packages/*']` plus allowBuilds.
   pnpm-lock.yaml            Single lockfile, shared across all packages.
   eslint.config.js          Root ESLint v9 flat config (covers desktop +
-                            muyajs; website has its own ESLint v8 config
+                            muyajs; website has its own ESLint v9 config
                             and is ignored here).
   scripts/                  Workspace-level scripts. postinstall.ts,
                             minify-locales.ts, generateThirdPartyLicense.ts,
@@ -128,11 +128,13 @@ root holds only shared tooling and CI-facing scripts.
                             wired in playwright.config.ts but deferred
                             until BACKLOG Phase 3 lands engine-independent
                             specs.
-    website/                deskbuddy-website (Vite + React 18). Standalone
-                            toolchain; depends on @muyajs/core from npm,
-                            not on the local muyajs package. Not part of
-                            desktop CI today.
-      src/ / public/ / build/ / vite.config.ts / tsconfig.json
+    website/                deskbuddy-website (Next.js 15 + React 19,
+                            deployed to Cloudflare Workers through
+                            @opennextjs/cloudflare). Standalone toolchain.
+                            Its own workflow (website-deploy.yml) lints,
+                            type-checks and builds it; the Cloudflare deploy
+                            is skipped until the CLOUDFLARE_* secrets are set.
+      src/ / content/ / public/ / next.config.ts / wrangler.toml
 ```
 
 The root has no `src/`, `test/`, `static/`, or `build/` of its own anymore — they all live in `packages/desktop/`.
@@ -170,9 +172,10 @@ pnpm run minify-locales
 pnpm run perf:inspect       # attach when ready
 pnpm run perf:inspect-brk   # break on first line
 
-# Website (not yet wired into CI)
-pnpm --filter deskbuddy-website dev      # Vite dev server
-pnpm --filter deskbuddy-website build    # static build → packages/website/build/
+# Website (checked by website-deploy.yml, not by desktop CI)
+pnpm --filter deskbuddy-website dev      # Next.js dev server on :3000
+pnpm --filter deskbuddy-website build    # next build
+pnpm --filter deskbuddy-website cf:build # OpenNext build for Cloudflare
 ```
 
 If you need to invoke a script directly inside a package, use
@@ -181,10 +184,15 @@ If you need to invoke a script directly inside a package, use
 ## Build Commands
 
 ```bash
-pnpm run build:win    # Windows x64 — NSIS installer + zip
-pnpm run build:mac    # macOS x64 + arm64 — DMG + zip
-pnpm run build:linux  # Linux — AppImage, snap, deb, rpm, tar.gz
+pnpm run build:win        # Windows x64 — NSIS installer + zip (alias of build:win:x64)
+pnpm run build:win:arm64  # Windows arm64
+pnpm run build:mac        # macOS x64 + arm64 — DMG + zip (unreleased, untested)
+pnpm run build:linux      # Linux — AppImage, snap, deb, rpm, tar.gz (unreleased, untested)
 ```
+
+Only Windows is released and tested. The macOS and Linux scripts are kept so
+people can try building them, but no release ships them and CI does not run
+them.
 
 All platform build scripts automatically run `minify-locales` and `electron-rebuild` before packaging.
 
@@ -238,8 +246,9 @@ main process  (packages/desktop/src/main/)
 
 preload  (packages/desktop/src/preload/)
   ├── Bridge between main and renderer
-  ├── Note: editor and preferences windows use contextIsolation: false +
-  │   nodeIntegration: true (see packages/desktop/src/main/config.js)
+  ├── Editor and preferences windows run sandboxed (contextIsolation: true,
+  │   nodeIntegration: false, sandbox: true — see
+  │   packages/desktop/src/main/config.ts)
   └── Compiled to CommonJS
 
 renderer  (packages/desktop/src/renderer/)
@@ -271,7 +280,7 @@ See `packages/website/content/docs/dev/IPC.md` for conventions and examples.
 - `DEBUGGING.md` — attaching debuggers to main/renderer processes
 - `INTERFACE.md` — Muya and renderer public interfaces
 - `IPC.md` — full IPC channel catalog and `mt::` conventions
-- `LINUX_DEV.md` — Linux-specific dev environment setup
+- `LINUX_DEV.md` — Linux-specific dev environment setup (Linux builds are unreleased and untested)
 - `PERFORMANCE.md` — perf measurement workflow (pairs with `pnpm run perf:inspect`)
 - `RELEASE.md` / `RELEASE_HOTFIX.md` — release process
 

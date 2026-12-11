@@ -50,6 +50,15 @@ You can use the menu `File -> Open File` or press <kbd>CmdOrCtrl</kbd>+<kbd>O</k
 
 After some modifications you can save your file via <kbd>CmdOrCtrl</kbd>+<kbd>S</kbd> or use *save as* to use a different file name.
 
+### Scheduled autosave
+
+Right-click a tab and choose *Scheduled Autosave* to save that file every few minutes, daily or weekly at a set time. The file is only written when it has unsaved changes, and a timer icon on the tab shows a schedule is on (click it to change the schedule). Schedules are stored per file path and are kept across restarts.
+
+A schedule follows its tab when the file's path changes:
+
+- **Rename or move:** the schedule moves to the new path.
+- **Save As:** the schedule also moves to the new file, so the original file is left without one. Reopen the original and set its schedule again if you want both to keep saving. If the new path already had a schedule of its own, that one is kept and the original keeps its schedule.
+
 ### Open a directory
 
 DeskBuddy also has support to open a directory via <kbd>CmdOrCtrl</kbd>+<kbd>Shift</kbd>+<kbd>O</kbd> or the sidebar button *Open Folder*. After opening a directory all files and directories are shown in the sidebar tree view. The tree view allows you to open further files, browse and modify files or directories inside the opened root directory. Above the tree view are all opened files located. You can also use quick open (<kbd>CmdOrCtrl</kbd>+<kbd>P</kbd>) to quickly open a file from the opened root directory or editor and navigate via arrow keys or select a file via mouse. To view another sidebar panel like find in files click on the left sidebar icons.
