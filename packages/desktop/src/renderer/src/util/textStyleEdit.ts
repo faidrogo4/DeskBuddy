@@ -32,14 +32,20 @@ export interface StylableBlock {
   blockName: string
   text: string
   parent?: { blockName: string } | null
+  domNode?: Node | null
   setCursor(begin: number, end: number, needUpdate?: boolean): void
+  update?(): void
 }
 
 export interface SelectionLike {
   anchor: { offset: number; block: unknown }
-  focus: { offset: number }
+  focus: { offset: number; block?: unknown }
   isSelectionInSameBlock: boolean
 }
+
+/** Whether `block` holds inline Markdown that text styles can apply to. */
+export const isStylableBlock = (block: unknown): block is StylableBlock =>
+  !!block && STYLABLE_BLOCKS.has((block as StylableBlock).blockName)
 
 export interface StylableTarget {
   block: StylableBlock
@@ -55,8 +61,8 @@ export interface StylableTarget {
  */
 export const stylableTarget = (selection: SelectionLike | null | undefined): StylableTarget | null => {
   if (!selection?.isSelectionInSameBlock) return null
-  const block = selection.anchor.block as StylableBlock
-  if (!STYLABLE_BLOCKS.has(block.blockName)) return null
+  const block = selection.anchor.block
+  if (!isStylableBlock(block)) return null
 
   // An ATX heading's text starts with its `# ` marker, which must stay outside
   // any span or the line stops being a heading.
