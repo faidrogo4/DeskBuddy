@@ -18,7 +18,7 @@ DeskBuddy is a pure markdown editor without features such as knowledge managemen
 
 ### Where can I find documentation?
 
-The full documentation is available on the DeskBuddy website:
+The documentation lives in the `docs` folder of the DeskBuddy repository on GitHub:
 
 - [End-user documentation](../README.md)
 

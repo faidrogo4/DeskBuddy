@@ -90,7 +90,7 @@ DeskBuddy is released for **Windows 10 and 11** on **x64** and **arm64**.
 2. Download the installer for your machine: `deskbuddy-win-x64-<version>-setup.exe` for most PCs, or `deskbuddy-win-arm64-<version>-setup.exe` for ARM devices such as Snapdragon laptops.
 3. Run it. You can pick the install folder, and it adds Start menu and desktop shortcuts.
 
-Rather not install? Each release also has a `.zip` you can unpack and run, which can keep all its settings beside it in [portable mode](packages/website/content/docs/end-user/PORTABLE.md). Every release includes `SHA256SUMS.txt` so you can check your download.
+Rather not install? Each release also has a `.zip` you can unpack and run, which can keep all its settings beside it in [portable mode](docs/end-user/PORTABLE.md). Every release includes `SHA256SUMS.txt` so you can check your download.
 
 The installers aren't code-signed yet, so Windows SmartScreen may warn you the first time. Choose **More info → Run anyway** to continue.
 
@@ -100,7 +100,7 @@ The installers aren't code-signed yet, so Windows SmartScreen may warn you the f
 
 ## Build from source
 
-You'll need Node.js 20.19 or newer, pnpm 10 or newer, Python 3.12 and a C++ toolchain (on Windows, Visual Studio 2022 Build Tools). The full list is in the [build instructions](packages/website/content/docs/dev/BUILD.md).
+You'll need Node.js 20.19 or newer, pnpm 10 or newer, Python 3.12 and a C++ toolchain (on Windows, Visual Studio 2022 Build Tools). The full list is in the [build instructions](docs/dev/BUILD.md).
 
 ```sh
 git clone https://github.com/faidrogo4/DeskBuddy.git
@@ -117,7 +117,7 @@ pnpm test:unit          # unit tests (Vitest)
 pnpm test:e2e           # end-to-end tests (Playwright)
 ```
 
-The repo is a pnpm workspace. The Electron app lives in `packages/desktop`, the editor engine (muya) in `packages/muya`, and the docs site in `packages/website`. [`AGENTS.md`](AGENTS.md) has the full architecture tour, and the [developer docs](packages/website/content/docs/dev/README.md) go deeper.
+The repo is a pnpm workspace. The Electron app lives in `packages/desktop`, the editor engine (muya) in `packages/muya`, and the docs in [`docs/`](docs). [`AGENTS.md`](AGENTS.md) has the full architecture tour, and the [developer docs](docs/dev/README.md) go deeper.
 
 **Releases:** changes land on `develop` through pull requests. To publish one, merge a version bump to `package.json` and `packages/desktop/package.json`, then run the **Release DeskBuddy** workflow on `develop`. It builds the Windows installers, tags the version and publishes the release.
 
@@ -129,7 +129,7 @@ Please read the [Contributing Guide](.github/CONTRIBUTING.md) before opening a p
 
 DeskBuddy is built on [**MarkText**](https://github.com/marktext/marktext), the open-source markdown editor created by Luo Ran and developed by the MarkText contributors. The WYSIWYG editor, the muya markdown engine and much of the app come from their work. Thank you.
 
-DeskBuddy's release notes are on the [Releases page](https://github.com/faidrogo4/DeskBuddy/releases). The [changelog in this repo](packages/website/content/docs/CHANGELOG.md) covers MarkText's releases from before the fork.
+DeskBuddy's release notes are on the [Releases page](https://github.com/faidrogo4/DeskBuddy/releases). The [changelog in this repo](docs/CHANGELOG.md) covers MarkText's releases from before the fork.
 
 ## License
 

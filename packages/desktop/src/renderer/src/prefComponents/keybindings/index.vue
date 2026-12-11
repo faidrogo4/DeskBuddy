@@ -169,7 +169,7 @@ onUnmounted(() => {
 
 const openKeybindingDocs = (): void => {
   window.electron.shell.openExternal(
-    'https://github.com/faidrogo4/DeskBuddy/blob/develop/packages/website/content/docs/end-user/KEYBINDINGS.md'
+    'https://github.com/faidrogo4/DeskBuddy/blob/develop/docs/end-user/KEYBINDINGS.md'
   )
 }
 

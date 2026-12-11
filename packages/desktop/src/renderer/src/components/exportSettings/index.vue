@@ -163,7 +163,7 @@
           </div>
           <cur-select
             :description="t('exportSettings.theme.theme')"
-            more="https://github.com/faidrogo4/DeskBuddy/blob/develop/packages/website/content/docs/end-user/EXPORT_THEMES.md"
+            more="https://github.com/faidrogo4/DeskBuddy/blob/develop/docs/end-user/EXPORT_THEMES.md"
             :value="theme"
             :options="themeList"
             :on-change="(value: unknown) => onSelectChange('theme', value)"

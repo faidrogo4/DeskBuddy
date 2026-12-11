@@ -650,7 +650,7 @@ const commands: CommandDescriptor[] = [
     id: 'docs.user-guide',
     execute: async() => {
       window.electron.shell.openExternal(
-        'https://github.com/faidrogo4/DeskBuddy/blob/develop/packages/website/content/docs/end-user/BASICS.md'
+        'https://github.com/faidrogo4/DeskBuddy/blob/develop/docs/end-user/BASICS.md'
       )
     }
   },
@@ -658,7 +658,7 @@ const commands: CommandDescriptor[] = [
     id: 'docs.markdown-syntax',
     execute: async() => {
       window.electron.shell.openExternal(
-        'https://github.com/faidrogo4/DeskBuddy/blob/develop/packages/website/content/docs/end-user/MARKDOWN_SYNTAX.md'
+        'https://github.com/faidrogo4/DeskBuddy/blob/develop/docs/end-user/MARKDOWN_SYNTAX.md'
       )
     }
   },

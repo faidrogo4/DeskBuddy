@@ -34,7 +34,7 @@ export default function(): MenuItemConstructorOptions {
       label: t('menu.help.markdownReference'),
       click() {
         shell.openExternal(
-          'https://github.com/faidrogo4/DeskBuddy/blob/develop/packages/website/content/docs/end-user/MARKDOWN_SYNTAX.md'
+          'https://github.com/faidrogo4/DeskBuddy/blob/develop/docs/end-user/MARKDOWN_SYNTAX.md'
         )
       }
     },
