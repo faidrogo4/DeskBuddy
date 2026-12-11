@@ -862,7 +862,12 @@
         "noWordsAvailable": "Geen woorden beschikbaar",
         "options": "Opties",
         "title": "Aangepast woordenboek",
-        "word": "Woord"
+        "word": "Woord",
+        "addPlaceholder": "Woord toevoegen",
+        "add": "Toevoegen",
+        "singleWordOnly": "Voer één woord in, zonder spaties",
+        "wordTooLong": "Dat woord is te lang voor het woordenboek",
+        "alreadyAdded": "‘{word}’ staat al in je woordenboek"
       },
       "defaultLanguage": "Standaardtaal",
       "enableSpellChecking": "Spellingcontrole inschakelen",
@@ -1128,7 +1133,8 @@
   },
   "spellchecker": {
     "failedToRemoveWord": "Woord verwijderen uit woordenboek mislukt",
-    "unexpectedError": "Onverwachte fout in spellingcontrole"
+    "unexpectedError": "Onverwachte fout in spellingcontrole",
+    "failedToAddWord": "Kan woord niet aan het woordenboek toevoegen"
   },
   "editor": {
     "export": {

@@ -862,7 +862,12 @@
         "noWordsAvailable": "利用可能な単語がありません",
         "options": "オプション",
         "title": "カスタム辞書",
-        "word": "単語"
+        "word": "単語",
+        "addPlaceholder": "単語を追加",
+        "add": "追加",
+        "singleWordOnly": "スペースを含まない単語を1つ入力してください",
+        "wordTooLong": "この単語は辞書に登録するには長すぎます",
+        "alreadyAdded": "「{word}」はすでに辞書に登録されています"
       },
       "defaultLanguage": "デフォルト言語",
       "enableSpellChecking": "スペルチェックを有効",
@@ -1128,7 +1133,8 @@
   },
   "spellchecker": {
     "failedToRemoveWord": "辞書から単語を削除できませんでした",
-    "unexpectedError": "予期しないスペルチェックエラー"
+    "unexpectedError": "予期しないスペルチェックエラー",
+    "failedToAddWord": "単語を辞書に追加できませんでした"
   },
   "editor": {
     "export": {

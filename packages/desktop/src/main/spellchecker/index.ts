@@ -2,6 +2,7 @@ import fs from 'fs'
 import path from 'path'
 import { app, BrowserWindow, ipcMain, session } from 'electron'
 import log from 'electron-log'
+import { checkDictionaryWord } from 'common/dictionaryWord'
 import { isOsx } from '../config'
 import { IgnoredWords } from './ignoredWords'
 
@@ -148,6 +149,13 @@ const registerSpellcheckerHandlers = (): void => {
     ignoredWords?.releaseAll()
   })
 
+  ipcMain.handle('mt::spellchecker-add-word', async(e, word: string) => {
+    const win = BrowserWindow.fromWebContents(e.sender)
+    if (!win || typeof word !== 'string') return false
+    const check = checkDictionaryWord(word)
+    if (!check.ok) return false
+    return addToDictionary(win, check.word)
+  })
   ipcMain.handle('mt::spellchecker-remove-word', async(e, word: string) => {
     const win = BrowserWindow.fromWebContents(e.sender)
     if (!win) return false

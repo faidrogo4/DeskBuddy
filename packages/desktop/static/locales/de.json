@@ -862,7 +862,12 @@
         "noWordsAvailable": "Keine Wörter verfügbar",
         "options": "Optionen",
         "title": "Benutzerdefiniertes Wörterbuch",
-        "word": "Wort"
+        "word": "Wort",
+        "addPlaceholder": "Wort hinzufügen",
+        "add": "Hinzufügen",
+        "singleWordOnly": "Bitte ein einzelnes Wort ohne Leerzeichen eingeben",
+        "wordTooLong": "Dieses Wort ist zu lang für das Wörterbuch",
+        "alreadyAdded": "„{word}“ ist bereits in Ihrem Wörterbuch"
       },
       "defaultLanguage": "Standardsprache",
       "enableSpellChecking": "Rechtschreibprüfung aktivieren",
@@ -1128,7 +1133,8 @@
   },
   "spellchecker": {
     "failedToRemoveWord": "Wort konnte nicht aus dem Wörterbuch entfernt werden",
-    "unexpectedError": "Unerwarteter Rechtschreibprüfungsfehler"
+    "unexpectedError": "Unerwarteter Rechtschreibprüfungsfehler",
+    "failedToAddWord": "Wort konnte nicht zum Wörterbuch hinzugefügt werden"
   },
   "editor": {
     "export": {

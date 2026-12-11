@@ -862,7 +862,12 @@
         "noWordsAvailable": "No words available",
         "options": "Options",
         "title": "Custom Dictionary",
-        "word": "Word"
+        "word": "Word",
+        "addPlaceholder": "Add a word",
+        "add": "Add",
+        "singleWordOnly": "Enter one word, without spaces",
+        "wordTooLong": "That word is too long for the dictionary",
+        "alreadyAdded": "“{word}” is already in your dictionary"
       },
       "defaultLanguage": "Default language",
       "enableSpellChecking": "Enable spell checking",
@@ -1128,7 +1133,8 @@
   },
   "spellchecker": {
     "failedToRemoveWord": "Failed to remove word from dictionary",
-    "unexpectedError": "Unexpected spellchecker error"
+    "unexpectedError": "Unexpected spellchecker error",
+    "failedToAddWord": "Failed to add word to dictionary"
   },
   "editor": {
     "export": {

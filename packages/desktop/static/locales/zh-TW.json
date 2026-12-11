@@ -862,7 +862,12 @@
         "noWordsAvailable": "沒有可用的單字",
         "options": "選項",
         "title": "自訂字典",
-        "word": "單字"
+        "word": "單字",
+        "addPlaceholder": "新增單字",
+        "add": "新增",
+        "singleWordOnly": "請輸入一個不含空格的單字",
+        "wordTooLong": "這個單字太長，無法加入字典",
+        "alreadyAdded": "「{word}」已在您的字典中"
       },
       "defaultLanguage": "預設語言",
       "enableSpellChecking": "啟用拼字檢查",
@@ -1128,7 +1133,8 @@
   },
   "spellchecker": {
     "failedToRemoveWord": "從字典中移除單字失敗",
-    "unexpectedError": "意外的拼字檢查錯誤"
+    "unexpectedError": "意外的拼字檢查錯誤",
+    "failedToAddWord": "無法將單字新增至字典"
   },
   "editor": {
     "export": {
