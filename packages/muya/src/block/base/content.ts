@@ -317,7 +317,7 @@ function lineBreakAutoPair(
     text: string,
     start: INodeOffset,
     end: INodeOffset,
-    oldStart: INodeOffset,
+    oldStart: Nullable<INodeOffset>,
     blockText: string,
 ) {
     const inputType = isInputEvent(event) ? event.inputType : '';
@@ -340,7 +340,8 @@ function lineBreakAutoPair(
         end.offset = text.length;
     }
     else if (
-        blockText.length === oldStart.offset
+        oldStart
+        && blockText.length === oldStart.offset
         && blockText[oldStart.offset - 2] === '\n'
         && inputType === 'deleteContentBackward'
     ) {
@@ -842,7 +843,14 @@ class Content extends TreeNode {
                 needRender = collapsed.needRender || needRender;
             }
 
-            text = lineBreakAutoPair(event, text, start, end, oldStart, this.text);
+            // Only trust the cached caret if it belongs to this block. After a
+            // click into another block (or split-view pane) the cache still
+            // holds the old block's offset for a frame, and the Backspace
+            // repair would rebuild this block's text from that offset.
+            const ownStart = this.selection.anchorBlock === this && this.selection.focusBlock === this
+                ? oldStart
+                : null;
+            text = lineBreakAutoPair(event, text, start, end, ownStart, this.text);
         }
 
         return { text, needRender };
