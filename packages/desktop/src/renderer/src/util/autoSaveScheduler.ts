@@ -16,7 +16,30 @@ export interface AutoSaveSchedulerDeps {
   getTabs: () => ScheduledTab[]
   getSchedules: () => AutoSaveSchedules
   saveTab: (id: string) => void
-  moveSchedule: (from: string, to: string) => void
+  /** A tab's path changed from `from` to `to`; see `carryAutoSaveSchedule`. */
+  carrySchedule: (from: string, to: string) => void
+}
+
+export interface CarryScheduleDeps {
+  isFile: (pathname: string) => Promise<boolean>
+  copy: (from: string, to: string) => void
+  move: (from: string, to: string) => void
+}
+
+/**
+ * Save As leaves the original file on disk, so it keeps its schedule and the
+ * new file gets a copy. A rename or move leaves nothing at the old path, so
+ * the schedule moves. If the check fails, copy: a leftover entry for a missing
+ * path is harmless, a lost schedule is not.
+ */
+export const carryAutoSaveSchedule = async(
+  from: string,
+  to: string,
+  deps: CarryScheduleDeps
+): Promise<void> => {
+  const originalStillThere = await deps.isFile(from).catch(() => true)
+  if (originalStillThere) deps.copy(from, to)
+  else deps.move(from, to)
 }
 
 interface TrackedTab {
@@ -44,9 +67,7 @@ export const createAutoSaveScheduler = (deps: AutoSaveSchedulerDeps) => {
       let schedule: AutoSaveSchedule | undefined = schedules[tab.pathname]
 
       // A rename or Save As changes the tab's pathname; the schedule follows the
-      // tab unless the new path already has one of its own. After Save As the
-      // original file still exists but no longer has a schedule; this is the
-      // documented behaviour (docs/end-user/BASICS.md, "Scheduled autosave").
+      // tab unless the new path already has one of its own.
       if (
         previous &&
         tab.pathname &&
@@ -56,7 +77,7 @@ export const createAutoSaveScheduler = (deps: AutoSaveSchedulerDeps) => {
         schedules[previous.pathname]
       ) {
         schedule = schedules[previous.pathname]
-        deps.moveSchedule(previous.pathname, tab.pathname)
+        deps.carrySchedule(previous.pathname, tab.pathname)
       }
 
       if (!tab.pathname || !schedule || !isValidSchedule(schedule)) {
