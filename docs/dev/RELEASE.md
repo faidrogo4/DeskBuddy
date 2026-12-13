@@ -27,10 +27,6 @@ Opening the PR runs these workflows. They must be green before merging:
 
 When PR Build finishes it posts a comment on the PR with download links for each installer, kept for 30 days. Install the one for your computer and try the change in the real app before merging. That is the only check that covers things no test looks at, like how a feature feels to use.
 
-One check can look odd for reasons unrelated to a PR:
-
-- **Deploy website** skips its Cloudflare steps until the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets are set, so it should be green; if it fails, look at its lint or build step.
-
 ## 3. Merge
 
 Merge into `develop` once CI is green and you're happy with the installer. `develop` should always be releasable.

@@ -41,13 +41,17 @@ root holds only shared tooling and CI-facing scripts.
   pnpm-workspace.yaml       `packages: ['packages/*']` plus allowBuilds.
   pnpm-lock.yaml            Single lockfile, shared across all packages.
   eslint.config.js          Root ESLint v9 flat config (covers desktop +
-                            muyajs; website has its own ESLint v9 config
-                            and is ignored here).
+                            muyajs).
   scripts/                  Workspace-level scripts. postinstall.ts,
                             minify-locales.ts, generateThirdPartyLicense.ts,
                             validateLicenses.ts, thirdPartyChecker.ts all
                             target packages/desktop internally.
-  docs/                     Long-form developer docs.
+  docs/                     All documentation, read on GitHub (there is no
+                            docs website). dev/ is for developers, end-user/
+                            is linked from the app's Help menu and
+                            Preferences, CHANGELOG.md is the upstream
+                            history, and assets/ + themeImages/ hold the
+                            images the docs and README use.
   dist/                     Packaged installers from electron-builder
                             (git-ignored; electron-builder writes here via
                             `directories.output: ../../dist` so CI artifact
@@ -128,13 +132,6 @@ root holds only shared tooling and CI-facing scripts.
                             wired in playwright.config.ts but deferred
                             until BACKLOG Phase 3 lands engine-independent
                             specs.
-    website/                deskbuddy-website (Next.js 15 + React 19,
-                            deployed to Cloudflare Workers through
-                            @opennextjs/cloudflare). Standalone toolchain.
-                            Its own workflow (website-deploy.yml) lints,
-                            type-checks and builds it; the Cloudflare deploy
-                            is skipped until the CLOUDFLARE_* secrets are set.
-      src/ / content/ / public/ / next.config.ts / wrangler.toml
 ```
 
 The root has no `src/`, `test/`, `static/`, or `build/` of its own anymore — they all live in `packages/desktop/`.
@@ -171,11 +168,6 @@ pnpm run minify-locales
 # Performance debugging — exposes a Node inspector on :5858 against the previewed build
 pnpm run perf:inspect       # attach when ready
 pnpm run perf:inspect-brk   # break on first line
-
-# Website (checked by website-deploy.yml, not by desktop CI)
-pnpm --filter deskbuddy-website dev      # Next.js dev server on :3000
-pnpm --filter deskbuddy-website build    # next build
-pnpm --filter deskbuddy-website cf:build # OpenNext build for Cloudflare
 ```
 
 If you need to invoke a script directly inside a package, use
@@ -223,7 +215,7 @@ Enforced by ESLint + Prettier. Run `pnpm run lint` and `pnpm run typecheck` befo
 - 2-space indentation
 - No semicolons
 - Single quotes
-- TypeScript with `strict: true`; see `packages/website/content/docs/dev/TYPESCRIPT.md`
+- TypeScript with `strict: true`; see `docs/dev/TYPESCRIPT.md`
 - Cross-process types live in `packages/desktop/src/shared/types/`; ambient declarations in `packages/desktop/src/types/`
 - IPC channels are typed via the contract in `packages/desktop/src/shared/types/ipc.ts`
 - The renderer is fully sandboxed — every IPC and Node access goes through `window.electron.*` / `window.fileUtils.*` etc. (typed in `packages/desktop/src/types/global.d.ts`)
@@ -269,11 +261,11 @@ Muya  (packages/muya/)              ← workspace package @muyajs/core
 
 Most IPC channels between main and renderer use the `mt::` prefix (e.g. `mt::open-new-tab`, `mt::file-saved`). Some internal channels do not follow this convention (e.g. `language-changed`).
 
-See `packages/website/content/docs/dev/IPC.md` for conventions and examples.
+See `docs/dev/IPC.md` for conventions and examples.
 
 ## Further Reading
 
-`packages/website/content/docs/dev/` contains the deeper developer documentation referenced by this guide. Same files are published as the developer docs section on <https://github.com/faidrogo4/DeskBuddy/blob/develop/packages/website/content/docs/dev/README.md>:
+`docs/dev/` contains the deeper developer documentation referenced by this guide (index: `docs/dev/README.md`):
 
 - `ARCHITECTURE.md` — process/module layering beyond the summary above
 - `BUILD.md` — full platform build prerequisites (including the Arch Linux deps added recently)
@@ -308,7 +300,7 @@ See `packages/website/content/docs/dev/IPC.md` for conventions and examples.
 
 ## Shipping
 
-`packages/website/content/docs/dev/RELEASE.md` is the path from a PR to the installed app. In short:
+`docs/dev/RELEASE.md` is the path from a PR to the installed app. In short:
 
 - One change per PR into `develop`. In the PR's test plan, say what you did not test as well as what you did.
 - A release is a version bump in **both** `package.json` and `packages/desktop/package.json` (merged via PR), then **Actions → Release DeskBuddy → Run workflow** on `develop`. The workflow tags `v<version>` itself; don't push release tags from an agent session.
