@@ -4,7 +4,11 @@ import {
   nextRunAfter,
   type AutoSaveSchedules
 } from '@/util/autoSaveSchedule'
-import { createAutoSaveScheduler, type ScheduledTab } from '@/util/autoSaveScheduler'
+import {
+  carryAutoSaveSchedule,
+  createAutoSaveScheduler,
+  type ScheduledTab
+} from '@/util/autoSaveScheduler'
 
 // Built with the local-time constructor so the expectations hold in any TZ.
 // 2026-12-07 is a Monday.
@@ -67,7 +71,7 @@ describe('isValidSchedule', () => {
 describe('createAutoSaveScheduler', () => {
   const setup = (tabs: ScheduledTab[], schedules: AutoSaveSchedules) => {
     const saveTab = vi.fn()
-    const moveSchedule = vi.fn((from: string, to: string) => {
+    const carrySchedule = vi.fn((from: string, to: string) => {
       const schedule = schedules[from]
       if (schedule) schedules[to] = schedule
       delete schedules[from]
@@ -76,9 +80,9 @@ describe('createAutoSaveScheduler', () => {
       getTabs: () => tabs,
       getSchedules: () => schedules,
       saveTab,
-      moveSchedule
+      carrySchedule
     })
-    return { scheduler, saveTab, moveSchedule }
+    return { scheduler, saveTab, carrySchedule }
   }
 
   it('saves a dirty tab once its interval elapses, then re-arms', () => {
@@ -141,20 +145,20 @@ describe('createAutoSaveScheduler', () => {
 
   it('carries the schedule over when the tab is renamed', () => {
     const tab = { id: 't1', pathname: '/a.md', isSaved: false }
-    const { scheduler, moveSchedule } = setup([tab], {
+    const { scheduler, carrySchedule } = setup([tab], {
       '/a.md': { kind: 'interval', minutes: 10 }
     })
 
     scheduler.tick(at(7, 10))
     tab.pathname = '/renamed.md'
     scheduler.tick(at(7, 10, 1))
-    expect(moveSchedule).toHaveBeenCalledWith('/a.md', '/renamed.md')
+    expect(carrySchedule).toHaveBeenCalledWith('/a.md', '/renamed.md')
     expect(scheduler.nextDueAt('t1')).not.toBeNull()
   })
 
   it('does not overwrite a schedule the new path already has', () => {
     const tab = { id: 't1', pathname: '/a.md', isSaved: false }
-    const { scheduler, moveSchedule } = setup([tab], {
+    const { scheduler, carrySchedule } = setup([tab], {
       '/a.md': { kind: 'interval', minutes: 10 },
       '/b.md': { kind: 'daily', time: '09:00' }
     })
@@ -162,7 +166,7 @@ describe('createAutoSaveScheduler', () => {
     scheduler.tick(at(7, 8))
     tab.pathname = '/b.md'
     scheduler.tick(at(7, 8, 1))
-    expect(moveSchedule).not.toHaveBeenCalled()
+    expect(carrySchedule).not.toHaveBeenCalled()
     expect(scheduler.nextDueAt('t1')).toEqual(at(7, 9))
   })
 
@@ -174,5 +178,32 @@ describe('createAutoSaveScheduler', () => {
     tabs.pop()
     scheduler.tick(at(7, 10, 1))
     expect(scheduler.nextDueAt('t1')).toBeNull()
+  })
+})
+
+describe('carryAutoSaveSchedule', () => {
+  const run = async(isFile: () => Promise<boolean>) => {
+    const copy = vi.fn()
+    const move = vi.fn()
+    await carryAutoSaveSchedule('/a.md', '/b.md', { isFile, copy, move })
+    return { copy, move }
+  }
+
+  it('copies after Save As, so the original keeps its schedule', async() => {
+    const { copy, move } = await run(async() => true)
+    expect(copy).toHaveBeenCalledWith('/a.md', '/b.md')
+    expect(move).not.toHaveBeenCalled()
+  })
+
+  it('moves after a rename or move, when nothing is left at the old path', async() => {
+    const { copy, move } = await run(async() => false)
+    expect(move).toHaveBeenCalledWith('/a.md', '/b.md')
+    expect(copy).not.toHaveBeenCalled()
+  })
+
+  it('copies when the check fails, rather than lose the schedule', async() => {
+    const { copy, move } = await run(() => Promise.reject(new Error('ipc down')))
+    expect(copy).toHaveBeenCalledWith('/a.md', '/b.md')
+    expect(move).not.toHaveBeenCalled()
   })
 })

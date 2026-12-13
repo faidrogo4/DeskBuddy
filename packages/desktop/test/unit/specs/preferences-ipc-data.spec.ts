@@ -47,6 +47,19 @@ describe('preferences store IPC writes', () => {
     })
   })
 
+  it('copies a schedule and keeps the original', () => {
+    const store = usePreferencesStore()
+    store.SET_AUTO_SAVE_SCHEDULE('/notes/a.md', { kind: 'interval', minutes: 5 })
+    store.COPY_AUTO_SAVE_SCHEDULE('/notes/a.md', '/notes/copy.md')
+
+    expect(lastSent('mt::set-user-data')).toEqual({
+      autoSaveSchedules: {
+        '/notes/a.md': { kind: 'interval', minutes: 5 },
+        '/notes/copy.md': { kind: 'interval', minutes: 5 }
+      }
+    })
+  })
+
   it('saves a preference built from the store state it replaces', () => {
     const store = usePreferencesStore()
     store.SET_SINGLE_PREFERENCE({ type: 'themeCustomizations', value: { dark: { accentColor: '#111111' } } })
