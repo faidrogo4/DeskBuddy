@@ -81,7 +81,7 @@ async function nextFrames(page: Page): Promise<void> {
 
 async function expectMarkdownAfterFrames(page: Page, markdown: string): Promise<void> {
     await nextFrames(page);
-    expect(await getMarkdown(page)).toBe(markdown);
+    await expect.poll(() => getMarkdown(page)).toBe(markdown);
 }
 
 async function openTableGridBelow(page: Page, text: string): Promise<void> {
@@ -167,7 +167,7 @@ test.describe('table grid after Undo removed the line that opened it (#5355)', (
         const after = await lineTop();
         expect(after.scrollTop).toBe(before.scrollTop);
         expect(after.top).toBe(before.top);
-        expect(await getMarkdown(page)).toBe(`${lines.join('\n\n')}\n`);
+        await expect.poll(() => getMarkdown(page)).toBe(`${lines.join('\n\n')}\n`);
         expect(errors).toEqual([]);
     });
 

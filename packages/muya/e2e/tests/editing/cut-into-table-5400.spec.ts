@@ -46,7 +46,7 @@ test.describe('cut ending in a table', () => {
         await page.keyboard.press('Backspace');
 
         await expect.poll(() => getMarkdown(page)).toContain('after');
-        expect(await getMarkdown(page)).toContain('more');
+        await expect.poll(() => getMarkdown(page)).toContain('more');
         // The header cell is emptied on screen, and the unselected `1` stays.
         await expect.poll(() => cellTexts(page)).toEqual(['', '1']);
         expect(errors).toEqual([]);

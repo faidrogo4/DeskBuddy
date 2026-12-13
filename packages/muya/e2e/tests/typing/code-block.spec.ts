@@ -38,7 +38,7 @@ test.describe('code block', () => {
         await expect(codeBlock).toHaveClass(/mu-fenced-code/);
         await expect(codeBlock).toHaveClass(/mu-tilde-fence/);
         await expect(page.locator(editor.languageInput).first()).toBeVisible();
-        expect(await getMarkdown(page)).toContain('~~~');
+        await expect.poll(() => getMarkdown(page)).toContain('~~~');
 
         // The active block draws its own fence character in the marker.
         await page.locator(editor.codeContent).first().click();
@@ -81,7 +81,7 @@ test.describe('code block', () => {
             window.muya!.setContent('```js\nconst x = 1;\n```\n');
         });
         await expect(page.locator(editor.codeBlock).first()).toBeVisible();
-        expect(await getMarkdown(page)).toContain('const x = 1;');
+        await expect.poll(() => getMarkdown(page)).toContain('const x = 1;');
     });
 
     test('js code block highlights real code with Prism token spans and reflects ```js', async ({ page }) => {

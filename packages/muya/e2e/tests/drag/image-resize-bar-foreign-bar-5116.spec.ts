@@ -74,7 +74,7 @@ test.describe('ImageResizeBar ignores document content with class "bar" (#5116)'
         await dragAcross(page, page.locator('.mu-html-preview div.bar'));
 
         expect(errors, `renderer pageerrors: ${errors.join(' | ')}`).toEqual([]);
-        expect(await getMarkdown(page)).toBe(before);
+        await expect.poll(() => getMarkdown(page)).toBe(before);
     });
 
     test('drag-selecting over raw HTML with class "bar" after clicking an image keeps the image intact', async ({ page }) => {

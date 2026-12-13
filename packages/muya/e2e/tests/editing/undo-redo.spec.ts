@@ -49,7 +49,7 @@ test.describe('undo / redo', () => {
         await page.evaluate(() => window.muya!.undo());
         // Only the deletion is undone — the full typed text comes back.
         await expect(para).toContainText('hello world');
-        expect(await getMarkdown(page)).toContain('hello world');
+        await expect.poll(() => getMarkdown(page)).toContain('hello world');
     });
 
     test('typed words split into separate undo steps (#3825)', async ({ page }) => {
