@@ -222,6 +222,7 @@
     "ignoreWord": "Yoksay",
     "noSuggestions": "Öneri yok",
     "editDictionary": "Sözlüğü Düzenle...",
+    "closeOutSelected": "Seçili öğeleri kapat ({count} açık)",
     "closeOutList": "Bu listeyi kapat ({count} açık)",
     "closeOutBeforeToday": "Bugünden öncekilerin tümünü kapat ({count} açık)",
     "addChecklistColumn": "Kontrol listesi sütunu ekle",

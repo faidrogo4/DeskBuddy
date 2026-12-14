@@ -222,6 +222,7 @@
     "ignoreWord": "Ignore",
     "noSuggestions": "No Suggestions",
     "editDictionary": "Edit Dictionary...",
+    "closeOutSelected": "Close Out Selected Items ({count} open)",
     "closeOutList": "Close Out This List ({count} open)",
     "closeOutBeforeToday": "Close Out Everything Before Today ({count} open)",
     "addChecklistColumn": "Add Checklist Column",

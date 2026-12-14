@@ -228,6 +228,8 @@ export interface IpcSendChannels {
 
 /** What a right-click in the editor landed on, for the checklist menu items. */
 export interface ChecklistMenuContext {
+  /** Open checklist items whose line is in the editor's selection; 0 without one. */
+  selectedOpen: number
   /** Open items in the right-clicked checklist; 0 outside one. */
   listOpen: number
   /** Open items in the file under a heading dated before today. */
@@ -238,6 +240,8 @@ export interface ChecklistMenuContext {
    */
   columns: number
 }
+
+export type CloseOutKind = 'selected' | 'list' | 'beforeToday'
 
 export type ChecklistColumnsAction = 'add' | 'breakOut' | 'breakOutAll'
 
@@ -269,7 +273,7 @@ export interface IpcMainEventChannels {
   'mt::cm-copy-as-html': []
   'mt::cm-copy-as-rich': []
   'mt::cm-checklist-columns': [action: ChecklistColumnsAction]
-  'mt::cm-close-out': [kind: 'list' | 'beforeToday']
+  'mt::cm-close-out': [kind: CloseOutKind]
   'mt::cm-insert-paragraph': [direction: 'before' | 'after']
   'mt::cm-paste-as-plain-text': []
   'mt::current-language': [language: string]

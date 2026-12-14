@@ -154,9 +154,11 @@ import {
   checklistContext,
   claimContextMenu,
   closeOutBeforeToday,
+  closeOutItems,
   closeOutList,
   outermostTaskLists,
-  ownsContextMenu
+  ownsContextMenu,
+  selectedOpenItems
 } from './closeOut'
 import {
   addChecklistColumn,
@@ -1785,6 +1787,15 @@ const handleInsertParagraph = (location: unknown) => {
 // menu, so a right-click first reports what it landed on, synchronously.
 const contextMenuOwner = {}
 let rightClickedList = -1
+let rightClickedSelection: number[] = []
+
+/** The editor's selection, if it lies inside `root`. */
+const selectionIn = (root: Element): Range | null => {
+  const selection = window.getSelection()
+  if (!selection || !selection.rangeCount) return null
+  const range = selection.getRangeAt(0)
+  return root.contains(range.startContainer) && root.contains(range.endContainer) ? range : null
+}
 
 const onEditorContextMenu = (event: MouseEvent) => {
   const root = editor.value?.domNode
@@ -1792,12 +1803,18 @@ const onEditorContextMenu = (event: MouseEvent) => {
   const target = event.target instanceof Element ? event.target : null
   const { list, listOpen, beforeToday } = checklistContext(root, target, toDay(new Date()))
   rightClickedList = list
+  rightClickedSelection = selectedOpenItems(root, selectionIn(root))
   const clickedList = list >= 0 ? outermostTaskLists(root)[list] : undefined
   // Columns are drawn by the sections decoration, so without it there is
   // nothing to add a column to.
   const columns = clickedList && checklistSections.value ? renderedColumnCount(clickedList) : 0
   claimContextMenu(contextMenuOwner)
-  window.electron.ipcRenderer.sendSync('mt::editor-checklist-context', { listOpen, beforeToday, columns })
+  window.electron.ipcRenderer.sendSync('mt::editor-checklist-context', {
+    selectedOpen: rightClickedSelection.length,
+    listOpen,
+    beforeToday,
+    columns
+  })
 }
 
 const handleCloseOut = (kind: unknown) => {
@@ -1806,11 +1823,13 @@ const handleCloseOut = (kind: unknown) => {
   muya.flush()
   const state = muya.getState()
   const result =
-    kind === 'list'
-      ? rightClickedList >= 0
-        ? closeOutList(state, rightClickedList)
-        : null
-      : closeOutBeforeToday(state, toDay(new Date()))
+    kind === 'selected'
+      ? closeOutItems(state, rightClickedSelection)
+      : kind === 'list'
+        ? rightClickedList >= 0
+          ? closeOutList(state, rightClickedList)
+          : null
+        : closeOutBeforeToday(state, toDay(new Date()))
   if (result?.closed) muya.replaceContent(result.state)
 }
 

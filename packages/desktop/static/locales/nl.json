@@ -222,6 +222,7 @@
     "ignoreWord": "Negeren",
     "noSuggestions": "Geen suggesties",
     "editDictionary": "Woordenboek bewerken...",
+    "closeOutSelected": "Geselecteerde items afsluiten ({count} open)",
     "closeOutList": "Deze lijst afsluiten ({count} open)",
     "closeOutBeforeToday": "Alles vóór vandaag afsluiten ({count} open)",
     "addChecklistColumn": "Checklistkolom toevoegen",

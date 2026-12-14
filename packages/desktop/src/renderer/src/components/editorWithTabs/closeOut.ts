@@ -77,6 +77,15 @@ const closeWhere = (
 export const closeOutList = (state: readonly TState[], list: number): CloseOutResult =>
   closeWhere(state, (item) => item.list === list, toDay(new Date()))
 
+/**
+ * Close the open items at these positions among all the file's task items, in
+ * document order (the order `selectedOpenItems` reports them in).
+ */
+export const closeOutItems = (state: readonly TState[], indices: readonly number[]): CloseOutResult => {
+  const chosen = new Set(indices)
+  return closeWhere(state, (_item, index) => chosen.has(index), toDay(new Date()))
+}
+
 /** Close every open item under a heading dated before `today`. */
 export const closeOutBeforeToday = (state: readonly TState[], today: Day): CloseOutResult =>
   closeWhere(state, (_item, index, days) => days()[index] === 'past', today)
@@ -116,6 +125,46 @@ export const scanRendered = (root: Element): { parts: DocumentPart[]; items: Ele
     }
   })
   return { parts, items }
+}
+
+// A selection's boundary often sits at offset 0 of the next line (a triple
+// click, or a drag that ends at a line's start), which DOM intersection counts
+// as touching that line. So a line counts only if selected text is in it; a
+// line with no text counts only when the selection runs past it on both sides.
+const selectsTextIn = (range: Range, node: Node): boolean => {
+  if (!range.intersectsNode(node)) return false
+  const part = (node.ownerDocument ?? document).createRange()
+  part.selectNodeContents(node)
+  if (!part.toString().trim()) {
+    return (
+      range.compareBoundaryPoints(Range.START_TO_START, part) < 0 &&
+      range.compareBoundaryPoints(Range.END_TO_END, part) > 0
+    )
+  }
+  if (range.compareBoundaryPoints(Range.START_TO_START, part) > 0) {
+    part.setStart(range.startContainer, range.startOffset)
+  }
+  if (range.compareBoundaryPoints(Range.END_TO_END, part) < 0) part.setEnd(range.endContainer, range.endOffset)
+  return part.toString().trim().length > 0
+}
+
+/** The item's own line: everything in it but its checkbox and any nested lists. */
+const ownLine = (item: Element): Element[] =>
+  Array.from(item.children).filter((child) => !child.matches('input, ul, ol'))
+
+/**
+ * Positions, among all task items of `root` in document order, of the open
+ * items whose own line `range` selects text in. A highlighted parent doesn't
+ * take its sub-items along; only the lines actually highlighted count.
+ */
+export const selectedOpenItems = (root: Element, range: Range | null): number[] => {
+  if (!range || range.collapsed) return []
+  const selected: number[] = []
+  scanRendered(root).items.forEach((item, index) => {
+    if (renderedStatus(item) !== 'open') return
+    if (ownLine(item).some((part) => selectsTextIn(range, part))) selected.push(index)
+  })
+  return selected
 }
 
 export interface ChecklistContext {
