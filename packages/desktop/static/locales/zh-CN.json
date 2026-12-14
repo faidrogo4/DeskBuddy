@@ -222,6 +222,7 @@
     "ignoreWord": "忽略",
     "noSuggestions": "无建议",
     "editDictionary": "编辑词典…",
+    "closeOutSelected": "结束所选事项（{count} 项未完成）",
     "closeOutList": "结束此清单（{count} 项未完成）",
     "closeOutBeforeToday": "结束今天之前的全部事项（{count} 项未完成）",
     "addChecklistColumn": "添加清单列",

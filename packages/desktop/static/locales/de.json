@@ -222,6 +222,7 @@
     "ignoreWord": "Ignorieren",
     "noSuggestions": "Keine Vorschläge",
     "editDictionary": "Wörterbuch bearbeiten...",
+    "closeOutSelected": "Ausgewählte Einträge abschließen ({count} offen)",
     "closeOutList": "Diese Liste abschließen ({count} offen)",
     "closeOutBeforeToday": "Alles vor heute abschließen ({count} offen)",
     "addChecklistColumn": "Checkliste als Spalte hinzufügen",

@@ -222,6 +222,7 @@
     "ignoreWord": "무시",
     "noSuggestions": "추천 단어 없음",
     "editDictionary": "사전 편집...",
+    "closeOutSelected": "선택한 항목 마감 (미완료 {count}개)",
     "closeOutList": "이 목록 마감 (미완료 {count}개)",
     "closeOutBeforeToday": "오늘 이전 항목 모두 마감 (미완료 {count}개)",
     "addChecklistColumn": "체크리스트 열 추가",

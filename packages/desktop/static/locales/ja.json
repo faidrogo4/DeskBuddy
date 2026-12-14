@@ -222,6 +222,7 @@
     "ignoreWord": "無視",
     "noSuggestions": "候補なし",
     "editDictionary": "辞書の編集...",
+    "closeOutSelected": "選択した項目を締める（未完了 {count} 件）",
     "closeOutList": "このリストを締める（未完了 {count} 件）",
     "closeOutBeforeToday": "今日より前をすべて締める（未完了 {count} 件）",
     "addChecklistColumn": "チェックリストの列を追加",

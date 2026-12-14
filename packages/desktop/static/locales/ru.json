@@ -222,6 +222,7 @@
     "ignoreWord": "Пропустить",
     "noSuggestions": "Нет вариантов",
     "editDictionary": "Редактировать словарь...",
+    "closeOutSelected": "Закрыть выделенные пункты (открыто: {count})",
     "closeOutList": "Закрыть этот список (открыто: {count})",
     "closeOutBeforeToday": "Закрыть всё до сегодняшнего дня (открыто: {count})",
     "addChecklistColumn": "Добавить столбец чек-листа",

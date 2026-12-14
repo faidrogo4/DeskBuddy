@@ -222,6 +222,7 @@
     "ignoreWord": "Ignorar",
     "noSuggestions": "Sin sugerencias",
     "editDictionary": "Editar Diccionario...",
+    "closeOutSelected": "Cerrar los elementos seleccionados ({count} pendientes)",
     "closeOutList": "Cerrar esta lista ({count} pendientes)",
     "closeOutBeforeToday": "Cerrar todo lo anterior a hoy ({count} pendientes)",
     "addChecklistColumn": "Añadir columna de lista de tareas",

@@ -1,5 +1,5 @@
 import { ipcMain, type BrowserWindow, type MenuItemConstructorOptions } from 'electron'
-import type { ChecklistColumnsAction, ChecklistMenuContext } from '@shared/types/ipc'
+import type { ChecklistColumnsAction, ChecklistMenuContext, CloseOutKind } from '@shared/types/ipc'
 import { t } from '../../i18n'
 
 /**
@@ -26,14 +26,24 @@ export const takeChecklistContext = (win: BrowserWindow): ChecklistMenuContext |
   return entry && Date.now() - entry.at < STALE_MS ? entry.context : null
 }
 
-const closeOut = (kind: 'list' | 'beforeToday'): MenuItemConstructorOptions['click'] =>
+const closeOut = (kind: CloseOutKind): MenuItemConstructorOptions['click'] =>
   (_menuItem, targetWindow) => {
     ;(targetWindow as BrowserWindow | undefined)?.webContents.send('mt::cm-close-out', kind)
   }
 
-/** "Close out this list" and "Close out everything before today", where they would close something. */
+/**
+ * "Close out selected items", "Close out this list" and "Close out everything
+ * before today", where they would close something.
+ */
 export const getCloseOutMenuItems = (context: ChecklistMenuContext | null): MenuItemConstructorOptions[] => {
   const items: MenuItemConstructorOptions[] = []
+  if (context?.selectedOpen) {
+    items.push({
+      id: 'closeOutSelectedMenuItem',
+      label: t('contextMenu.closeOutSelected', { count: context.selectedOpen }),
+      click: closeOut('selected')
+    })
+  }
   if (context?.listOpen) {
     items.push({
       id: 'closeOutListMenuItem',
