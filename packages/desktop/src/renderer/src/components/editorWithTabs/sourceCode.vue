@@ -31,6 +31,7 @@ import {
 import { useEditorStore } from '@/store/editor'
 import { usePreferencesStore } from '@/store/preferences'
 import { findMarkdownHeadingLine, scrollSourceEditorToLine } from '@/util/sourceModeToc'
+import { ScrollAnchorKeeper } from '@/util/scrollAnchor'
 import { replaceImagePlaceholder } from '@/util/imagePlaceholder'
 import { storeToRefs } from 'pinia'
 import type CodeMirror from 'codemirror'
@@ -397,7 +398,10 @@ const handleScrollToHeader = (slug: unknown) => {
   scrollSourceEditorToLine(editor.value, line, sourceCodeContainer.value)
 }
 
-const resizeObserver = new ResizeObserver(() => editor.value?.refresh())
+// Re-measures CodeMirror on every resize and keeps the line at the top of the
+// view in place as the wrapped lines reflow.
+let scrollKeeper: ScrollAnchorKeeper | null = null
+const captureScrollAnchor = () => scrollKeeper?.capture()
 watch(
   () => editorStore.tabs.map((file) => file.id),
   (ids) => {
@@ -473,12 +477,20 @@ onMounted(() => {
   updateSelectionWordCount(codeMirrorInstance)
 
   listenChange(codeMirrorInstance)
-  resizeObserver.observe(container!)
+  codeMirrorInstance.on('change', captureScrollAnchor)
+  container!.addEventListener('scroll', captureScrollAnchor, { passive: true })
+  scrollKeeper = new ScrollAnchorKeeper(
+    container!,
+    () => container!.querySelector('.CodeMirror-code'),
+    () => editor.value?.refresh()
+  )
 })
 
 onBeforeUnmount(() => {
   flushSourceEditor()
-  resizeObserver.disconnect()
+  sourceCodeContainer.value?.removeEventListener('scroll', captureScrollAnchor)
+  scrollKeeper?.disconnect()
+  scrollKeeper = null
   viewDestroyed.value = true
   if (commitTimer.value) clearTimeout(commitTimer.value)
 
