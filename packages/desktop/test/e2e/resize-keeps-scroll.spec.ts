@@ -52,7 +52,11 @@ const topText = (page: Page, mode: 'wysiwyg' | 'source') =>
     )
     const edge = container.getBoundingClientRect().top + 1
     for (const block of Array.from(blocks)) {
-      if (block.getBoundingClientRect().bottom > edge) return (block.textContent ?? '').slice(0, 14)
+      if (block.getBoundingClientRect().bottom > edge) {
+        // A source line also holds its line number; read the text alone.
+        const text = mode === 'source' ? block.querySelector('.CodeMirror-line') : block
+        return (text?.textContent ?? '').slice(0, 14)
+      }
     }
     return ''
   }, mode)
@@ -70,9 +74,10 @@ const scrollToParagraph = (page: Page, mode: 'wysiwyg' | 'source', paragraph: nu
             : '.editor-component .mu-container > *'
         )
       )
-      const target = blocks.find((block) =>
-        block.textContent?.startsWith(`Paragraph ${paragraph}.`)
-      )!
+      const target = blocks.find((block) => {
+        const text = mode === 'source' ? block.querySelector('.CodeMirror-line') : block
+        return text?.textContent?.startsWith(`Paragraph ${paragraph}.`)
+      })!
       container.scrollTop +=
         target.getBoundingClientRect().top - container.getBoundingClientRect().top + 5
     },
