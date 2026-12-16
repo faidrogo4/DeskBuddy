@@ -1,6 +1,6 @@
 import type { Bounds, BuddyBrain, Gesture, Point, SoundKind, Step } from './brain'
 import type { BuddyEvent, Commentator, FileInfo, Reaction } from './commentary/types'
-import type { ReadResult } from './reader'
+import { isReadable, isBlockShown, type ReadResult, type ViewArea } from './reader'
 import type { ChecklistChange } from './watch'
 
 // Turns what the user does in the app into buddy performances: it builds the
@@ -40,18 +40,22 @@ export interface Spot extends Point {
 /**
  * Where the buddy should stand to point at `rect`: beside it at the height of
  * its first line, on the right when there's room (away from checkboxes, which
- * sit on the left), else on the left.
+ * sit on the left), else on the left. With an `area`, it points at the part of
+ * the rect that shows in it, never at a part scrolled out of view.
  */
 export const standBeside = (
   rect: { left: number; right: number; top: number; height: number },
   size: { width: number; height: number },
-  bounds: Bounds
+  bounds: Bounds,
+  area?: ViewArea
 ): Spot => {
   const gap = 12
   const half = size.width / 2
   // The pointing arm is drawn in sprite row 6 of 14, ~30 px above the feet.
   const armAboveFeet = size.height * (7.5 / 14)
-  const pointY = rect.top + Math.min(rect.height / 2, 12)
+  const top = area ? Math.max(rect.top, area.top) : rect.top
+  const bottom = area ? Math.min(rect.top + rect.height, area.bottom) : rect.top + rect.height
+  const pointY = top + Math.max(0, Math.min((bottom - top) / 2, 12))
   const y = pointY + armAboveFeet
   const right = rect.right + gap + half
   if (right + half <= bounds.right) return { x: right, y, toward: { x: rect.right, y: pointY } }
@@ -59,6 +63,10 @@ export const standBeside = (
   if (left - half >= bounds.left) return { x: left, y, toward: { x: rect.left, y: pointY } }
   return { x: bounds.right - half, y, toward: { x: rect.right, y: pointY } }
 }
+
+/** Targets that are a line of text, which must be readable rather than merely on screen. */
+const isTextTarget = (target: Reaction['target']): boolean =>
+  target?.kind === 'checklistItem' || target?.kind === 'heading'
 
 export interface DirectorOptions {
   brain: BuddyBrain
@@ -139,20 +147,22 @@ export class Director {
     const read = this.options.readActive()
     if (!read) return
 
+    // Items are matched by text, and a daily log repeats the same item day
+    // after day: prefer the one on screen, which is the one just clicked.
     const first = change.items[0]
-    let list = -1
-    let item = -1
-    read.snapshot.checklists.some((checklist, index) => {
-      const found = checklist.items.findIndex(
-        (entry) => entry.text === first && entry.checked === change.checked
-      )
-      if (found < 0) return false
-      list = index
-      item = found
-      return true
+    const matches: { list: number; item: number; visible: boolean }[] = []
+    read.snapshot.checklists.forEach((checklist, list) => {
+      checklist.items.forEach((entry, item) => {
+        if (entry.text === first && entry.checked === change.checked) {
+          matches.push({ list, item, visible: entry.visible !== false })
+        }
+      })
     })
-    const checklist = read.snapshot.checklists[list]
-    if (!checklist) return
+    const match = matches.find((entry) => entry.visible) ?? matches[0]
+    const checklist = match && read.snapshot.checklists[match.list]
+    if (!match || !checklist) return
+    const { list, item } = match
+    const unchecked = checklist.items.filter((entry) => !entry.checked)
 
     const now = this.now()
     this.checks = change.checked
@@ -168,7 +178,9 @@ export class Director {
         item,
         done: checklist.done,
         total: checklist.total,
-        remaining: checklist.items.filter((entry) => !entry.checked).map((entry) => entry.text),
+        remaining: unchecked.map((entry) => entry.text),
+        remainingInView: unchecked.filter((entry) => entry.visible !== false).map((entry) => entry.text),
+        inView: match.visible,
         streak: this.checks.length
       },
       read
@@ -209,10 +221,16 @@ export class Director {
     }
 
     const target = reaction.target && read ? read.resolve(reaction.target) : null
-    const rect = target?.anchor.getBoundingClientRect()
-    const onScreen = !!rect && rect.bottom > 0 && rect.top < window.innerHeight
-    if (target && rect && onScreen) {
-      const spot = standBeside(rect, size, bounds())
+    // Checked again now, against where the document shows (not the whole
+    // window, which includes the tab bar): the buddy only walks to and points
+    // at what the user can see.
+    const area = read?.area()
+    const onScreen =
+      !!target &&
+      !!area &&
+      (isTextTarget(reaction.target) ? isReadable(target.anchor, area) : isBlockShown(target.element, area))
+    if (target && area && onScreen) {
+      const spot = standBeside(target.anchor.getBoundingClientRect(), size, bounds(), area)
       if (Math.hypot(spot.x - brain.x, spot.y - brain.y) > MIN_MOVE) steps.push({ do: 'goto', to: spot })
       if (reaction.say) steps.push({ do: 'say', text: reaction.say })
       steps.push({ do: 'cue', fn: () => highlight(target.element, Math.max(ms, 1500)) })

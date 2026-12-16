@@ -66,14 +66,21 @@
               :fill="emoteIcon.color"
             />
           </svg>
-          <div
-            v-if="speechText"
-            :key="speechSeq"
-            class="desk-buddy-speech"
-            role="status"
-          >
-            {{ speechText }}
-          </div>
+        </div>
+      </div>
+      <div
+        v-if="speechText"
+        ref="speechAnchor"
+        class="desk-buddy-speech-anchor"
+      >
+        <div
+          ref="speechBubble"
+          :key="speechSeq"
+          class="desk-buddy-speech"
+          :style="{ maxWidth: `${bubbleWidth}px` }"
+          role="status"
+        >
+          {{ speechText }}
         </div>
       </div>
     </div>
@@ -93,7 +100,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useI18n } from 'vue-i18n'
 import { normalizeBuddyName } from 'common/deskBuddy'
@@ -121,6 +128,7 @@ import type { FileInfo } from './commentary/types'
 import { findActiveEditor, readDocument } from './reader'
 import { ChecklistWatcher } from './watch'
 import { greetWithToday } from './greeting'
+import { bubbleMaxWidth, emoteOffset, placeBubble } from './bubble'
 
 /** Screen px per sprite pixel. */
 const CELL = 4
@@ -132,6 +140,10 @@ const FAREWELL_MS = 900
 const POOF_MS = 280
 const HOME_STORAGE_KEY = 'deskBuddy.home'
 const SETTLED_FRAME_MS = 66
+/** How far a party hat pokes up above the head, in px. */
+const HAT_RAISE = 18
+/** The emote icon's distance from the middle of the head, in px. */
+const EMOTE_OFFSET = 30
 
 /** Wordings per speech kind: `deskBuddy.speech.<kind>1` … `<kind>N` in the locales. */
 const SPEECH_VARIANTS: Record<SpeechKind, number> = {
@@ -174,6 +186,8 @@ const shadow = ref<HTMLElement | null>(null)
 const lift = ref<HTMLElement | null>(null)
 const sprite = ref<HTMLElement | null>(null)
 const overhead = ref<HTMLElement | null>(null)
+const speechAnchor = ref<HTMLElement | null>(null)
+const speechBubble = ref<HTMLElement | null>(null)
 
 /** Whether the buddy is on screen, including while it waves goodbye. */
 const present = ref(false)
@@ -221,6 +235,36 @@ const readBounds = (): Bounds => {
   const titleBar = document.querySelector('.title-bar')
   const top = titleBar ? Math.max(0, titleBar.getBoundingClientRect().bottom) : 0
   return { left: 4, top: top + 4, right: window.innerWidth - 4, bottom: window.innerHeight - 6 }
+}
+
+/** The widest the speech bubble may be; narrower in a small window so it still fits. */
+const bubbleWidth = ref(bubbleMaxWidth(readBounds()))
+
+/** Where the buddy was last drawn, for placing the bubble. */
+let drawn: { x: number; y: number; z: number; hat: boolean } | null = null
+
+/**
+ * Keeps the speech bubble whole inside the window: over the head when it
+ * fits, slid in toward the middle near the sides, under the feet when there
+ * is no room above. Runs every drawn frame while the buddy talks, and right
+ * after a new line renders so it never shows a frame in the wrong place.
+ */
+const placeSpeech = (): void => {
+  const anchor = speechAnchor.value
+  const bubble = speechBubble.value
+  if (!anchor || !bubble || !drawn) return
+  const { x, y, z, hat } = drawn
+  const placement = placeBubble({
+    x,
+    y,
+    headTop: y - z - HEIGHT - (hat ? HAT_RAISE : 0),
+    width: bubble.offsetWidth,
+    height: bubble.offsetHeight,
+    bounds: readBounds()
+  })
+  anchor.style.transform = `translate(${placement.left - x}px, ${placement.top - y}px)`
+  bubble.style.setProperty('--tail-x', `${placement.tailX}px`)
+  bubble.classList.toggle('below', placement.below)
 }
 
 /** Where the buddy was last put down, in px; stored as fractions of the window size. */
@@ -279,12 +323,17 @@ const frame = (now: number): void => {
   shadow.value!.style.transform = `translate(-50%, -50%) scale(${view.shadowScale})`
   sprite.value!.style.transformOrigin = view.tiltOrigin === 'top' ? '50% 0%' : '50% 100%'
   sprite.value!.style.transform = `rotate(${view.tilt}deg) scale(${view.scaleX * view.facing}, ${view.scaleY})`
-  // Keep the speech bubble on screen near the window's left and right edges.
-  const margin = 110
-  const shift = Math.min(Math.max(view.x, margin), window.innerWidth - margin) - view.x
-  // A party hat pokes up into where the bubble sits; lift the bubble clear of it.
-  const raise = view.pose.prop === 'partyHat' ? -18 : 0
-  overhead.value!.style.transform = `translate(${shift}px, ${raise}px)`
+  const hat = view.pose.prop === 'partyHat'
+  drawn = { x: view.x, y: view.y, z: view.z, hat }
+  // A party hat pokes up into where the emote sits; lift it clear of the hat.
+  overhead.value!.style.transform = `translate(0, ${hat ? -HAT_RAISE : 0}px)`
+  if (emoteIcon.value) {
+    const width = emoteIcon.value.width * 3
+    overhead.value!.style.setProperty(
+      '--emote-x',
+      `${emoteOffset(view.x, EMOTE_OFFSET, width, readBounds())}px`
+    )
+  }
 
   const key = poseKey(view.pose)
   if (key !== lastPoseKey) {
@@ -300,6 +349,7 @@ const frame = (now: number): void => {
     speechSeq.value = view.speech.seq
     speechText.value = view.speech.text ?? (view.speech.kind ? speechLine(view.speech.kind) : '')
   }
+  if (speechText.value) placeSpeech()
   drawHighlight(now)
 
   for (const sound of brain.drainSounds()) {
@@ -420,7 +470,15 @@ const onWindowPointerUp = (): void => {
 
 const onDocumentLeave = (): void => brain?.pointerLeaveWindow(performance.now())
 const onKeyDown = (): void => brain?.keyActivity(performance.now())
-const onResize = (): void => brain?.setBounds(readBounds())
+const onResize = (): void => {
+  const bounds = readBounds()
+  brain?.setBounds(bounds)
+  bubbleWidth.value = bubbleMaxWidth(bounds)
+  nextTick(placeSpeech)
+}
+
+// A new line has just rendered: place it before it is painted.
+watch([speechText, speechSeq], placeSpeech, { flush: 'post' })
 
 const onContextMenu = (event: MouseEvent): void => {
   showBuddyContextMenu(event, () => {
@@ -669,7 +727,8 @@ onBeforeUnmount(() => {
 }
 
 .leaving .desk-buddy-shadow,
-.leaving .desk-buddy-overhead {
+.leaving .desk-buddy-overhead,
+.leaving .desk-buddy-speech-anchor {
   opacity: 0;
   transition: opacity 0.2s;
 }
@@ -691,7 +750,7 @@ onBeforeUnmount(() => {
   }
 }
 
-/* Above the head; shifted sideways near the window edges by the frame loop. */
+/* Above the head; lifted clear of a party hat by the frame loop. */
 .desk-buddy-overhead {
   position: absolute;
   left: 0;
@@ -703,17 +762,32 @@ onBeforeUnmount(() => {
 /* Beside the head rather than above it, so it never sits under the bubble. */
 .desk-buddy-emote {
   position: absolute;
-  left: 30px;
+  /* On the right of the head, or the left near the window's right edge. */
+  left: var(--emote-x, 30px);
   bottom: -20px;
   animation: desk-buddy-pop 0.22s cubic-bezier(0.3, 1.8, 0.5, 1);
 }
 
-.desk-buddy-speech {
+/*
+ * Positioned by the frame loop (see bubble.ts) so the whole bubble stays in
+ * the window: over the head, slid in toward the middle near the sides, or
+ * under the feet when there is no room above.
+ */
+.desk-buddy-speech-anchor {
   position: absolute;
   left: 0;
-  bottom: 6px;
-  transform: translateX(-50%);
-  max-width: 200px;
+  top: 0;
+  width: 0;
+  height: 0;
+}
+
+.desk-buddy-speech {
+  --tail-x: 50%;
+  position: absolute;
+  left: 0;
+  top: 0;
+  box-sizing: border-box;
+  max-width: 218px;
   width: max-content;
   padding: 3px 9px 4px;
   border-radius: 4px;
@@ -724,15 +798,21 @@ onBeforeUnmount(() => {
     0 3px 0 2px rgba(0, 0, 0, 0.12);
   font: 600 12px/1.35 var(--codeFontFamily, ui-monospace, monospace);
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
   text-align: center;
+  transform-origin: var(--tail-x) 100%;
   animation: desk-buddy-pop 0.22s cubic-bezier(0.3, 1.8, 0.5, 1);
 }
 
-/* Pixel tail under the bubble. */
+.desk-buddy-speech.below {
+  transform-origin: var(--tail-x) 0%;
+}
+
+/* Pixel tail pointing down at the head. */
 .desk-buddy-speech::after {
   content: '';
   position: absolute;
-  left: 50%;
+  left: var(--tail-x);
   bottom: -6px;
   width: 6px;
   height: 6px;
@@ -744,15 +824,21 @@ onBeforeUnmount(() => {
     0 2px 0 0 var(--editorColor80, #333);
 }
 
-@keyframes desk-buddy-pop {
-  from {
-    transform: translateX(var(--pop-x, 0)) scale(0.4);
-    opacity: 0;
-  }
+/* Under the feet the tail points up at the buddy instead. */
+.desk-buddy-speech.below::after {
+  top: -6px;
+  bottom: auto;
+  box-shadow:
+    2px 0 0 0 var(--editorColor80, #333),
+    -2px 0 0 0 var(--editorColor80, #333),
+    0 -2px 0 0 var(--editorColor80, #333);
 }
 
-.desk-buddy-speech {
-  --pop-x: -50%;
+@keyframes desk-buddy-pop {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
