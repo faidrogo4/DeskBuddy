@@ -86,20 +86,19 @@ class FakeLayout {
       this.root.appendChild(block)
       this.blocks.push(block)
     }
-    const layout = this
     Object.defineProperty(this.container, 'scrollTop', {
-      get: () => layout.scrollTop,
+      get: () => this.scrollTop,
       set: (value: number) => {
-        layout.scrollTop = Math.max(0, Math.min(value, layout.maxScroll()))
+        this.scrollTop = Math.max(0, Math.min(value, this.maxScroll()))
       }
     })
-    Object.defineProperty(this.container, 'clientWidth', { get: () => layout.width })
-    Object.defineProperty(this.container, 'clientHeight', { get: () => layout.height })
-    this.container.getBoundingClientRect = () => new DOMRect(0, 0, layout.width, layout.height)
+    Object.defineProperty(this.container, 'clientWidth', { get: () => this.width })
+    Object.defineProperty(this.container, 'clientHeight', { get: () => this.height })
+    this.container.getBoundingClientRect = () => new DOMRect(0, 0, this.width, this.height)
     for (const [index, block] of this.blocks.entries()) {
       block.getBoundingClientRect = () => {
-        const { top, height } = layout.blockBox(index)
-        return new DOMRect(0, top - layout.scrollTop, layout.width, height)
+        const { top, height } = this.blockBox(index)
+        return new DOMRect(0, top - this.scrollTop, this.width, height)
       }
     }
   }
@@ -232,12 +231,14 @@ describe('ScrollAnchorKeeper', () => {
         constructor(callback: ResizeObserverCallback) {
           observed = callback
         }
+
         observe() {}
+
         disconnect() {}
       }
     )
     vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => {
-      cb(0)
+      cb(performance.now())
       return 0
     })
     layout = new FakeLayout(Array.from({ length: 120 }, (_, i) => 150 + (i % 5) * 120))
