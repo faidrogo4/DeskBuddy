@@ -143,6 +143,7 @@ import {
   TOP_LEVEL_HEADINGS_SELECTOR
 } from '@/util/tocNavigation'
 import { findActiveHeadingSlug, type HeadingPosition } from '@/util/findActiveHeading'
+import { ScrollAnchorKeeper } from '@/util/scrollAnchor'
 import { addCommonStyle, setEditorWidth } from '@/util/theme'
 import { usePreferencesStore } from '@/store/preferences'
 import { useEditorStore } from '@/store/editor'
@@ -319,6 +320,9 @@ let spellchecker: SpellChecker | null = null
 let switchLanguageCommand: SpellcheckerLanguageCommand | null = null
 // The engine has no `scroll` event; we listen on the scroll container directly.
 let scrollHandler: ((e: Event) => void) | null = null
+// Keeps the text at the top of the view in place when the window or pane is
+// resized and the document rewraps.
+let scrollKeeper: ScrollAnchorKeeper | null = null
 
 // The engine's undo/redo history (`getHistory()`) has a different shape than
 // the desktop store's `tab.history` (which drives the save/dirty tracking and
@@ -1678,6 +1682,7 @@ const handleFileChange = (payload: unknown) => {
   loadedTabId = id
   const container = getScrollContainer()
   if (!container) return
+  scrollKeeper?.reset()
 
   if (typeof newMarkdown === 'string') {
     // Returning from source-code mode: the WYSIWYG engine is never unmounted
@@ -1777,6 +1782,8 @@ const handleFileChange = (payload: unknown) => {
     container.style.pointerEvents = ''
     scrollToCursor(0)
   }
+  // Queued after the scroll above, which lands on the next frame.
+  scrollKeeper?.capture()
 }
 
 const handleInsertParagraph = (location: unknown) => {
@@ -1918,7 +1925,9 @@ const handleResetPaddingBottom = () => {
     container.scrollHeight - container.clientHeight - parseFloat(firstChild.style.paddingBottom)
 
   if (currentFile.value && newScollableHeightWithoutPadding > currentFile.value.scrollTop) {
-    container.style.paddingBottom = ''
+    // The padding was set on the editor's first child, not the container;
+    // clearing the container left that blank space under the file for good.
+    firstChild.style.paddingBottom = ''
     resizeObserverForEditor.unobserve(firstChild) // unobserve #ag-editor-id since we have removed the padding
   }
 }
@@ -2146,6 +2155,7 @@ onMounted(() => {
     // re-edited tab as clean (Phase G — G6).
     const engineHistory = editor.value.getHistory()
     engineHistoryByTab.set(id, engineHistory)
+    scrollKeeper?.capture()
     editorStore.LISTEN_FOR_CONTENT_CHANGE({
       id,
       markdown,
@@ -2164,8 +2174,12 @@ onMounted(() => {
     if (currentFile.value) {
       editorStore.updateScrollPosition(currentFile.value.id, container.scrollTop)
     }
+    scrollKeeper?.capture()
   }
   container.addEventListener('scroll', scrollHandler, { passive: true })
+  scrollKeeper = new ScrollAnchorKeeper(container, () =>
+    container.querySelector(':scope > .mu-container')
+  )
 
   // Clicking the hover-to-copy affordance on a heading emits `heading-copy-link`
   // with the heading's stable slug; copy the matching GitHub anchor to the
@@ -2311,6 +2325,8 @@ onBeforeUnmount(() => {
     container?.removeEventListener('scroll', scrollHandler)
   }
   scrollHandler = null
+  scrollKeeper?.disconnect()
+  scrollKeeper = null
 
   resizeObserverForEditor.disconnect()
 
