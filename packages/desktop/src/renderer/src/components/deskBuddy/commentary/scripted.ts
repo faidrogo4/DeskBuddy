@@ -53,6 +53,12 @@ const LINES = {
     "{done} of {total} done here. Let's knock out a few more!",
     "{left} things left on this list. You've got this."
   ],
+  // Only part of the list is on screen: talk about the items in view, not the
+  // ones scrolled away.
+  partDone: ['Everything I can see here is checked off. Nice!', 'All {total} of these are done!'],
+  partFresh: ['{total} unchecked right here. Where do we start?', 'None of these {total} checked yet!'],
+  partOneLeft: ['Just one unchecked item in view!', '{done} of these {total} done. One to go!'],
+  partProgress: ['{done} of these {total} are done. {left} to go!', "{left} unchecked right here. You've got this."],
   heading: ['“{heading}”... sounds important.', "Ooh, “{heading}”. I'm intrigued.", '“{heading}”. Got it.'],
   code: ["Code! I'll pretend I understand it.", 'Ooh, some code. Fancy.'],
   codeLanguage: ['Ooh, some {language}. Fancy.', "{language}! I'll pretend I understand it."],
@@ -64,7 +70,7 @@ const LINES = {
   checkedAll: ['That\'s the whole list! All {total} done!', 'ALL DONE! Party time!', 'Every single one. You did it!'],
   checkedMany: ['{count} at once? Efficient!', 'Whoa, {count} in one go!'],
   checkedStreak: ["That's {streak} in a row! You're on fire.", 'On a roll! {left} left.'],
-  checkedOneLeft: ['Just one left: “{last}”!', 'One more to go!'],
+  checkedOneLeft: ['Just one left: “{last}”!', 'One more to go!', 'Only one left on this list!'],
   checkedHalfway: ['Halfway there! {done} of {total}.', 'Past the halfway mark!'],
   checked: [
     '“{item}”: done!',
@@ -101,12 +107,21 @@ export class ScriptedCommentator implements Commentator {
     }
   }
 
-  private line(key: LineKey, values: Record<string, string | number> = {}): string {
-    const options = LINES[key]
-    let index = Math.floor(this.random() * options.length)
-    if (options.length > 1 && index === this.lastPick.get(key)) index = (index + 1) % options.length
+  /**
+   * A line for `key`. Lines with a placeholder in `avoid` are skipped: those
+   * would name something that isn't on screen.
+   */
+  private line(key: LineKey, values: Record<string, string | number> = {}, avoid: string[] = []): string {
+    const all: readonly string[] = LINES[key]
+    const allowed = all
+      .map((_, index) => index)
+      .filter((index) => !avoid.some((placeholder) => all[index]!.includes(`{${placeholder}}`)))
+    const options = allowed.length ? allowed : all.map((_, index) => index)
+    let pick = Math.floor(this.random() * options.length)
+    if (options.length > 1 && options[pick] === this.lastPick.get(key)) pick = (pick + 1) % options.length
+    const index = options[pick] ?? 0
     this.lastPick.set(key, index)
-    return fill(options[index] ?? options[0] ?? '', values)
+    return fill(all[index] ?? all[0] ?? '', values)
   }
 
   private fileOpened(event: FileOpenedEvent): Reaction {
@@ -129,14 +144,35 @@ export class ScriptedCommentator implements Commentator {
 
     const list = onScreen(snapshot.checklists)
     if (list) {
-      const [{ done, total }, index] = list
+      const [checklist, index] = list
+      // Items without a known visibility count as on screen.
+      const inView = checklist.items
+        .map((item, position) => ({ item, position }))
+        .filter(({ item }) => item.visible !== false)
+      const whole = inView.length === checklist.items.length
+      if (whole) {
+        const { done, total } = checklist
+        const left = total - done
+        const key: LineKey =
+          done === total ? 'listDone' : done === 0 ? 'listFresh' : left === 1 ? 'listOneLeft' : 'listProgress'
+        return {
+          say: this.line(key, { done, total, left }),
+          gesture: 'point',
+          target: { kind: 'checklist', index },
+          prop: glasses
+        }
+      }
+      // Part of the list is scrolled away: count and point at what shows.
+      const total = inView.length
+      const done = inView.filter(({ item }) => item.checked).length
       const left = total - done
       const key: LineKey =
-        done === total ? 'listDone' : done === 0 ? 'listFresh' : left === 1 ? 'listOneLeft' : 'listProgress'
+        done === total ? 'partDone' : done === 0 ? 'partFresh' : left === 1 ? 'partOneLeft' : 'partProgress'
+      const first = inView.find(({ item }) => !item.checked) ?? inView[0]!
       return {
         say: this.line(key, { done, total, left }),
         gesture: 'point',
-        target: { kind: 'checklist', index },
+        target: { kind: 'checklistItem', index, item: first.position },
         prop: glasses
       }
     }
@@ -170,11 +206,26 @@ export class ScriptedCommentator implements Commentator {
     return null
   }
 
+  /** The changed item to point at, unless it is off screen. */
+  private toggledTarget(event: ChecklistToggledEvent): TargetRef | undefined {
+    return event.inView === false ? undefined : { kind: 'checklistItem', index: event.list, item: event.item }
+  }
+
+  /** Placeholders that would name something off screen. */
+  private offScreen(event: ChecklistToggledEvent): string[] {
+    const avoid = event.inView === false ? ['item'] : []
+    const last = event.remaining[0]
+    const inView = event.remainingInView ?? event.remaining
+    if (last === undefined || !inView.includes(last)) avoid.push('last')
+    return avoid
+  }
+
   private checked(event: ChecklistToggledEvent): Reaction {
     const { done, total, streak } = event
     const count = event.items.length
     const left = total - done
-    const target: TargetRef = { kind: 'checklistItem', index: event.list, item: event.item }
+    const target = this.toggledTarget(event)
+    const avoid = this.offScreen(event)
     const values = { done, total, left, count, streak, item: clip(event.items[0] ?? '') }
 
     if (left === 0) {
@@ -189,7 +240,7 @@ export class ScriptedCommentator implements Commentator {
     if (streak >= 3) return { say: this.line('checkedStreak', values), gesture: 'cheer', target }
     if (left === 1) {
       return {
-        say: this.line('checkedOneLeft', { ...values, last: clip(event.remaining[0] ?? '', 24) }),
+        say: this.line('checkedOneLeft', { ...values, last: clip(event.remaining[0] ?? '', 24) }, avoid),
         gesture: 'point',
         target
       }
@@ -198,18 +249,18 @@ export class ScriptedCommentator implements Commentator {
     if (done * 2 >= total && before * 2 < total) {
       return { say: this.line('checkedHalfway', values), gesture: 'cheer', target }
     }
-    return { say: this.line('checked', values), gesture: 'point', target }
+    return { say: this.line('checked', values, avoid), gesture: 'point', target }
   }
 
   private unchecked(event: ChecklistToggledEvent): Reaction {
     const { done, total } = event
-    const target: TargetRef = { kind: 'checklistItem', index: event.list, item: event.item }
+    const target = this.toggledTarget(event)
     const wasComplete = done + event.items.length === total
     if (wasComplete) {
       return { say: this.line('uncheckedFromDone'), gesture: 'shrug', target, prop: null }
     }
     return {
-      say: this.line('unchecked', { done, total, item: clip(event.items[0] ?? '') }),
+      say: this.line('unchecked', { done, total, item: clip(event.items[0] ?? '') }, this.offScreen(event)),
       gesture: 'shrug',
       target
     }

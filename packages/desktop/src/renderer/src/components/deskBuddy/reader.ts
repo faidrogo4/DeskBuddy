@@ -15,8 +15,41 @@ const IMAGE = '.mu-inline-image'
 /** Markdown syntax muya renders but hides, like a heading's `#`. */
 const HIDDEN = '.mu-hide, .mu-remove, .mu-language-input, .mu-code-copy, .mu-icon'
 
-/** Minimum px of an element that must be in view to count as on screen. */
-const MIN_VISIBLE = 8
+/** px of a line of text that must be in view for it to count as readable. */
+const LINE = 16
+/** px of a block (code, table, image) that must be in view for it to count as on screen. */
+const BLOCK = 32
+
+/** The part of the window where the active editor's document shows, in window px. */
+export interface ViewArea {
+  top: number
+  bottom: number
+}
+
+/** Where `root` (the editor, which is its own scroll container) shows the document. */
+export const viewArea = (root: Element): ViewArea => {
+  const view = root.getBoundingClientRect()
+  return { top: Math.max(view.top, 0), bottom: Math.min(view.bottom, window.innerHeight) }
+}
+
+/**
+ * Whether the user can read `element`, a line of text such as a checklist
+ * item or a heading: its first line at least sits wholly inside the area. Text
+ * cut off at the top or bottom edge, or scrolled away, doesn't count.
+ */
+export const isReadable = (element: Element, area: ViewArea): boolean => {
+  const rect = element.getBoundingClientRect()
+  if (rect.height <= 0) return false
+  const line = Math.min(rect.height, LINE)
+  return rect.top >= area.top - 1 && rect.top + line <= area.bottom + 1
+}
+
+/** Whether enough of a block is in the area to be worth pointing at. */
+export const isBlockShown = (element: Element, area: ViewArea): boolean => {
+  const rect = element.getBoundingClientRect()
+  if (rect.height <= 0) return false
+  return Math.min(rect.bottom, area.bottom) - Math.max(rect.top, area.top) >= Math.min(rect.height, BLOCK)
+}
 
 export interface TargetElements {
   /** The block to highlight. */
@@ -28,6 +61,8 @@ export interface TargetElements {
 export interface ReadResult {
   snapshot: DocumentSnapshot
   resolve: (target: TargetRef) => TargetElements | null
+  /** Where the document shows right now, so a target can be checked again just before pointing. */
+  area: () => ViewArea
 }
 
 /** The active pane's WYSIWYG editor, which is also its scroll container. */
@@ -74,13 +109,9 @@ export const readChecklistItems = (root: Element): ChecklistItemInfo[] =>
   )
 
 export const readDocument = (root: HTMLElement): ReadResult => {
-  const view = root.getBoundingClientRect()
-  const top = Math.max(view.top, 0)
-  const bottom = Math.min(view.bottom, window.innerHeight)
-  const visible = (element: Element): boolean => {
-    const rect = element.getBoundingClientRect()
-    return Math.min(rect.bottom, bottom) - Math.max(rect.top, top) >= MIN_VISIBLE
-  }
+  const area = viewArea(root)
+  const readable = (element: Element): boolean => isReadable(element, area)
+  const shown = (element: Element): boolean => isBlockShown(element, area)
 
   const lists = outermostLists(root)
   const headings = Array.from(root.querySelectorAll(HEADING))
@@ -92,25 +123,26 @@ export const readDocument = (root: HTMLElement): ReadResult => {
 
   const snapshot: DocumentSnapshot = {
     checklists: lists.map((list) => {
-      const items = listItems(list).map((item) => ({
-        text: readableText(itemTextElement(item)),
-        checked: isChecked(item)
-      }))
+      const items = listItems(list).map((item) => {
+        const text = itemTextElement(item)
+        return { text: readableText(text), checked: isChecked(item), visible: readable(text) }
+      })
       const done = items.filter((item) => item.checked).length
-      // A list that is all closed out has nothing to talk about.
-      return { items, done, total: items.length, visible: items.length > 0 && visible(list) }
+      // A list counts as on screen when at least one of its items can be read;
+      // a list that is all closed out has nothing to talk about.
+      return { items, done, total: items.length, visible: items.some((item) => item.visible) }
     }),
     headings: headings.map((heading) => ({
       level: Number(heading.tagName.slice(1)) || 1,
       text: readableText(heading),
-      visible: visible(heading)
+      visible: readable(heading)
     })),
     codeBlocks: codeBlocks.map((block) => ({
       language: block.querySelector('.mu-language-input')?.textContent?.trim() ?? '',
-      visible: visible(block)
+      visible: shown(block)
     })),
-    tables: tables.map((table) => ({ visible: visible(table) })),
-    images: images.map((image) => ({ visible: visible(image) })),
+    tables: tables.map((table) => ({ visible: shown(table) })),
+    images: images.map((image) => ({ visible: shown(image) })),
     wordCount: words ? words.split(' ').length : 0
   }
 
@@ -139,5 +171,5 @@ export const readDocument = (root: HTMLElement): ReadResult => {
     }
   }
 
-  return { snapshot, resolve }
+  return { snapshot, resolve, area: () => viewArea(root) }
 }

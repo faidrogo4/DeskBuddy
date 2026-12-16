@@ -1,6 +1,6 @@
 import type { Bounds, BuddyBrain, Step } from './brain'
 import { standBeside } from './director'
-import { findActiveEditor, itemTextElement, readableText } from './reader'
+import { findActiveEditor, isReadable, itemTextElement, readableText, viewArea, type ViewArea } from './reader'
 import { clip } from './commentary/scripted'
 import { scanRendered } from '@/components/editorWithTabs/closeOut'
 import {
@@ -21,6 +21,9 @@ const MAX_STOPS = 3
 const POINT_MS = 2200
 /** Time for a smooth scroll to settle before the buddy runs over. */
 const SCROLL_MS = 450
+/** Extra looks, this far apart, for a long scroll still under way. */
+const SCROLL_RETRY_MS = 300
+const SCROLL_RETRIES = 3
 /** Time for another tab to render after switching to it. */
 const SWITCH_MS = 900
 
@@ -148,9 +151,16 @@ export interface GreetingHost {
   now?: () => Date
 }
 
-const onScreen = (element: Element): boolean => {
-  const rect = element.getBoundingClientRect()
-  return rect.bottom > 0 && rect.top < window.innerHeight
+/** Where the document on screen shows, or null when it can't be read. */
+const currentArea = (): ViewArea | null => {
+  const root = findActiveEditor()
+  return root ? viewArea(root) : null
+}
+
+/** Whether the user can read `item` right now: in the editor, not under the tab bar or scrolled away. */
+const inView = (item: Element): boolean => {
+  const area = currentArea()
+  return !!area && isReadable(itemTextElement(item), area)
 }
 
 /** The focus items of the document on screen, in order. */
@@ -211,16 +221,29 @@ export const greetWithToday = (host: GreetingHost): void => {
       return
     }
     const next = (): void => stop(items, lines, index + 1)
-    if (!onScreen(item)) {
-      item.scrollIntoView({ block: 'center', behavior: 'smooth' })
-      host.brain.perform([later(() => point(item, line, next), SCROLL_MS)], performance.now())
+    if (inView(item)) {
+      point(item, line, next)
       return
     }
-    point(item, line, next)
+    // Bring the item into view first. The buddy only names it once the user
+    // can see it; if it still isn't in view, it's skipped rather than talked
+    // about off screen.
+    item.scrollIntoView({ block: 'center', behavior: 'smooth' })
+    const look = (retries: number): void => {
+      if (inView(item)) point(item, line, next)
+      else if (retries > 0) host.brain.perform([later(() => look(retries - 1), SCROLL_RETRY_MS)], performance.now())
+      else next()
+    }
+    host.brain.perform([later(() => look(SCROLL_RETRIES), SCROLL_MS)], performance.now())
   }
 
   const point = (item: Element, line: string, next: () => void): void => {
-    const spot = standBeside(itemTextElement(item).getBoundingClientRect(), host.size, host.bounds())
+    const spot = standBeside(
+      itemTextElement(item).getBoundingClientRect(),
+      host.size,
+      host.bounds(),
+      currentArea() ?? undefined
+    )
     host.brain.perform(
       [
         { do: 'goto', to: spot },

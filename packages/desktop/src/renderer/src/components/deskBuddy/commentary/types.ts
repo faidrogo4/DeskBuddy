@@ -15,6 +15,8 @@ export interface FileInfo {
 export interface ChecklistItemInfo {
   text: string
   checked: boolean
+  /** Whether the user can read this item on screen right now; left out when unknown. */
+  visible?: boolean
 }
 
 export interface ChecklistInfo {
@@ -22,7 +24,7 @@ export interface ChecklistInfo {
   items: ChecklistItemInfo[]
   done: number
   total: number
-  /** Whether any part of the list is in the window right now. */
+  /** Whether at least one of the list's items can be read on screen right now. */
   visible: boolean
 }
 
@@ -98,6 +100,13 @@ export interface ChecklistToggledEvent {
   total: number
   /** Unchecked items still on the list, in order. */
   remaining: string[]
+  /** The unchecked items still on the list that are on screen; defaults to all of `remaining`. */
+  remainingInView?: string[]
+  /**
+   * Whether the first changed item is on screen. When it isn't (an undo of a
+   * check further up the file, say), the buddy neither names nor points at it.
+   */
+  inView?: boolean
   /** Items checked off in a row recently, this change included; 0 for an uncheck. */
   streak: number
 }
