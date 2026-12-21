@@ -134,7 +134,8 @@ import { pickCharacter } from './pickCharacter'
 
 /** Screen px per sprite pixel. */
 const CELL = 4
-// Every character is drawn on the same grid, so the buddy's size never changes.
+// Every character fills the same on-screen box, so the buddy's size never
+// changes; sharper characters just use smaller sprite pixels.
 const WIDTH = 16 * CELL
 const HEIGHT = 14 * CELL
 /** How long the goodbye wave plays before the buddy poofs away, in ms. */
@@ -335,8 +336,9 @@ const frame = (now: number): void => {
   if (key !== lastPoseKey) {
     lastPoseKey = key
     pose.value = view.pose
+    // Sharper characters pack more sprite pixels into the same on-screen size.
     const rows = headroom(species.value.compose(view.pose))
-    lastRaise = rows ? rows * CELL + HAT_GAP : 0
+    lastRaise = rows ? Math.round((rows * WIDTH) / species.value.width) + HAT_GAP : 0
   }
   drawn = { x: view.x, y: view.y, z: view.z, raise: lastRaise }
   // A hat pokes up into where the emote sits; lift it clear of the hat.

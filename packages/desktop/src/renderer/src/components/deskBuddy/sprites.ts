@@ -42,6 +42,8 @@ export type PixelRole =
   | 'clayDark'
   | 'inkCloud'
   | 'sac'
+  | 'goldDark'
+  | 'purpleDark'
 
 export type EyeKind =
   | 'open'
@@ -170,7 +172,9 @@ const ROLE_BY_CHAR: Record<string, PixelRole> = {
   K: 'clay',
   k: 'clayDark',
   I: 'inkCloud',
-  V: 'sac'
+  V: 'sac',
+  g: 'goldDark',
+  u: 'purpleDark'
 }
 
 /**
@@ -414,6 +418,47 @@ export const BUDDY: Species = makeSpecies({
   }
 })
 
+/**
+ * Doubles a sprite's resolution with Scale2x: every pixel becomes four, and
+ * stair-stepped diagonals come out smoother instead of blockier. Overlapping
+ * pixels are flattened first (later ones win).
+ */
+export const scale2x = (pixels: readonly Pixel[]): Pixel[] => {
+  const grid = new Map<string, PixelRole>()
+  let minX = Infinity
+  let minY = Infinity
+  let maxX = -Infinity
+  let maxY = -Infinity
+  for (const [x, y, role] of pixels) {
+    grid.set(`${x},${y}`, role)
+    if (x < minX) minX = x
+    if (y < minY) minY = y
+    if (x > maxX) maxX = x
+    if (y > maxY) maxY = y
+  }
+  const get = (x: number, y: number): PixelRole | undefined => grid.get(`${x},${y}`)
+  const out: Pixel[] = []
+  const put = (x: number, y: number, role: PixelRole | undefined): void => {
+    if (role) out.push([x, y, role])
+  }
+  for (let y = minY - 1; y <= maxY + 1; y++) {
+    for (let x = minX - 1; x <= maxX + 1; x++) {
+      const p = get(x, y)
+      const a = get(x, y - 1)
+      const b = get(x + 1, y)
+      const c = get(x - 1, y)
+      const d = get(x, y + 1)
+      // A diagonal only fills an empty corner from the shape's outline, so
+      // the background never grows into stray pixels.
+      put(2 * x, 2 * y, c === a && c !== d && a !== b ? a : p)
+      put(2 * x + 1, 2 * y, a === b && a !== c && b !== d ? b : p)
+      put(2 * x, 2 * y + 1, d === c && d !== b && c !== a ? c : p)
+      put(2 * x + 1, 2 * y + 1, b === d && b !== a && d !== c ? d : p)
+    }
+  }
+  return out
+}
+
 export const DEFAULT_POSE: Pose = {
   eyes: 'open',
   lookX: 0,
@@ -510,7 +555,9 @@ export const paletteFor = (color: string): Record<PixelRole, string> => {
     clay: '#d9774b',
     clayDark: '#a9532e',
     inkCloud: '#3b3561',
-    sac: '#ffd1e3'
+    sac: '#ffd1e3',
+    goldDark: '#d99a1e',
+    purpleDark: '#6f52c4'
   }
 }
 

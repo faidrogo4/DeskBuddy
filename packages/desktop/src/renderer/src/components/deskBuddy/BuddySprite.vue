@@ -1,8 +1,8 @@
 <template>
   <svg
-    :viewBox="`0 ${-top} ${species.width} ${species.height + top}`"
-    :width="species.width * scale"
-    :height="(species.height + top) * scale"
+    :viewBox="`0 ${-top * unit} ${species.width} ${species.height + top * unit}`"
+    :width="16 * scale"
+    :height="(14 + top) * scale"
     shape-rendering="crispEdges"
     aria-hidden="true"
   >
@@ -26,13 +26,16 @@ const props = withDefaults(
     species: Species
     pose: Pose
     color: string
-    /** Screen px per sprite pixel. */
+    /** Screen px per pixel of the original 16 × 14 grid; sharper characters use smaller pixels. */
     scale?: number
-    /** Rows above the grid to leave room for, so a hat isn't cut off. */
+    /** Rows of the original grid to leave above it, so a hat isn't cut off. */
     top?: number
   }>(),
   { scale: 5, top: 0 }
 )
+
+/** Sprite pixels per pixel of the original grid. */
+const unit = computed(() => props.species.width / 16)
 
 const layers = computed(() => {
   const palette = paletteFor(props.color)

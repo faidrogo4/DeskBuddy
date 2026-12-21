@@ -13,6 +13,7 @@ import {
   headroom,
   kitItem,
   paletteFor,
+  scale2x,
   toPaths,
   type ArmKind,
   type EyeKind,
@@ -93,8 +94,10 @@ describe('desk buddy characters', () => {
     const { species } = character
 
     describe(id, () => {
-      it('keeps every pose inside the same grid as Buddy', () => {
-        expect([species.width, species.height]).toEqual([BUDDY.width, BUDDY.height])
+      it('keeps every pose inside a grid shaped like Buddy’s', () => {
+        // Sharper characters use a finer grid of the same shape and on-screen size.
+        expect(species.width * BUDDY.height).toBe(species.height * BUDDY.width)
+        expect([16, 32]).toContain(species.width)
         for (const pose of poses()) {
           for (const [x, y] of species.compose(pose)) {
             expect(x).toBeGreaterThanOrEqual(0)
@@ -126,7 +129,7 @@ describe('desk buddy characters', () => {
           for (const [x, y] of pixels) {
             expect(x).toBeGreaterThanOrEqual(0)
             expect(x).toBeLessThan(species.width)
-            expect(y).toBeGreaterThanOrEqual(-4)
+            expect(y).toBeGreaterThanOrEqual((-4 * species.width) / 16)
             expect(y).toBeLessThan(species.height)
           }
         }
@@ -167,7 +170,13 @@ describe('desk buddy characters', () => {
   it('measures how far a hat pokes up above the grid', () => {
     expect(headroom(BUDDY.compose(DEFAULT_POSE))).toBe(0)
     expect(headroom(BUDDY.compose({ ...DEFAULT_POSE, prop: 'partyHat' }))).toBe(4)
-    expect(headroom(CHARACTERS.sprout.species.compose({ ...DEFAULT_POSE, prop: 'cowboyHat' }))).toBe(3)
+    expect(headroom(CHARACTERS.sprout.species.compose({ ...DEFAULT_POSE, prop: 'cowboyHat' }))).toBe(7)
+  })
+
+  it('draws the four new characters at twice Buddy’s resolution', () => {
+    for (const id of ['inky', 'pip', 'mochi', 'sprout'] as const) {
+      expect([CHARACTERS[id].species.width, CHARACTERS[id].species.height]).toEqual([32, 28])
+    }
   })
 })
 
@@ -244,5 +253,28 @@ describe('desk buddy items in the brain', () => {
     brain.perform([{ do: 'wear', prop: 'partyHat', ms: 20_000 }], now())
     brain.setKit(CHARACTERS.mochi.species.kit)
     expect(brain.view(now()).pose.prop).toBeNull()
+  })
+})
+
+describe('scale2x', () => {
+  it('doubles each pixel and leaves a lone pixel square', () => {
+    expect(scale2x([[0, 0, 'body']])).toEqual([
+      [0, 0, 'body'],
+      [1, 0, 'body'],
+      [0, 1, 'body'],
+      [1, 1, 'body']
+    ])
+  })
+
+  it('smooths a stair-stepped diagonal instead of doubling the steps', () => {
+    const steps = scale2x([
+      [0, 0, 'body'],
+      [1, 1, 'body']
+    ])
+    const keys = new Set(steps.map(([x, y]) => `${x},${y}`))
+    // The empty corners between the two steps get filled in.
+    expect(keys.has('2,1')).toBe(true)
+    expect(keys.has('1,2')).toBe(true)
+    expect(keys.has('3,0')).toBe(false)
   })
 })

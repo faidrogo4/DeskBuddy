@@ -19,6 +19,7 @@ import {
   type PropKind,
   type Species
 } from './sprites'
+import { makeHdSpecies } from './charactersHd'
 
 // ---------------------------------------------------------------------------
 // Inky the octopus: a round dome with a frilly skirt and six tentacles.
@@ -311,6 +312,12 @@ export interface Character {
   items: readonly PropKind[]
 }
 
+/** The four new characters at Buddy's original resolution, which the sharper versions are built from. */
+export const CLASSIC_SPECIES = { inky: INKY, pip: PIP, mochi: MOCHI, sprout: SPROUT }
+
+// The four new characters show in their sharper, doubled-resolution form.
+const HD = makeHdSpecies(CLASSIC_SPECIES)
+
 export const CHARACTERS: Record<CharacterId, Character> = {
   buddy: {
     id: 'buddy',
@@ -321,28 +328,28 @@ export const CHARACTERS: Record<CharacterId, Character> = {
   },
   inky: {
     id: 'inky',
-    species: INKY,
+    species: HD.inky,
     defaultName: 'Inky',
     defaultColor: '#8e8cf0',
     items: ['captainHat', 'mug', 'pencils', 'inkSquirt']
   },
   pip: {
     id: 'pip',
-    species: PIP,
+    species: HD.pip,
     defaultName: 'Pip',
     defaultColor: '#7cc95a',
     items: ['lilyUmbrella', 'crown', 'fly', 'croak']
   },
   mochi: {
     id: 'mochi',
-    species: MOCHI,
+    species: HD.mochi,
     defaultName: 'Mochi',
     defaultColor: '#f2a65a',
     items: ['yarn', 'laptop', 'sunglasses', 'pillow']
   },
   sprout: {
     id: 'sprout',
-    species: SPROUT,
+    species: HD.sprout,
     defaultName: 'Sprout',
     defaultColor: '#5fae6e',
     items: ['cowboyHat', 'wateringCan', 'bloom']
