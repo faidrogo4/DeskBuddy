@@ -285,7 +285,11 @@ test.describe('Named text styles', () => {
     })
     await cdp.send('Input.imeSetComposition', { text: 'い', selectionStart: 1, selectionEnd: 1 })
     await cdp.send('Input.insertText', { text: 'Z' })
-    await expect.poll(() => markdown(page, app)).toBe('First {g}plumb{/}Zere\n')
+    try {
+      await expect.poll(() => markdown(page, app), { timeout: 3000 }).toBe('First {g}plumb{/}Zere\n')
+    } finally {
+      console.log('IMELOG', JSON.stringify(await page.evaluate(() => (window as any).__imeLog)))
+    }
   })
 
   test('copying across paragraphs copies whole spans', async() => {

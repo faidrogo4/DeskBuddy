@@ -198,6 +198,7 @@ export const attachTextStyleGuard = (editor: GuardedEditor): (() => void) => {
       // A line break or an IME composition has no beforeinput path there: cut
       // now, and the editor then breaks the line, or the IME composes, at the
       // caret this leaves between whole spans.
+      ;((window as any).__imeLog ||= []).push('keydown-cut ' + event.key)
       editor.editor.clipboard.cutHandler()
       return
     }
@@ -261,6 +262,7 @@ export const attachTextStyleGuard = (editor: GuardedEditor): (() => void) => {
   // the selection first so the composition starts at a caret.
   const onCompositionStart = (): void => {
     // Normally cut on the IME's `Process` keydown; not every IME sends one.
+    ;((window as any).__imeLog ||= []).push('compstart cross=' + !!crossBlockEnds(editor.getSelection()) + ' domCollapsed=' + document.getSelection()?.isCollapsed)
     if (crossBlockEnds(editor.getSelection())) {
       splitSpansAtSelectionEnds()
       editor.editor.clipboard.cutHandler()
@@ -349,6 +351,12 @@ export const attachTextStyleGuard = (editor: GuardedEditor): (() => void) => {
   root.addEventListener('mousedown', onMouseDown, true)
   // Capture, so this runs before the editor's own keydown handling on the same element.
   root.addEventListener('keydown', onKeyDown, true)
+  for (const t of ['compositionupdate', 'compositionend', 'beforeinput', 'input']) {
+    root.addEventListener(t, (e: any) => {
+      const p = document.querySelector('span.mu-paragraph-content')
+      ;((window as any).__imeLog ||= []).push(t + ' data=' + JSON.stringify(e.data) + ' it=' + e.inputType + ' comp=' + e.isComposing + ' dom=' + JSON.stringify(p?.textContent) + ' txt=' + JSON.stringify((p as any)?.__MUYA_BLOCK__?.text))
+    }, true)
+  }
   return () => {
     document.removeEventListener('selectionchange', onSelectionChange)
     document.removeEventListener('copy', onCopy)
