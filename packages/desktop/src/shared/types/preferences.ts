@@ -83,6 +83,7 @@ export interface IUserPreferences {
   deskBuddyVisible?: boolean
   deskBuddyName?: string
   deskBuddyColor?: string
+  deskBuddyCharacter?: string
   deskBuddySounds?: boolean
   deskBuddyCommentary?: boolean
   [key: string]: unknown

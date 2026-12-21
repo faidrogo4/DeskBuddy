@@ -123,6 +123,7 @@ export interface PreferencesState {
   deskBuddyVisible: boolean
   deskBuddyName: string
   deskBuddyColor: string
+  deskBuddyCharacter: string
   deskBuddySounds: boolean
   deskBuddyCommentary: boolean
 
@@ -262,6 +263,7 @@ export const usePreferencesStore = defineStore('preferences', {
     deskBuddyVisible: true,
     deskBuddyName: 'Buddy',
     deskBuddyColor: '#6fc2a0',
+    deskBuddyCharacter: 'buddy',
     deskBuddySounds: true,
     deskBuddyCommentary: true,
 

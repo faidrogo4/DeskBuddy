@@ -887,6 +887,8 @@
       "hint": "可以抚摸、挠痒或拖动你的伙伴。右键点击它进行自定义，右键点击页面可隐藏或显示它。",
       "show": "显示 Desk Buddy",
       "name": "名字",
+      "character": "角色",
+      "items": "{name} 时不时会拿出来的东西",
       "color": "颜色",
       "defaultColor": "默认",
       "customColor": "自定义颜色",
@@ -1186,7 +1188,15 @@
       "title": "{name} - Desk Buddy",
       "hide": "隐藏 {name}",
       "show": "显示 {name}",
-      "customize": "自定义 {name}…"
+      "customize": "自定义 {name}…",
+      "character": "角色"
+    },
+    "characters": {
+      "buddy": "Buddy（原版）",
+      "inky": "章鱼 Inky",
+      "pip": "青蛙 Pip",
+      "mochi": "猫咪 Mochi",
+      "sprout": "仙人掌 Sprout"
     },
     "customize": {
       "title": "自定义 {name}",
@@ -1231,7 +1241,9 @@
       "yawn1": "*哈欠*",
       "yawn2": "啊，嗨！",
       "renamed1": "{name}？我喜欢！",
-      "recolored1": "哇，好漂亮！"
+      "recolored1": "哇，好漂亮！",
+      "switched1": "当当！我看起来怎么样？",
+      "switched2": "新造型，还是我！"
     }
   },
   "autoSaveSchedule": {
