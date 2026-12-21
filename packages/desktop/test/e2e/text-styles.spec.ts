@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import * as fs from 'node:fs'
 import * as path from 'node:path'
-import type { ElectronApplication, Page } from 'playwright'
+import type { CDPSession, ElectronApplication, Page } from 'playwright'
 import {
   clickMenuById,
   enterSourceMode,
@@ -201,6 +201,93 @@ test.describe('Named text styles', () => {
     await cdp.send('Input.imeSetComposition', { text: 'いん', selectionStart: 2, selectionEnd: 2 })
     await cdp.send('Input.insertText', { text: 'ing' })
     await expect.poll(() => markdown(page, app)).toBe('Call the {g}plumbing{/}\n')
+  })
+
+  // Starts an IME composition of `い` at the caret, the way a real IME does:
+  // a `Process` keydown, then the composition.
+  const startComposing = async(): Promise<CDPSession> => {
+    const cdp = await page.context().newCDPSession(page)
+    await cdp.send('Input.dispatchKeyEvent', {
+      type: 'rawKeyDown',
+      key: 'Process',
+      code: 'KeyI',
+      windowsVirtualKeyCode: 229,
+      nativeVirtualKeyCode: 229
+    })
+    await cdp.send('Input.imeSetComposition', { text: 'い', selectionStart: 1, selectionEnd: 1 })
+    return cdp
+  }
+
+  // How the `い` being composed is drawn: its width and colour.
+  const composing = (): Promise<{ width: number; color: string } | null> =>
+    page.evaluate(() => {
+      const editor = document.querySelector('.editor-component')
+      if (!editor) return null
+      const walker = document.createTreeWalker(editor, NodeFilter.SHOW_TEXT)
+      while (walker.nextNode()) {
+        const node = walker.currentNode as Text
+        const at = node.data.indexOf('い')
+        if (at === -1) continue
+        const range = document.createRange()
+        range.setStart(node, at)
+        range.setEnd(node, at + 1)
+        const drawnIn = node.parentElement
+        if (!drawnIn) return null
+        return { width: range.getBoundingClientRect().width, color: getComputedStyle(drawnIn).color }
+      }
+      return null
+    })
+
+  const GREEN = 'rgb(46, 157, 79)'
+
+  // The tags are zero-size text, and Chromium composes into the text before the
+  // caret, so next to a span a composition used to stay invisible until committed.
+  test('an IME composition next to a span shows while it is typed', async() => {
+    const composeAt = async(md: string, place: () => Promise<void>, expected: string, green: boolean) => {
+      await setSourceMarkdown(page, app, md)
+      await place()
+      const cdp = await startComposing()
+      const drawn = await composing()
+      expect(drawn?.width, `composing in ${expected}`).toBeGreaterThan(0)
+      if (green) expect(drawn?.color).toBe(GREEN)
+      else expect(drawn?.color).not.toBe(GREEN)
+      await cdp.send('Input.insertText', { text: 'Z' })
+      await expect.poll(() => markdown(page, app)).toBe(expected)
+      // The caret stays behind what was committed.
+      await page.keyboard.type('x')
+      await expect.poll(() => markdown(page, app)).toBe(expected.replace('Z', 'Zx'))
+      await cdp.detach()
+    }
+
+    // Right after the span, with text after it and at the end of the line.
+    await composeAt(LINE, async() => {
+      await caretAtEnd(page)
+      await press(page, 'ArrowLeft', ' now'.length)
+    }, 'Call the {g}plumber{/}Z now\n', false)
+    await composeAt(`Call the ${SPAN}plumber</span>\n`, () => caretAtEnd(page), 'Call the {g}plumber{/}Z\n', false)
+    // At the start of the span's text, which is styled.
+    await composeAt(LINE, async() => {
+      await caretAtEnd(page)
+      await page.keyboard.press('Home')
+      await press(page, 'ArrowRight', 'Call the '.length + 1)
+    }, 'Call the {g}Zplumber{/} now\n', true)
+    // Ahead of a span that starts the line.
+    await composeAt(`${SPAN}plumber</span> now\n`, async() => {
+      await caretAtEnd(page)
+      await page.keyboard.press('Home')
+    }, 'Z{g}plumber{/} now\n', false)
+  })
+
+  test('a cancelled IME composition next to a span leaves the line as it was', async() => {
+    await setSourceMarkdown(page, app, LINE)
+    await caretAtEnd(page)
+    await press(page, 'ArrowLeft', ' now'.length)
+    const cdp = await startComposing()
+    await cdp.send('Input.imeSetComposition', { text: '', selectionStart: 0, selectionEnd: 0 })
+    await page.keyboard.type('X')
+    await expect.poll(() => markdown(page, app)).toBe('Call the {g}plumber{/}X now\n')
+    expect(await getMarkdownContent(page, app)).not.toContain('\u200B')
+    await cdp.detach()
   })
 
   const TWO_LINES = `First ${SPAN}plumber</span> here\n\nSecond ${SPAN}sink</span> there\n`

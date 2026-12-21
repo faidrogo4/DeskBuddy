@@ -438,6 +438,10 @@ class Content extends TreeNode {
             return;
 
         requestAnimationFrame(() => {
+            // Moving the caret mid-composition would end it; see `Format.clickHandler`.
+            if (this.isComposed)
+                return;
+
             if (event.shiftKey && this.selection.anchorBlock !== this)
                 return;
 
