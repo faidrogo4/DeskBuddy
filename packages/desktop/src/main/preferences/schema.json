@@ -412,6 +412,12 @@
     "maxLength": 64,
     "default": "Buddy"
   },
+  "deskBuddyCharacter": {
+    "description": "Desk Buddy--Which character the desk buddy is.",
+    "type": "string",
+    "enum": ["buddy", "inky", "pip", "mochi", "sprout"],
+    "default": "buddy"
+  },
   "deskBuddyColor": {
     "description": "Desk Buddy--The desk buddy's main color.",
     "type": "string",

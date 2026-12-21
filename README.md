@@ -49,6 +49,7 @@ Buddy is a small pixel-art companion who lives on top of the editor window.
 - **Greets you with today.** At launch Buddy counts today's open checklist items across your open tabs, walks to the first few on screen and points at each one, then says what's left elsewhere and how many items are still open from earlier days.
 - **Reacts to what you do.** Switch files and Buddy runs over to the first checklist, heading, code block, table or image on screen and comments on it. Check an item off and Buddy cheers, with bigger reactions at halfway, one left, a streak, and a party hat when a list is done.
 - **Likes attention.** Stroke slowly to pet, wiggle to tickle, click to boop, or pick Buddy up to drag, swing or throw. Buddy wanders, blinks, follows your cursor with its eyes, naps when you're idle and holds still while you type.
+- **Pick a character.** Buddy can also be Inky the octopus, Pip the frog, Mochi the cat or Sprout the cactus. Each has its own items that pop up now and then, like Inky's captain hat or Pip's lily pad umbrella, and its own way of celebrating a finished list. Switch from **Character** in Buddy's right-click menu or in **Preferences → Desk Buddy**.
 - **Yours to customize.** Right-click Buddy, or open **Preferences → Desk Buddy**, to change its name and color, turn sounds or commentary off, or hide it. Buddy respects your system's reduced-motion setting.
 
 Buddy's spoken lines are English only for now. Menus and settings are translated into all 12 app languages.

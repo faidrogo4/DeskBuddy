@@ -887,6 +887,8 @@
       "hint": "Caressez, chatouillez ou déplacez votre compagnon. Clic droit dessus pour le personnaliser, clic droit sur la page pour le masquer ou l'afficher.",
       "show": "Afficher le Desk Buddy",
       "name": "Nom",
+      "character": "Personnage",
+      "items": "Ce que {name} sort de temps en temps",
       "color": "Couleur",
       "defaultColor": "Par défaut",
       "customColor": "Couleur personnalisée",
@@ -1186,7 +1188,15 @@
       "title": "{name} - Desk Buddy",
       "hide": "Masquer {name}",
       "show": "Afficher {name}",
-      "customize": "Personnaliser {name}…"
+      "customize": "Personnaliser {name}…",
+      "character": "Personnage"
+    },
+    "characters": {
+      "buddy": "Buddy (l’original)",
+      "inky": "Inky la pieuvre",
+      "pip": "Pip la grenouille",
+      "mochi": "Mochi le chat",
+      "sprout": "Sprout le cactus"
     },
     "customize": {
       "title": "Personnaliser {name}",
@@ -1231,7 +1241,9 @@
       "yawn1": "*bâille*",
       "yawn2": "Oh, salut !",
       "renamed1": "{name} ? J'adore !",
-      "recolored1": "Ooh, trop chic !"
+      "recolored1": "Ooh, trop chic !",
+      "switched1": "Tadaa ! Je suis comment ?",
+      "switched2": "Nouveau look, toujours moi !"
     }
   },
   "autoSaveSchedule": {

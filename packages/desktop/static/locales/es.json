@@ -887,6 +887,8 @@
       "hint": "Acaricia, haz cosquillas o arrastra a tu compañero. Haz clic derecho sobre él para personalizarlo, o en la página para ocultarlo o mostrarlo.",
       "show": "Mostrar el Desk Buddy",
       "name": "Nombre",
+      "character": "Personaje",
+      "items": "Cosas que {name} saca de vez en cuando",
       "color": "Color",
       "defaultColor": "Predeterminado",
       "customColor": "Color personalizado",
@@ -1186,7 +1188,15 @@
       "title": "{name} - Desk Buddy",
       "hide": "Ocultar a {name}",
       "show": "Mostrar a {name}",
-      "customize": "Personalizar a {name}…"
+      "customize": "Personalizar a {name}…",
+      "character": "Personaje"
+    },
+    "characters": {
+      "buddy": "Buddy (el original)",
+      "inky": "Inky el pulpo",
+      "pip": "Pip la rana",
+      "mochi": "Mochi el gato",
+      "sprout": "Sprout el cactus"
     },
     "customize": {
       "title": "Personalizar a {name}",
@@ -1231,7 +1241,9 @@
       "yawn1": "*bostezo*",
       "yawn2": "¡Ah, hola!",
       "renamed1": "¿{name}? ¡Me encanta!",
-      "recolored1": "¡Uh, qué elegante!"
+      "recolored1": "¡Uh, qué elegante!",
+      "switched1": "¡Tachán! ¿Cómo me veo?",
+      "switched2": "¡Nuevo look, el mismo yo!"
     }
   },
   "autoSaveSchedule": {

@@ -887,6 +887,8 @@
       "hint": "쓰다듬거나 간지럽히거나 끌어서 옮길 수 있어요. 버디를 오른쪽 클릭하면 꾸미기, 페이지를 오른쪽 클릭하면 숨기거나 보이게 할 수 있어요.",
       "show": "Desk Buddy 보이기",
       "name": "이름",
+      "character": "캐릭터",
+      "items": "{name}이(가) 가끔 꺼내는 것들",
       "color": "색상",
       "defaultColor": "기본값",
       "customColor": "사용자 지정 색상",
@@ -1186,7 +1188,15 @@
       "title": "{name} - Desk Buddy",
       "hide": "{name} 숨기기",
       "show": "{name} 보이기",
-      "customize": "{name} 꾸미기…"
+      "customize": "{name} 꾸미기…",
+      "character": "캐릭터"
+    },
+    "characters": {
+      "buddy": "Buddy (오리지널)",
+      "inky": "문어 Inky",
+      "pip": "개구리 Pip",
+      "mochi": "고양이 Mochi",
+      "sprout": "선인장 Sprout"
     },
     "customize": {
       "title": "{name} 꾸미기",
@@ -1231,7 +1241,9 @@
       "yawn1": "*하암*",
       "yawn2": "아, 안녕!",
       "renamed1": "{name}? 마음에 들어!",
-      "recolored1": "오, 멋진데!"
+      "recolored1": "오, 멋진데!",
+      "switched1": "짜잔! 어때?",
+      "switched2": "새 모습, 같은 나!"
     }
   },
   "autoSaveSchedule": {

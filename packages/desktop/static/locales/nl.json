@@ -887,6 +887,8 @@
       "hint": "Aai, kietel of sleep je buddy rond. Klik er met rechts op om hem aan te passen, of klik met rechts op de pagina om hem te verbergen of te tonen.",
       "show": "Desk Buddy tonen",
       "name": "Naam",
+      "character": "Personage",
+      "items": "Wat {name} af en toe tevoorschijn haalt",
       "color": "Kleur",
       "defaultColor": "Standaard",
       "customColor": "Eigen kleur",
@@ -1186,7 +1188,15 @@
       "title": "{name} - Desk Buddy",
       "hide": "{name} verbergen",
       "show": "{name} tonen",
-      "customize": "{name} aanpassen…"
+      "customize": "{name} aanpassen…",
+      "character": "Personage"
+    },
+    "characters": {
+      "buddy": "Buddy (het origineel)",
+      "inky": "Inky de octopus",
+      "pip": "Pip de kikker",
+      "mochi": "Mochi de kat",
+      "sprout": "Sprout de cactus"
     },
     "customize": {
       "title": "{name} aanpassen",
@@ -1231,7 +1241,9 @@
       "yawn1": "*geeuw*",
       "yawn2": "O, hoi!",
       "renamed1": "{name}? Geweldig!",
-      "recolored1": "Ooh, chic!"
+      "recolored1": "Ooh, chic!",
+      "switched1": "Tadaa! Hoe zie ik eruit?",
+      "switched2": "Nieuwe look, nog steeds ik!"
     }
   },
   "autoSaveSchedule": {

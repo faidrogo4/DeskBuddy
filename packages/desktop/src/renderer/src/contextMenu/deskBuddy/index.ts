@@ -2,6 +2,7 @@ import { normalizeBuddyName } from 'common/deskBuddy'
 import { popupContextMenu, type ContextMenuItem } from '../popupMenu'
 import { usePreferencesStore } from '@/store/preferences'
 import { t } from '@/i18n'
+import { CHARACTER_IDS, characterFor, type CharacterId } from '@/components/deskBuddy/characters'
 
 const setVisible = (visible: boolean): void => {
   usePreferencesStore().SET_SINGLE_PREFERENCE({ type: 'deskBuddyVisible', value: visible })
@@ -37,12 +38,32 @@ export const showMainAreaContextMenu = (event: MouseEvent): void => {
   popupContextMenu([getDeskBuddyMenuItem()], { x: event.clientX, y: event.clientY })
 }
 
-/** Context menu for a right-click on the buddy itself. */
-export const showBuddyContextMenu = (event: MouseEvent, onCustomize: () => void): void => {
-  const name = normalizeBuddyName(usePreferencesStore().deskBuddyName)
+/**
+ * Context menu for a right-click on the buddy itself: customize it, turn it
+ * into another character, or hide it.
+ */
+export const showBuddyContextMenu = (
+  event: MouseEvent,
+  onCustomize: () => void,
+  onPickCharacter: (id: CharacterId) => void
+): void => {
+  const preferences = usePreferencesStore()
+  const name = normalizeBuddyName(preferences.deskBuddyName)
+  const current = characterFor(preferences.deskBuddyCharacter).id
   popupContextMenu(
     [
       { id: 'deskBuddyCustomize', label: t('deskBuddy.menu.customize', { name }), click: onCustomize },
+      {
+        id: 'deskBuddyCharacter',
+        label: t('deskBuddy.menu.character'),
+        submenu: CHARACTER_IDS.map((id) => ({
+          id: `deskBuddyCharacter-${id}`,
+          label: t(`deskBuddy.characters.${id}`),
+          type: 'radio',
+          checked: id === current,
+          click: () => onPickCharacter(id)
+        }))
+      },
       { type: 'separator' },
       { id: 'deskBuddyHide', label: t('deskBuddy.menu.hide', { name }), click: () => setVisible(false) }
     ],

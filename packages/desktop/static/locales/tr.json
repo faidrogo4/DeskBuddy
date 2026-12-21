@@ -887,6 +887,8 @@
       "hint": "Arkadaşını sev, gıdıkla ya da sürükle. Özelleştirmek için üzerine sağ tıkla; gizlemek ya da göstermek için sayfaya sağ tıkla.",
       "show": "Desk Buddy'yi göster",
       "name": "Ad",
+      "character": "Karakter",
+      "items": "{name} ara sıra bunları çıkarır",
       "color": "Renk",
       "defaultColor": "Varsayılan",
       "customColor": "Özel renk",
@@ -1186,7 +1188,15 @@
       "title": "{name} - Desk Buddy",
       "hide": "Gizle: {name}",
       "show": "Göster: {name}",
-      "customize": "Özelleştir: {name}…"
+      "customize": "Özelleştir: {name}…",
+      "character": "Karakter"
+    },
+    "characters": {
+      "buddy": "Buddy (orijinal)",
+      "inky": "Ahtapot Inky",
+      "pip": "Kurbağa Pip",
+      "mochi": "Kedi Mochi",
+      "sprout": "Kaktüs Sprout"
     },
     "customize": {
       "title": "Özelleştir: {name}",
@@ -1231,7 +1241,9 @@
       "yawn1": "*esner*",
       "yawn2": "Aa, selam!",
       "renamed1": "{name} mi? Bayıldım!",
-      "recolored1": "Vay, çok şık!"
+      "recolored1": "Vay, çok şık!",
+      "switched1": "Tada! Nasıl görünüyorum?",
+      "switched2": "Yeni görünüm, aynı ben!"
     }
   },
   "autoSaveSchedule": {

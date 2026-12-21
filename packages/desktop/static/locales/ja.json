@@ -887,6 +887,8 @@
       "hint": "なでたり、くすぐったり、ドラッグで動かしたりできます。右クリックでカスタマイズ、ページを右クリックで表示・非表示を切り替えます。",
       "show": "Desk Buddy を表示",
       "name": "名前",
+      "character": "キャラクター",
+      "items": "{name}がときどき取り出すもの",
       "color": "色",
       "defaultColor": "デフォルト",
       "customColor": "カスタムカラー",
@@ -1186,7 +1188,15 @@
       "title": "{name} - Desk Buddy",
       "hide": "{name}を隠す",
       "show": "{name}を表示",
-      "customize": "{name}をカスタマイズ…"
+      "customize": "{name}をカスタマイズ…",
+      "character": "キャラクター"
+    },
+    "characters": {
+      "buddy": "Buddy（オリジナル）",
+      "inky": "タコのInky",
+      "pip": "カエルのPip",
+      "mochi": "ネコのMochi",
+      "sprout": "サボテンのSprout"
     },
     "customize": {
       "title": "{name}をカスタマイズ",
@@ -1231,7 +1241,9 @@
       "yawn1": "ふわぁ～",
       "yawn2": "あ、やあ！",
       "renamed1": "{name}？気に入った！",
-      "recolored1": "おお、おしゃれ！"
+      "recolored1": "おお、おしゃれ！",
+      "switched1": "じゃーん！どう？",
+      "switched2": "見た目は新しく、中身は同じ！"
     }
   },
   "autoSaveSchedule": {

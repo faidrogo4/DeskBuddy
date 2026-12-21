@@ -887,6 +887,8 @@
       "hint": "Streichle, kitzle oder ziehe deinen Buddy herum. Rechtsklick auf ihn zum Anpassen, Rechtsklick auf die Seite zum Aus- oder Einblenden.",
       "show": "Desk Buddy anzeigen",
       "name": "Name",
+      "character": "Figur",
+      "items": "Was {name} ab und zu hervorholt",
       "color": "Farbe",
       "defaultColor": "Standard",
       "customColor": "Eigene Farbe",
@@ -1186,7 +1188,15 @@
       "title": "{name} - Desk Buddy",
       "hide": "{name} ausblenden",
       "show": "{name} anzeigen",
-      "customize": "{name} anpassen…"
+      "customize": "{name} anpassen…",
+      "character": "Figur"
+    },
+    "characters": {
+      "buddy": "Buddy (das Original)",
+      "inky": "Inky der Oktopus",
+      "pip": "Pip der Frosch",
+      "mochi": "Mochi die Katze",
+      "sprout": "Sprout der Kaktus"
     },
     "customize": {
       "title": "{name} anpassen",
@@ -1231,7 +1241,9 @@
       "yawn1": "*gähn*",
       "yawn2": "Oh, hallo!",
       "renamed1": "{name}? Gefällt mir!",
-      "recolored1": "Ooh, schick!"
+      "recolored1": "Ooh, schick!",
+      "switched1": "Tada! Wie sehe ich aus?",
+      "switched2": "Neuer Look, ganz der Alte!"
     }
   },
   "autoSaveSchedule": {

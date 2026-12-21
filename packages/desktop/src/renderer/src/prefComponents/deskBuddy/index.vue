@@ -2,20 +2,11 @@
   <div class="pref-desk-buddy">
     <h4>{{ t('preferences.deskBuddy.title') }}</h4>
     <div class="buddy-preview">
-      <svg
-        :viewBox="`0 0 ${BUDDY.width} ${BUDDY.height}`"
-        :width="BUDDY.width * 5"
-        :height="BUDDY.height * 5"
-        shape-rendering="crispEdges"
-        aria-hidden="true"
-      >
-        <path
-          v-for="layer of previewLayers"
-          :key="layer.role"
-          :d="layer.d"
-          :fill="layer.fill"
-        />
-      </svg>
+      <buddy-sprite
+        :species="character.species"
+        :pose="WAVE_POSE"
+        :color="color"
+      />
       <div class="buddy-preview-text">
         <div class="buddy-preview-name">
           {{ name }}
@@ -23,6 +14,50 @@
         <div class="buddy-preview-hint">
           {{ t('preferences.deskBuddy.hint') }}
         </div>
+      </div>
+    </div>
+
+    <div class="buddy-characters">
+      <span class="buddy-characters-label">{{ t('preferences.deskBuddy.character') }}</span>
+      <div
+        class="buddy-character-list"
+        role="radiogroup"
+        :aria-label="t('preferences.deskBuddy.character')"
+      >
+        <button
+          v-for="option of characterOptions"
+          :key="option.id"
+          type="button"
+          class="buddy-character"
+          role="radio"
+          :data-character="option.id"
+          :aria-checked="option.id === character.id"
+          :class="{ selected: option.id === character.id }"
+          @click="pickCharacter(option.id)"
+        >
+          <buddy-sprite
+            :species="option.species"
+            :pose="DEFAULT_POSE"
+            :color="option.id === character.id ? color : option.defaultColor"
+            :scale="3"
+          />
+          <span>{{ t(`deskBuddy.characters.${option.id}`) }}</span>
+        </button>
+      </div>
+      <div class="buddy-items-label">
+        {{ t('preferences.deskBuddy.items', { name }) }}
+      </div>
+      <div class="buddy-items">
+        <buddy-sprite
+          v-for="item of character.items"
+          :key="item"
+          :data-item="item"
+          :species="character.species"
+          :pose="{ ...HAPPY_POSE, prop: item }"
+          :color="color"
+          :scale="3"
+          :top="4"
+        />
       </div>
     </div>
 
@@ -34,17 +69,17 @@
     <text-box
       :description="t('preferences.deskBuddy.name')"
       :input="deskBuddyName"
-      :default-value="DEFAULT_BUDDY_NAME"
+      :default-value="character.defaultName"
       :emit-time="500"
       :on-change="onNameChange"
     />
     <color-swatch-row
       :label="t('preferences.deskBuddy.color')"
       :colors="swatches"
-      :value="color === DEFAULT_BUDDY_COLOR ? undefined : color"
+      :value="color === character.defaultColor ? undefined : color"
       :default-label="t('preferences.deskBuddy.defaultColor')"
       :custom-label="t('preferences.deskBuddy.customColor')"
-      :on-change="(value) => onChange('deskBuddyColor', value ?? DEFAULT_BUDDY_COLOR)"
+      :on-change="(value) => onChange('deskBuddyColor', value ?? character.defaultColor)"
     />
     <Bool
       :description="t('preferences.deskBuddy.sounds')"
@@ -65,43 +100,43 @@
 import { computed } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useI18n } from 'vue-i18n'
-import { DEFAULT_BUDDY_NAME, MAX_BUDDY_NAME_LENGTH, normalizeBuddyName } from 'common/deskBuddy'
+import { MAX_BUDDY_NAME_LENGTH, normalizeBuddyName } from 'common/deskBuddy'
 import { usePreferencesStore, type PreferencesState } from '@/store/preferences'
 import {
-  BUDDY,
   BUDDY_COLOR_PRESETS,
-  DEFAULT_BUDDY_COLOR,
   DEFAULT_POSE,
   normalizeColor,
-  paletteFor,
-  toPaths,
-  type PixelRole
+  type Pose
 } from '@/components/deskBuddy/sprites'
+import { CHARACTER_IDS, CHARACTERS, characterFor } from '@/components/deskBuddy/characters'
+import { pickCharacter } from '@/components/deskBuddy/pickCharacter'
+import BuddySprite from '@/components/deskBuddy/BuddySprite.vue'
 import Bool from '../common/bool/index.vue'
 import TextBox from '../common/textBox/index.vue'
 import ColorSwatchRow from '../theme/ColorSwatchRow.vue'
 
 const { t } = useI18n()
 const preferencesStore = usePreferencesStore()
-const { deskBuddyVisible, deskBuddyName, deskBuddyColor, deskBuddySounds, deskBuddyCommentary } =
-  storeToRefs(preferencesStore)
+const {
+  deskBuddyVisible,
+  deskBuddyName,
+  deskBuddyColor,
+  deskBuddyCharacter,
+  deskBuddySounds,
+  deskBuddyCommentary
+} = storeToRefs(preferencesStore)
+
+const WAVE_POSE: Pose = { ...DEFAULT_POSE, eyes: 'happy', mouth: 'smile', arms: 'wave', blush: true }
+const HAPPY_POSE: Pose = { ...DEFAULT_POSE, eyes: 'happy', mouth: 'smile' }
+const characterOptions = CHARACTER_IDS.map((id) => CHARACTERS[id])
+const character = computed(() => characterFor(deskBuddyCharacter.value))
 
 const name = computed(() => normalizeBuddyName(deskBuddyName.value))
 const color = computed(() => normalizeColor(deskBuddyColor.value))
-// The "Default" pill stands for the default color, so it isn't offered twice.
-const swatches = BUDDY_COLOR_PRESETS.filter((preset) => preset !== DEFAULT_BUDDY_COLOR)
-
-const previewLayers = computed(() => {
-  const palette = paletteFor(color.value)
-  const paths = toPaths(
-    BUDDY.compose({ ...DEFAULT_POSE, eyes: 'happy', mouth: 'smile', arms: 'wave', blush: true })
-  )
-  return (Object.keys(paths) as PixelRole[]).map((role) => ({
-    role,
-    d: paths[role]!,
-    fill: palette[role]
-  }))
-})
+// The "Default" pill stands for the character's own color, so it isn't offered twice.
+const swatches = computed(() =>
+  BUDDY_COLOR_PRESETS.filter((preset) => preset !== character.value.defaultColor)
+)
 
 const onChange = (type: keyof PreferencesState, value: unknown): void => {
   preferencesStore.SET_SINGLE_PREFERENCE({ type, value })
@@ -132,6 +167,54 @@ const onNameChange = (value: string): void => {
   font-size: 18px;
   font-weight: 600;
   color: var(--editorColor);
+}
+.buddy-characters {
+  margin: 0 0 20px;
+}
+.buddy-characters-label,
+.buddy-items-label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 14px;
+  color: var(--editorColor);
+}
+.buddy-items-label {
+  margin-top: 14px;
+  font-size: 13px;
+  color: var(--editorColor60);
+}
+.buddy-character-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.buddy-character {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 104px;
+  padding: 10px 6px 8px;
+  border-radius: 8px;
+  border: 2px solid var(--editorColor10);
+  background: var(--itemBgColor);
+  color: var(--editorColor80);
+  font-size: 12px;
+  line-height: 1.3;
+  cursor: pointer;
+}
+.buddy-character:hover {
+  border-color: var(--editorColor30);
+}
+.buddy-character.selected {
+  border-color: var(--themeColor);
+  color: var(--editorColor);
+}
+.buddy-items {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 14px;
 }
 .buddy-preview-hint {
   margin-top: 4px;

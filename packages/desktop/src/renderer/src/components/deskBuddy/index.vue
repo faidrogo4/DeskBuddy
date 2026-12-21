@@ -110,9 +110,9 @@ import { showBuddyContextMenu } from '@/contextMenu/deskBuddy'
 import CustomizePanel from './CustomizePanel.vue'
 import { BuddyBrain, type Activity, type Bounds, type Point, type SpeechKind } from './brain'
 import {
-  BUDDY,
   DEFAULT_POSE,
   EMOTES,
+  headroom,
   normalizeColor,
   paletteFor,
   stamp,
@@ -129,19 +129,21 @@ import { findActiveEditor, readDocument } from './reader'
 import { ChecklistWatcher } from './watch'
 import { greetWithToday } from './greeting'
 import { bubbleMaxWidth, emoteOffset, placeBubble } from './bubble'
+import { characterFor } from './characters'
+import { pickCharacter } from './pickCharacter'
 
 /** Screen px per sprite pixel. */
 const CELL = 4
-const species = BUDDY
-const WIDTH = species.width * CELL
-const HEIGHT = species.height * CELL
+// Every character is drawn on the same grid, so the buddy's size never changes.
+const WIDTH = 16 * CELL
+const HEIGHT = 14 * CELL
 /** How long the goodbye wave plays before the buddy poofs away, in ms. */
 const FAREWELL_MS = 900
 const POOF_MS = 280
 const HOME_STORAGE_KEY = 'deskBuddy.home'
 const SETTLED_FRAME_MS = 66
-/** How far a party hat pokes up above the head, in px. */
-const HAT_RAISE = 18
+/** Extra px between a hat's top and the emote or bubble above it. */
+const HAT_GAP = 2
 /** The emote icon's distance from the middle of the head, in px. */
 const EMOTE_OFFSET = 30
 
@@ -163,7 +165,8 @@ const SPEECH_VARIANTS: Record<SpeechKind, number> = {
   dizzy: 2,
   yawn: 2,
   renamed: 1,
-  recolored: 1
+  recolored: 1,
+  switched: 2
 }
 
 const { t } = useI18n()
@@ -172,6 +175,7 @@ const {
   deskBuddyVisible,
   deskBuddyName,
   deskBuddyColor,
+  deskBuddyCharacter,
   deskBuddySounds: soundsEnabled,
   deskBuddyCommentary: commentaryEnabled,
   preferencesLoaded
@@ -180,6 +184,8 @@ const {
 const name = computed(() => normalizeBuddyName(deskBuddyName.value))
 const color = computed(() => normalizeColor(deskBuddyColor.value))
 const palette = computed(() => paletteFor(color.value))
+const character = computed(() => characterFor(deskBuddyCharacter.value))
+const species = computed(() => character.value.species)
 
 const root = ref<HTMLElement | null>(null)
 const shadow = ref<HTMLElement | null>(null)
@@ -202,7 +208,7 @@ const customizing = ref(false)
 const panelAnchor = ref<Point>({ x: 0, y: 0 })
 
 const layers = computed(() => {
-  const paths = toPaths(species.compose(pose.value))
+  const paths = toPaths(species.value.compose(pose.value))
   return (Object.keys(paths) as PixelRole[]).map((role) => ({
     role,
     d: paths[role]!,
@@ -240,8 +246,8 @@ const readBounds = (): Bounds => {
 /** The widest the speech bubble may be; narrower in a small window so it still fits. */
 const bubbleWidth = ref(bubbleMaxWidth(readBounds()))
 
-/** Where the buddy was last drawn, for placing the bubble. */
-let drawn: { x: number; y: number; z: number; hat: boolean } | null = null
+/** Where the buddy was last drawn, for placing the bubble; `raise` is how far a hat pokes up, in px. */
+let drawn: { x: number; y: number; z: number; raise: number } | null = null
 
 /**
  * Keeps the speech bubble whole inside the window: over the head when it
@@ -253,11 +259,11 @@ const placeSpeech = (): void => {
   const anchor = speechAnchor.value
   const bubble = speechBubble.value
   if (!anchor || !bubble || !drawn) return
-  const { x, y, z, hat } = drawn
+  const { x, y, z, raise } = drawn
   const placement = placeBubble({
     x,
     y,
-    headTop: y - z - HEIGHT - (hat ? HAT_RAISE : 0),
+    headTop: y - z - HEIGHT - raise,
     width: bubble.offsetWidth,
     height: bubble.offsetHeight,
     bounds: readBounds()
@@ -294,6 +300,8 @@ const saveHome = (home: Point): void => {
 let brain: BuddyBrain | null = null
 let frameId = 0
 let lastPoseKey = ''
+/** How far the current frame's hat, if any, pokes up above the grid, in px. */
+let lastRaise = 0
 let lastSpeechSeq = -1
 let lastDrawAt = 0
 /** When the buddy last appeared; file changes right after (tabs restoring at launch) pass without comment. */
@@ -301,7 +309,7 @@ let shownAt = -Infinity
 const ARRIVAL_GRACE_MS = 2500
 
 const poseKey = (value: Pose): string =>
-  `${value.eyes}${value.lookX}${value.lookY}${value.mouth}${value.arms}${value.armPhase}${value.legs}${value.blush}${value.sweat}${value.antennaPhase}${value.prop}`
+  `${species.value.id}${value.eyes}${value.lookX}${value.lookY}${value.mouth}${value.arms}${value.armPhase}${value.legs}${value.blush}${value.sweat}${value.antennaPhase}${value.prop}`
 
 const speechLine = (kind: SpeechKind): string => {
   const variant = 1 + Math.floor(Math.random() * SPEECH_VARIANTS[kind])
@@ -323,10 +331,16 @@ const frame = (now: number): void => {
   shadow.value!.style.transform = `translate(-50%, -50%) scale(${view.shadowScale})`
   sprite.value!.style.transformOrigin = view.tiltOrigin === 'top' ? '50% 0%' : '50% 100%'
   sprite.value!.style.transform = `rotate(${view.tilt}deg) scale(${view.scaleX * view.facing}, ${view.scaleY})`
-  const hat = view.pose.prop === 'partyHat'
-  drawn = { x: view.x, y: view.y, z: view.z, hat }
-  // A party hat pokes up into where the emote sits; lift it clear of the hat.
-  overhead.value!.style.transform = `translate(0, ${hat ? -HAT_RAISE : 0}px)`
+  const key = poseKey(view.pose)
+  if (key !== lastPoseKey) {
+    lastPoseKey = key
+    pose.value = view.pose
+    const rows = headroom(species.value.compose(view.pose))
+    lastRaise = rows ? rows * CELL + HAT_GAP : 0
+  }
+  drawn = { x: view.x, y: view.y, z: view.z, raise: lastRaise }
+  // A hat pokes up into where the emote sits; lift it clear of the hat.
+  overhead.value!.style.transform = `translate(0, ${-lastRaise}px)`
   if (emoteIcon.value) {
     const width = emoteIcon.value.width * 3
     overhead.value!.style.setProperty(
@@ -335,11 +349,6 @@ const frame = (now: number): void => {
     )
   }
 
-  const key = poseKey(view.pose)
-  if (key !== lastPoseKey) {
-    lastPoseKey = key
-    pose.value = view.pose
-  }
   if (activity.value !== brain.activity) activity.value = brain.activity
   if (emote.value !== view.emote) emote.value = view.emote
   if (!view.speech) {
@@ -481,11 +490,15 @@ const onResize = (): void => {
 watch([speechText, speechSeq], placeSpeech, { flush: 'post' })
 
 const onContextMenu = (event: MouseEvent): void => {
-  showBuddyContextMenu(event, () => {
-    if (!brain) return
-    panelAnchor.value = { x: brain.x, y: brain.y - brain.z - HEIGHT }
-    customizing.value = true
-  })
+  showBuddyContextMenu(
+    event,
+    () => {
+      if (!brain) return
+      panelAnchor.value = { x: brain.x, y: brain.y - brain.z - HEIGHT }
+      customizing.value = true
+    },
+    pickCharacter
+  )
 }
 
 // ---------------------------------------------------------------------------
@@ -507,7 +520,8 @@ const show = (greet: boolean): void => {
       bounds: readBounds(),
       start: loadHome(),
       calm: reducedMotion.matches,
-      onHomeChange: saveHome
+      onHomeChange: saveHome,
+      kit: species.value.kit
     })
   }
   director ??= createDirector(brain)
@@ -600,6 +614,22 @@ watch(
   color,
   (value, previous) => {
     if (present.value && value !== previous) brain?.celebrate('recolored', performance.now())
+  },
+  { flush: 'sync' }
+)
+
+watch(
+  species,
+  (value, previous) => {
+    if (value === previous) return
+    brain?.setKit(value.kit)
+    if (!present.value) return
+    brain?.celebrate('switched', performance.now())
+    // Poof into the new shape, unless the buddy is already poofing in or out.
+    if (phase.value === '') {
+      phase.value = 'entering'
+      phaseTimer = setTimeout(() => (phase.value = ''), POOF_MS + 120)
+    }
   },
   { flush: 'sync' }
 )

@@ -1,5 +1,5 @@
 import { PointerTrail } from './gestures'
-import { DEFAULT_POSE, type EmoteKind, type Pose, type PropKind } from './sprites'
+import { BUDDY, DEFAULT_POSE, kitItem, type EmoteKind, type ItemKit, type Pose, type PropKind } from './sprites'
 
 // The buddy's behavior and physics, free of the DOM so it can be driven by a
 // fake clock in tests. The world is a 2.5D floor: (x, y) is where the feet
@@ -55,6 +55,7 @@ export type SpeechKind =
   | 'yawn'
   | 'renamed'
   | 'recolored'
+  | 'switched'
 
 export type SoundKind = 'boop' | 'giggle' | 'laugh' | 'purr' | 'whee' | 'bonk' | 'yawn' | 'huff' | 'pop'
 
@@ -111,6 +112,8 @@ export interface BuddyBrainOptions {
   calm?: boolean
   /** Called whenever the spot the buddy returns to changes (after a drop or throw). */
   onHomeChange?: (home: Point) => void
+  /** The character's items; defaults to the original Buddy's. */
+  kit?: ItemKit
 }
 
 const WALK_SPEED = 0.045
@@ -128,6 +131,8 @@ const WANDER_RADIUS = 220
 const SLEEP_AFTER = 75_000
 /** No wandering for this long after the last keystroke. */
 const TYPING_QUIET = 6000
+/** How long an item the buddy pops on by itself stays on, in ms. */
+const IDLE_ITEM_MS = 7000
 const TICKLE_LAUGH = 7
 const TICKLE_MERCY = 16
 
@@ -148,6 +153,7 @@ export class BuddyBrain {
   private readonly random: () => number
   private readonly calm: boolean
   private readonly onHomeChange?: (home: Point) => void
+  private kit: ItemKit
 
   private lastTick = -1
   private reactionUntil = 0
@@ -223,6 +229,7 @@ export class BuddyBrain {
     this.random = options.random ?? Math.random
     this.calm = options.calm ?? false
     this.onHomeChange = options.onHomeChange
+    this.kit = options.kit ?? BUDDY.kit
     const limits = this.limits()
     const start = options.start ?? { x: limits.maxX - 40, y: limits.maxY - 24 }
     this.x = clamp(start.x, limits.minX, limits.maxX)
@@ -233,6 +240,12 @@ export class BuddyBrain {
   // -------------------------------------------------------------------------
   // Inputs
   // -------------------------------------------------------------------------
+
+  /** Switches to another character's items; whatever is worn now comes off. */
+  setKit(kit: ItemKit): void {
+    this.kit = kit
+    this.propState = null
+  }
 
   setBounds(bounds: Bounds): void {
     this.bounds = bounds
@@ -383,8 +396,8 @@ export class BuddyBrain {
     this.sound('pop', now)
   }
 
-  /** Reaction to being renamed or recolored. */
-  celebrate(kind: 'renamed' | 'recolored', now: number): void {
+  /** Reaction to being renamed, recolored or turned into another character. */
+  celebrate(kind: 'renamed' | 'recolored' | 'switched', now: number): void {
     if (this.activity === 'sleep') this.activity = 'idle'
     this.setReaction('hop', now, 900)
     if (this.z === 0 && !this.calm) this.vz = 0.45
@@ -691,13 +704,30 @@ export class BuddyBrain {
       this.glance(now)
     } else if (roll < 0.82) {
       this.sit(now)
-    } else if (roll < 0.94) {
+    } else if (roll < 0.88) {
       this.setReaction('hop', now, 700)
       this.vz = 0.5
       this.emote('note', now, 900)
+    } else if (roll < 0.95 && this.popItem(now)) {
+      // Popped on one of its items for a bit.
     } else {
       this.setReaction('wave', now, 1400)
     }
+  }
+
+  /**
+   * Puts on one of the character's own items for a while, unless it is
+   * already wearing something. Returns whether it did.
+   */
+  private popItem(now: number): boolean {
+    const items = this.kit.idle
+    if (!items.length || (this.propState && now < this.propState.until)) return false
+    const prop = items[Math.floor(this.random() * items.length)]
+    if (!prop) return false
+    const ms = Math.min(IDLE_ITEM_MS, this.kit.brief[prop] ?? IDLE_ITEM_MS)
+    this.propState = { prop, until: now + ms }
+    this.emote('sparkle', now, 700)
+    return true
   }
 
   private sit(now: number): void {
@@ -949,11 +979,19 @@ export class BuddyBrain {
       case 'say':
         this.sayLine(step.text, now, step.ms)
         return
-      case 'wear':
-        this.propState = step.prop
-          ? { prop: step.prop, until: step.ms ? now + step.ms : Infinity }
-          : null
+      case 'wear': {
+        if (!step.prop) {
+          this.propState = null
+          return
+        }
+        // Reactions ask for the generic party hat and glasses; each character
+        // wears its own item instead, some of them only for a moment.
+        const prop = kitItem(this.kit, step.prop)
+        const brief = this.kit.brief[prop]
+        const ms = brief !== undefined ? Math.min(step.ms ?? brief, brief) : step.ms
+        this.propState = { prop, until: ms ? now + ms : Infinity }
         return
+      }
       case 'sound':
         this.sound(step.sound, now)
         return
@@ -1087,6 +1125,7 @@ export class BuddyBrain {
         break
     }
     if (this.propState && now < this.propState.until) pose.prop = this.propState.prop
+    else if (this.activity === 'sleep' && this.kit.sleep) pose.prop = this.kit.sleep
 
     switch (this.reaction) {
       case 'curious':

@@ -87,6 +87,7 @@
   "deskBuddyVisible": true,
   "deskBuddyName": "Buddy",
   "deskBuddyColor": "#6fc2a0",
+  "deskBuddyCharacter": "buddy",
   "deskBuddySounds": true,
   "deskBuddyCommentary": true,
 

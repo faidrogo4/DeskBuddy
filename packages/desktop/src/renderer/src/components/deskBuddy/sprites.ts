@@ -20,6 +20,28 @@ export type PixelRole =
   | 'hatStripe'
   | 'frame'
   | 'lens'
+  // Fixed colors for the characters' items.
+  | 'white'
+  | 'navy'
+  | 'gold'
+  | 'pencil'
+  | 'tan'
+  | 'red'
+  | 'leaf'
+  | 'leafDark'
+  | 'steel'
+  | 'steelDark'
+  | 'screen'
+  | 'pink'
+  | 'purple'
+  | 'cream'
+  | 'creamShade'
+  | 'felt'
+  | 'feltBand'
+  | 'clay'
+  | 'clayDark'
+  | 'inkCloud'
+  | 'sac'
 
 export type EyeKind =
   | 'open'
@@ -32,10 +54,34 @@ export type EyeKind =
 export type MouthKind = 'none' | 'smile' | 'laugh' | 'o' | 'flat' | 'wobble'
 export type ArmKind = 'down' | 'up' | 'wave' | 'out' | 'point' | 'shrug'
 /**
- * Something the buddy wears. Props are drawn in the same grid as the body, so
- * they tilt and mirror with it; a hat may reach above row 0.
+ * Something the buddy wears or holds. Props are drawn in the same grid as the
+ * body, so they tilt and mirror with it; a hat may reach above row 0. Each
+ * character draws only its own items (see `Species.kit`); `partyHat` and
+ * `glasses` double as the generic "celebrate" and "read" props that reactions
+ * ask for, which each character swaps for its own item.
  */
-export type PropKind = 'partyHat' | 'glasses'
+export type PropKind =
+  | 'partyHat'
+  | 'glasses'
+  // Inky the octopus
+  | 'captainHat'
+  | 'mug'
+  | 'pencils'
+  | 'inkSquirt'
+  // Pip the frog
+  | 'lilyUmbrella'
+  | 'crown'
+  | 'fly'
+  | 'croak'
+  // Mochi the cat
+  | 'yarn'
+  | 'laptop'
+  | 'sunglasses'
+  | 'pillow'
+  // Sprout the cactus
+  | 'cowboyHat'
+  | 'wateringCan'
+  | 'bloom'
 export type LegKind = 'stand' | 'stepLeft' | 'stepRight' | 'dangle' | 'tuck'
 
 export interface Pose {
@@ -58,12 +104,42 @@ export interface Pose {
 
 export type Pixel = readonly [x: number, y: number, role: PixelRole]
 
+/**
+ * Which items a character uses when. Reactions ask for `partyHat` (a list is
+ * done) and `glasses` (reading); a character wears its own `celebrate` and
+ * `read` items instead. `idle` items pop up now and then on their own.
+ */
+export interface ItemKit {
+  celebrate: PropKind
+  read: PropKind
+  /** Shown while asleep, if any. */
+  sleep: PropKind | null
+  idle: readonly PropKind[]
+  /** Items that only flash up (a squirt of ink), with the longest they show, in ms. */
+  brief: Partial<Record<PropKind, number>>
+}
+
 export interface Species {
   id: string
   /** Grid size in pixels. */
   width: number
   height: number
   compose: (pose: Pose) => Pixel[]
+  kit: ItemKit
+}
+
+/** The item a character actually wears when `prop` is asked for. */
+export const kitItem = (kit: ItemKit, prop: PropKind): PropKind =>
+  prop === 'partyHat' ? kit.celebrate : prop === 'glasses' ? kit.read : prop
+
+/**
+ * How many pixels the tallest part of a frame (a hat, say) rises above the
+ * top row of the grid; 0 when nothing does.
+ */
+export const headroom = (pixels: readonly Pixel[]): number => {
+  let top = 0
+  for (const [, y] of pixels) if (y < top) top = y
+  return top < 0 ? -top : 0
 }
 
 const ROLE_BY_CHAR: Record<string, PixelRole> = {
@@ -73,7 +149,28 @@ const ROLE_BY_CHAR: Record<string, PixelRole> = {
   E: 'ink',
   C: 'blush',
   R: 'tongue',
-  D: 'drop'
+  D: 'drop',
+  W: 'white',
+  N: 'navy',
+  G: 'gold',
+  Y: 'pencil',
+  T: 'tan',
+  X: 'red',
+  L: 'leaf',
+  l: 'leafDark',
+  M: 'steel',
+  m: 'steelDark',
+  Q: 'screen',
+  P: 'pink',
+  U: 'purple',
+  A: 'cream',
+  a: 'creamShade',
+  F: 'felt',
+  f: 'feltBand',
+  K: 'clay',
+  k: 'clayDark',
+  I: 'inkCloud',
+  V: 'sac'
 }
 
 /**
@@ -91,8 +188,12 @@ export const stamp = (rows: readonly string[], dx = 0, dy = 0): Pixel[] => {
   return pixels
 }
 
-const at = (role: PixelRole, ...points: Array<[number, number]>): Pixel[] =>
+export const at = (role: PixelRole, ...points: Array<[number, number]>): Pixel[] =>
   points.map(([x, y]) => [x, y, role] as const)
+
+/** Moves pixels by (dx, dy). */
+export const shift = (pixels: readonly Pixel[], dx: number, dy: number): Pixel[] =>
+  pixels.map(([x, y, role]) => [x + dx, y + dy, role] as const)
 
 // ---------------------------------------------------------------------------
 // "Buddy": a round little critter with two antennae. 16 × 14 grid; the body
@@ -116,7 +217,7 @@ const BUDDY_BODY = [
   '...SSSSSSSSSS...'
 ]
 
-const buddyEyes = (kind: EyeKind, lookX: number, lookY: number): Pixel[] => {
+export const buddyEyes = (kind: EyeKind, lookX: number, lookY: number): Pixel[] => {
   switch (kind) {
     case 'open':
       return at(
@@ -156,7 +257,7 @@ const buddyEyes = (kind: EyeKind, lookX: number, lookY: number): Pixel[] => {
   }
 }
 
-const buddyMouth = (kind: MouthKind): Pixel[] => {
+export const buddyMouth = (kind: MouthKind): Pixel[] => {
   switch (kind) {
     case 'none':
       return []
@@ -173,7 +274,7 @@ const buddyMouth = (kind: MouthKind): Pixel[] => {
   }
 }
 
-const buddyArms = (kind: ArmKind, phase: 0 | 1): Pixel[] => {
+export const buddyArms = (kind: ArmKind, phase: 0 | 1): Pixel[] => {
   const leftDown: Array<[number, number]> = [[1, 7], [1, 8]]
   const rightDown: Array<[number, number]> = [[14, 7], [14, 8]]
   switch (kind) {
@@ -209,8 +310,8 @@ const PARTY_HAT: Pixel[] = [
   ...at('hat', [5, 1], [6, 1], [7, 1], [8, 1], [9, 1], [10, 1])
 ]
 
-const GLASSES_LENSES = at('lens', [4, 5], [5, 5], [4, 6], [5, 6], [10, 5], [11, 5], [10, 6], [11, 6])
-const GLASSES_FRAME = at(
+export const GLASSES_LENSES = at('lens', [4, 5], [5, 5], [4, 6], [5, 6], [10, 5], [11, 5], [10, 6], [11, 6])
+export const GLASSES_FRAME = at(
   'frame',
   [3, 4], [4, 4], [5, 4], [6, 4], [9, 4], [10, 4], [11, 4], [12, 4],
   [3, 5], [6, 5], [9, 5], [12, 5], [3, 6], [6, 6], [9, 6], [12, 6],
@@ -218,7 +319,7 @@ const GLASSES_FRAME = at(
   [7, 5], [8, 5]
 )
 
-const buddyLegs = (kind: LegKind): Pixel[] => {
+export const buddyLegs = (kind: LegKind): Pixel[] => {
   switch (kind) {
     case 'stand':
       return stamp(['.....S....S.....', '.....SS...SS....'], 0, 11)
@@ -233,32 +334,85 @@ const buddyLegs = (kind: LegKind): Pixel[] => {
   }
 }
 
-const composeBuddy = (pose: Pose): Pixel[] => {
-  const pixels: Pixel[] = [
-    ...stamp(BUDDY_ANTENNA[pose.antennaPhase]),
-    ...stamp(BUDDY_BODY, 0, 2),
-    ...buddyLegs(pose.legs),
-    ...buddyArms(pose.arms, pose.armPhase)
-  ]
-  if (pose.blush) pixels.push(...at('blush', [3, 7], [4, 7], [11, 7], [12, 7]))
-  // Lenses go under the eyes and the frame over them, so any eye shape shows through.
-  if (pose.prop === 'glasses') pixels.push(...GLASSES_LENSES)
-  pixels.push(...buddyEyes(pose.eyes, pose.lookX, pose.lookY))
-  pixels.push(...buddyMouth(pose.mouth))
-  if (pose.prop === 'glasses') pixels.push(...GLASSES_FRAME)
-  if (pose.prop === 'partyHat') pixels.push(...PARTY_HAT)
-  if (pose.sweat) pixels.push(...at('drop', [14, 1], [14, 2], [13, 2]))
-  return pixels
+/** An item drawn in up to three layers around the body and face. */
+export interface ItemArt {
+  /** Under the body (a pillow to lean on). */
+  behind?: Pixel[]
+  /** Under the eyes, so any eye shape shows through (glasses lenses). */
+  under?: Pixel[]
+  /** Over everything but sweat (hats, things held up). */
+  front?: Pixel[]
 }
 
-export const BUDDY: Species = {
-  id: 'buddy',
+export interface CharacterParts {
+  id: string
+  /** The body, head and anything else that doesn't depend on the pose's limbs or face. */
+  body: (pose: Pose) => Pixel[]
+  legs: (kind: LegKind, pose: Pose) => Pixel[]
+  arms: (kind: ArmKind, phase: 0 | 1) => Pixel[]
+  /** Rows to move Buddy's eyes and mouth by, so the same expressions fit every face. */
+  eyeDy: number
+  mouthDy: number
+  blush: Pixel[]
+  sweat: Pixel[]
+  items: Partial<Record<PropKind, ItemArt>>
+  kit: ItemKit
+}
+
+/**
+ * Builds a species from its parts. Layers, bottom to top: items behind, body,
+ * legs, arms, blush, items under the eyes, eyes, mouth, items in front, sweat.
+ */
+export const makeSpecies = (parts: CharacterParts): Species => ({
+  id: parts.id,
   width: 16,
   height: 14,
-  compose: composeBuddy
-}
+  kit: parts.kit,
+  compose: (pose: Pose): Pixel[] => {
+    const item = pose.prop ? parts.items[pose.prop] : undefined
+    const pixels: Pixel[] = [
+      ...(item?.behind ?? []),
+      ...parts.body(pose),
+      ...parts.legs(pose.legs, pose),
+      ...parts.arms(pose.arms, pose.armPhase)
+    ]
+    if (pose.blush) pixels.push(...parts.blush)
+    if (item?.under) pixels.push(...item.under)
+    pixels.push(...shift(buddyEyes(pose.eyes, pose.lookX, pose.lookY), 0, parts.eyeDy))
+    pixels.push(...shift(buddyMouth(pose.mouth), 0, parts.mouthDy))
+    if (item?.front) pixels.push(...item.front)
+    if (pose.sweat) pixels.push(...parts.sweat)
+    return pixels
+  }
+})
 
-export const SPECIES: Record<string, Species> = { buddy: BUDDY }
+/** Glasses on a face whose eyes sit `eyeDy` rows below Buddy's. */
+export const glassesAt = (eyeDy: number): ItemArt => ({
+  under: shift(GLASSES_LENSES, 0, eyeDy),
+  front: shift(GLASSES_FRAME, 0, eyeDy)
+})
+
+export const BUDDY: Species = makeSpecies({
+  id: 'buddy',
+  body: (pose) => [...stamp(BUDDY_ANTENNA[pose.antennaPhase]), ...stamp(BUDDY_BODY, 0, 2)],
+  legs: (kind) => buddyLegs(kind),
+  arms: buddyArms,
+  eyeDy: 0,
+  mouthDy: 0,
+  blush: at('blush', [3, 7], [4, 7], [11, 7], [12, 7]),
+  sweat: at('drop', [14, 1], [14, 2], [13, 2]),
+  items: {
+    partyHat: { front: PARTY_HAT },
+    glasses: glassesAt(0)
+  },
+  kit: {
+    celebrate: 'partyHat',
+    read: 'glasses',
+    sleep: null,
+    idle: ['partyHat'],
+    brief: {}
+  }
+})
 
 export const DEFAULT_POSE: Pose = {
   eyes: 'open',
@@ -335,7 +489,28 @@ export const paletteFor = (color: string): Record<PixelRole, string> => {
     hat: '#ff6b8a',
     hatStripe: '#ffd166',
     frame: '#a8693f',
-    lens: '#d8eefc'
+    lens: '#d8eefc',
+    white: '#f7f4ec',
+    navy: '#2e4a7d',
+    gold: '#ffc93c',
+    pencil: '#f4c95d',
+    tan: '#e9c49a',
+    red: '#e05d5d',
+    leaf: '#5bb35b',
+    leafDark: '#3d8a43',
+    steel: '#a9b6c2',
+    steelDark: '#6d7c8a',
+    screen: '#8fd3ff',
+    pink: '#ff8fb1',
+    purple: '#9b7bea',
+    cream: '#fff3d6',
+    creamShade: '#e8d3a8',
+    felt: '#8b5a2b',
+    feltBand: '#c98a4b',
+    clay: '#d9774b',
+    clayDark: '#a9532e',
+    inkCloud: '#3b3561',
+    sac: '#ffd1e3'
   }
 }
 
