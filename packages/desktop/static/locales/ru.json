@@ -887,6 +887,8 @@
       "hint": "Гладьте, щекочите или перетаскивайте своего приятеля. Щёлкните по нему правой кнопкой, чтобы настроить, или правой кнопкой по странице, чтобы скрыть или показать.",
       "show": "Показывать Desk Buddy",
       "name": "Имя",
+      "character": "Персонаж",
+      "items": "Что {name} иногда достаёт",
       "color": "Цвет",
       "defaultColor": "По умолчанию",
       "customColor": "Свой цвет",
@@ -1186,7 +1188,15 @@
       "title": "{name} - Desk Buddy",
       "hide": "Скрыть {name}",
       "show": "Показать {name}",
-      "customize": "Настроить {name}…"
+      "customize": "Настроить {name}…",
+      "character": "Персонаж"
+    },
+    "characters": {
+      "buddy": "Buddy (оригинал)",
+      "inky": "Осьминог Inky",
+      "pip": "Лягушка Pip",
+      "mochi": "Кошка Mochi",
+      "sprout": "Кактус Sprout"
     },
     "customize": {
       "title": "Настроить {name}",
@@ -1231,7 +1241,9 @@
       "yawn1": "*зевает*",
       "yawn2": "О, привет!",
       "renamed1": "{name}? Обожаю!",
-      "recolored1": "Ого, красота!"
+      "recolored1": "Ого, красота!",
+      "switched1": "Та-да! Как я тебе?",
+      "switched2": "Новый облик, тот же я!"
     }
   },
   "autoSaveSchedule": {

@@ -887,6 +887,8 @@
       "hint": "Pet it, tickle it, or drag it around. Right-click your buddy to customize it, or right-click the page to hide or show it.",
       "show": "Show the desk buddy",
       "name": "Name",
+      "character": "Character",
+      "items": "Things {name} pops on now and then",
       "color": "Color",
       "defaultColor": "Default",
       "customColor": "Custom color",
@@ -1186,7 +1188,15 @@
       "title": "{name} - Desk Buddy",
       "hide": "Hide {name}",
       "show": "Show {name}",
-      "customize": "Customize {name}…"
+      "customize": "Customize {name}…",
+      "character": "Character"
+    },
+    "characters": {
+      "buddy": "Buddy (the original)",
+      "inky": "Inky the octopus",
+      "pip": "Pip the frog",
+      "mochi": "Mochi the cat",
+      "sprout": "Sprout the cactus"
     },
     "customize": {
       "title": "Customize {name}",
@@ -1231,7 +1241,9 @@
       "yawn1": "*yawn*",
       "yawn2": "Oh, hi!",
       "renamed1": "{name}? I love it!",
-      "recolored1": "Ooh, fancy!"
+      "recolored1": "Ooh, fancy!",
+      "switched1": "Ta-da! How do I look?",
+      "switched2": "New look, same me!"
     }
   },
   "autoSaveSchedule": {

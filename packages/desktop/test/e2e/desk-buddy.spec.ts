@@ -11,6 +11,7 @@ type PreferencesStore = {
   deskBuddyName: string
   deskBuddyColor: string
   deskBuddyVisible: boolean
+  deskBuddyCharacter: string
 }
 
 declare global {
@@ -159,6 +160,7 @@ test.describe.serial('Desk buddy', () => {
     await expect.poll(() => menuCount(app)).toBeGreaterThan(before)
     expect((await lastMenu(app)).map((item) => item.label)).toEqual([
       'Customize Buddy…',
+      'Character',
       '',
       'Hide Buddy'
     ])
@@ -180,5 +182,33 @@ test.describe.serial('Desk buddy', () => {
     await page.locator('.editor-component span.mu-paragraph-content', { hasText: 'Some text' }).click({ button: 'right' })
     await expect.poll(() => menuCount(app)).toBeGreaterThan(menus)
     expect(await lastMenu(app)).toContainEqual({ label: 'Pixel - Desk Buddy', submenu: ['Hide Pixel'] })
+  })
+
+  test('turns into another character from its own context menu', async() => {
+    await page.waitForTimeout(800)
+    const before = await menuCount(app)
+    const { x, y } = await buddyCenter(page)
+    await page.mouse.click(x, y, { button: 'right' })
+    await expect.poll(() => menuCount(app)).toBeGreaterThan(before)
+    expect(await lastMenu(app)).toContainEqual({
+      label: 'Character',
+      submenu: ['Buddy (the original)', 'Inky the octopus', 'Pip the frog', 'Mochi the cat', 'Sprout the cactus']
+    })
+    await clickInLastMenu(app, ['Character', 'Inky the octopus'])
+
+    await expect.poll(() => page.evaluate(() => window.__preferencesStore?.().deskBuddyCharacter)).toBe('inky')
+    await expect(page.locator('.desk-buddy-speech')).toHaveText(/^(Ta-da! How do I look\?|New look, same me!)$/)
+    // A name and color the user picked stay with the new character.
+    expect(await page.evaluate(() => window.__preferencesStore?.().deskBuddyName)).toBe('Pixel')
+    expect(await page.evaluate(() => window.__preferencesStore?.().deskBuddyColor)).toBe('#f2a65a')
+    await expect(page.locator('.desk-buddy-sprite path[fill="#f2a65a"]')).toHaveCount(1)
+
+    // And back again.
+    const menus = await menuCount(app)
+    const center = await buddyCenter(page)
+    await page.mouse.click(center.x, center.y, { button: 'right' })
+    await expect.poll(() => menuCount(app)).toBeGreaterThan(menus)
+    await clickInLastMenu(app, ['Character', 'Buddy (the original)'])
+    await expect.poll(() => page.evaluate(() => window.__preferencesStore?.().deskBuddyCharacter)).toBe('buddy')
   })
 })
