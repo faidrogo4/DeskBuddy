@@ -31,6 +31,9 @@ import {
  * `replaceStyledRange`, so the editor only ever sees a caret. A selection
  * across blocks is left to the editor once any span at its ends is split
  * there, so the editor's cut falls between whole spans.
+ *
+ * An IME composition that Chromium would start inside a tag's zero-size text,
+ * and so out of sight, is given a text node of its own where the typing belongs.
  */
 
 type MuyaCursor = Parameters<Muya['setCursor']>[0]
@@ -106,6 +109,55 @@ const snapped = (node: Node | null, offset: number, direction: Direction): numbe
   return offset < length / 2 ? 0 : length
 }
 
+/**
+ * What an IME composes into in place of a style tag's text (see
+ * `seedCompositionAnchor`). A zero-width space, because Chromium will not
+ * compose into an empty text node.
+ */
+const COMPOSITION_ANCHOR = '\u200B'
+
+/** The text node before `node` in document order, within `container`. */
+const textBefore = (node: Node, container: Node): Text | null => {
+  const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT)
+  walker.currentNode = node
+  return walker.previousNode() as Text | null
+}
+
+/**
+ * Where a composition starting at the caret should go instead, when Chromium
+ * would compose it inside a style tag's zero-size text and so out of sight.
+ * Chromium inserts at the end of the text before a caret that sits on a text
+ * node boundary, so that is a tag whenever the caret is at a tag's far end,
+ * or at the near end of the text right after one. Returns the node to put a
+ * composition anchor before, or null when the composition will show as it is.
+ */
+export const compositionTarget = (
+  node: Node,
+  offset: number,
+  container: Node
+): { parent: Node; before: Node | null } | null => {
+  if (node.nodeType !== Node.TEXT_NODE) return null
+  const upstream = offset > 0 ? node : textBefore(node, container)
+  if (upstream && isTagText(upstream)) {
+    const marker = upstream.parentElement
+    const parent = marker?.parentNode
+    if (!marker || !parent) return null
+    // After a close tag: in the plain text that follows the span.
+    if (isStyledElement(marker.previousElementSibling)) return { parent, before: marker.nextSibling }
+    // After an open tag: at the start of the styled text.
+    const styled = marker.nextElementSibling
+    return styled ? { parent: styled, before: styled.firstChild } : null
+  }
+  // Ahead of an open tag with nothing before it: Chromium composes at the
+  // start of the tag's own text. Put it ahead of the span instead.
+  if (!upstream && isTagText(node)) {
+    const marker = node.parentElement
+    const parent = marker?.parentNode
+    if (marker && parent) return { parent, before: marker }
+  }
+  return null
+}
+
 const apply = (block: StylableBlock, edit: StyledEdit): void => {
   block.text = edit.text
   block.setCursor(edit.start, edit.end, true)
@@ -119,6 +171,9 @@ const apply = (block: StylableBlock, edit: StyledEdit): void => {
 export const attachTextStyleGuard = (editor: GuardedEditor): (() => void) => {
   const root = editor.domNode
   let direction: Direction = 'nearest'
+  // The node a composition was redirected into, and the caret it started from.
+  let compositionAnchor: Text | null = null
+  let compositionOrigin: { node: Node; offset: number } | null = null
 
   /** Moves selection ends out of tag text. Returns whether it moved them. */
   const snapSelection = (): boolean => {
@@ -256,6 +311,56 @@ export const attachTextStyleGuard = (editor: GuardedEditor): (() => void) => {
     apply(target.block, replaceStyledRange(target.block.text, target.start, target.end, event.data))
   }
 
+  /**
+   * A style tag's text is drawn at zero size, so a composition Chromium starts
+   * inside it stays invisible until it is committed (and the editor moves it
+   * out of the tag). Give the IME a text node of its own where the typing
+   * belongs, the way muya's own composition anchor does at a block's end.
+   */
+  const seedCompositionAnchor = (): void => {
+    const selection = document.getSelection()
+    if (!selection?.isCollapsed || !selection.anchorNode) return
+    const { anchorNode: node, anchorOffset: offset } = selection
+    const block = stylableTarget(editor.getSelection())?.block.domNode
+    if (!block || !block.contains(node)) return
+    const target = compositionTarget(node, offset, block)
+    if (!target) return
+    const anchor = document.createTextNode(COMPOSITION_ANCHOR)
+    target.parent.insertBefore(anchor, target.before)
+    compositionAnchor = anchor
+    compositionOrigin = { node, offset }
+    // Behind the zero-width space: in front of it, the caret would again sit
+    // on a boundary and Chromium would compose at the end of the tag before it.
+    selection.collapse(anchor, 1)
+  }
+
+  /**
+   * Takes the zero-width space back out before the editor reads the committed
+   * text, keeping the caret where the user sees it.
+   */
+  const consumeCompositionAnchor = (): void => {
+    const anchor = compositionAnchor
+    const origin = compositionOrigin
+    compositionAnchor = null
+    compositionOrigin = null
+    if (!anchor?.parentNode) return
+    const selection = document.getSelection()
+    const { data } = anchor
+    const caret =
+      selection?.anchorNode === anchor
+        ? data.slice(0, selection.anchorOffset).replaceAll(COMPOSITION_ANCHOR, '').length
+        : null
+    const stripped = data.replaceAll(COMPOSITION_ANCHOR, '')
+    if (!stripped) {
+      // Cancelled, or deleted again: nothing was typed, so the caret goes back.
+      anchor.remove()
+      if (caret !== null && origin?.node.isConnected) selection?.collapse(origin.node, origin.offset)
+      return
+    }
+    anchor.data = stripped
+    if (caret !== null) selection?.collapse(anchor, caret)
+  }
+
   // An IME replaces the selection with what it composes, straight in the DOM,
   // and the editor reads the result back as text with half a tag gone. Remove
   // the selection first so the composition starts at a caret.
@@ -264,10 +369,16 @@ export const attachTextStyleGuard = (editor: GuardedEditor): (() => void) => {
     if (crossBlockEnds(editor.getSelection())) {
       splitSpansAtSelectionEnds()
       editor.editor.clipboard.cutHandler()
-      return
+    } else {
+      const target = selectionCuttingTag()
+      if (target) apply(target.block, replaceStyledRange(target.block.text, target.start, target.end, ''))
     }
-    const target = selectionCuttingTag()
-    if (target) apply(target.block, replaceStyledRange(target.block.text, target.start, target.end, ''))
+    seedCompositionAnchor()
+  }
+
+  // Capture, so the editor's own `compositionend` handling reads the text without the anchor.
+  const onCompositionEnd = (): void => {
+    consumeCompositionAnchor()
   }
 
   // The editor's cut copies the selection, then deletes it as raw text. Keep
@@ -344,6 +455,7 @@ export const attachTextStyleGuard = (editor: GuardedEditor): (() => void) => {
   document.addEventListener('copy', onCopy)
   root.addEventListener('beforeinput', onBeforeInput, true)
   root.addEventListener('compositionstart', onCompositionStart, true)
+  root.addEventListener('compositionend', onCompositionEnd, true)
   root.addEventListener('cut', onCut, true)
   root.addEventListener('paste', onPaste, true)
   root.addEventListener('mousedown', onMouseDown, true)
@@ -356,6 +468,8 @@ export const attachTextStyleGuard = (editor: GuardedEditor): (() => void) => {
     root.removeEventListener('keydown', onKeyDown, true)
     root.removeEventListener('beforeinput', onBeforeInput, true)
     root.removeEventListener('compositionstart', onCompositionStart, true)
+    root.removeEventListener('compositionend', onCompositionEnd, true)
+    consumeCompositionAnchor()
     root.removeEventListener('cut', onCut, true)
     root.removeEventListener('paste', onPaste, true)
     delete root.dataset.textStyleCaret

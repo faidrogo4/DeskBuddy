@@ -585,6 +585,14 @@ class Format extends Content {
             this._emitFootnoteToolEvent(footnoteEl);
 
         requestAnimationFrame(() => {
+            // An IME may have started composing in this block since the click
+            // (the frame can come late when the window is busy or hidden).
+            // Re-rendering here would replace the node being composed in and
+            // lose what is typed, and moving the caret would end the
+            // composition; `compositionend` brings the block up to date.
+            if (this.isComposed)
+                return;
+
             // TODO: @JOCS, remove use this.selection directly.
             if (event.shiftKey && this.selection.anchorBlock !== this) {
                 // TODO: handle select multiple paragraphs
