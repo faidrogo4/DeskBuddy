@@ -84,6 +84,7 @@ export interface IUserPreferences {
   deskBuddyName?: string
   deskBuddyColor?: string
   deskBuddyCharacter?: string
+  deskBuddyPixelStyle?: boolean
   deskBuddySounds?: boolean
   deskBuddyCommentary?: boolean
   [key: string]: unknown

@@ -889,6 +889,8 @@
       "name": "名字",
       "character": "角色",
       "items": "{name} 不時會拿出來的東西",
+      "pixelStyle": "像素風格",
+      "pixelStyleNotes": "像原版 Buddy 一樣，用更粗的像素繪製 Inky、Pip、Mochi 和 Sprout。",
       "color": "顏色",
       "defaultColor": "預設",
       "customColor": "自訂顏色",
@@ -1189,7 +1191,8 @@
       "hide": "隱藏 {name}",
       "show": "顯示 {name}",
       "customize": "自訂 {name}…",
-      "character": "角色"
+      "character": "角色",
+      "pixelStyle": "像素風格"
     },
     "characters": {
       "buddy": "Buddy（原版）",

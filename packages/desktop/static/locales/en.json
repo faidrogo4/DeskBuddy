@@ -889,6 +889,8 @@
       "name": "Name",
       "character": "Character",
       "items": "Things {name} pops on now and then",
+      "pixelStyle": "Pixel style",
+      "pixelStyleNotes": "Draw Inky, Pip, Mochi and Sprout in chunkier pixels, like the original Buddy.",
       "color": "Color",
       "defaultColor": "Default",
       "customColor": "Custom color",
@@ -1189,7 +1191,8 @@
       "hide": "Hide {name}",
       "show": "Show {name}",
       "customize": "Customize {name}…",
-      "character": "Character"
+      "character": "Character",
+      "pixelStyle": "Pixel style"
     },
     "characters": {
       "buddy": "Buddy (the original)",

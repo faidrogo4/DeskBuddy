@@ -356,6 +356,17 @@ export const CHARACTERS: Record<CharacterId, Character> = {
   }
 }
 
+/**
+ * The four new characters in Buddy's chunkier pixel style, the first way they
+ * were drawn. "Pixel style" in the Buddy menu and Preferences switches to
+ * these; Buddy itself is always drawn this way.
+ */
+const PIXEL_SPECIES: Partial<Record<CharacterId, Species>> = CLASSIC_SPECIES
+
+/** How a character is drawn: its sharper look, or its pixel look when `pixelStyle` is on. */
+export const speciesFor = (character: Character, pixelStyle: unknown): Species =>
+  (pixelStyle === true && PIXEL_SPECIES[character.id]) || character.species
+
 export const isCharacterId = (value: unknown): value is CharacterId =>
   typeof value === 'string' && (CHARACTER_IDS as readonly string[]).includes(value)
 

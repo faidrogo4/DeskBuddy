@@ -12,6 +12,7 @@ type PreferencesStore = {
   deskBuddyColor: string
   deskBuddyVisible: boolean
   deskBuddyCharacter: string
+  deskBuddyPixelStyle: boolean
 }
 
 declare global {
@@ -161,6 +162,7 @@ test.describe.serial('Desk buddy', () => {
     expect((await lastMenu(app)).map((item) => item.label)).toEqual([
       'Customize Buddy…',
       'Character',
+      'Pixel style',
       '',
       'Hide Buddy'
     ])
@@ -177,6 +179,24 @@ test.describe.serial('Desk buddy', () => {
     expect(await page.evaluate(() => window.__preferencesStore?.().deskBuddyColor)).toBe('#f2a65a')
     await expect(page.locator('.desk-buddy-speech')).toHaveText('Pixel? I love it!')
     await expect(page.locator('.desk-buddy-sprite path[fill="#f2a65a"]')).toHaveCount(1)
+
+    // Pixel style redraws Inky on Buddy's chunkier grid, and back.
+    const viewBox = page.locator('.desk-buddy-sprite svg').first()
+    await expect(viewBox).toHaveAttribute('viewBox', '0 0 32 28')
+    let count = await menuCount(app)
+    let spot = await buddyCenter(page)
+    await page.mouse.click(spot.x, spot.y, { button: 'right' })
+    await expect.poll(() => menuCount(app)).toBeGreaterThan(count)
+    await clickInLastMenu(app, ['Pixel style'])
+    await expect.poll(() => page.evaluate(() => window.__preferencesStore?.().deskBuddyPixelStyle)).toBe(true)
+    await expect(viewBox).toHaveAttribute('viewBox', '0 0 16 14')
+    count = await menuCount(app)
+    spot = await buddyCenter(page)
+    await page.mouse.click(spot.x, spot.y, { button: 'right' })
+    await expect.poll(() => menuCount(app)).toBeGreaterThan(count)
+    await clickInLastMenu(app, ['Pixel style'])
+    await expect.poll(() => page.evaluate(() => window.__preferencesStore?.().deskBuddyPixelStyle)).toBe(false)
+    await expect(viewBox).toHaveAttribute('viewBox', '0 0 32 28')
 
     const menus = await menuCount(app)
     await page.locator('.editor-component span.mu-paragraph-content', { hasText: 'Some text' }).click({ button: 'right' })
