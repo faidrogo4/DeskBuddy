@@ -418,6 +418,11 @@
     "enum": ["buddy", "inky", "pip", "mochi", "sprout"],
     "default": "buddy"
   },
+  "deskBuddyPixelStyle": {
+    "description": "Desk Buddy--Draw Inky, Pip, Mochi and Sprout in Buddy's chunkier pixel style.",
+    "type": "boolean",
+    "default": false
+  },
   "deskBuddyColor": {
     "description": "Desk Buddy--The desk buddy's main color.",
     "type": "string",

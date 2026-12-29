@@ -3,7 +3,7 @@
     <h4>{{ t('preferences.deskBuddy.title') }}</h4>
     <div class="buddy-preview">
       <buddy-sprite
-        :species="character.species"
+        :species="speciesFor(character, deskBuddyPixelStyle)"
         :pose="WAVE_POSE"
         :color="color"
       />
@@ -36,7 +36,7 @@
           @click="pickCharacter(option.id)"
         >
           <buddy-sprite
-            :species="option.species"
+            :species="speciesFor(option, deskBuddyPixelStyle)"
             :pose="DEFAULT_POSE"
             :color="option.id === character.id ? color : option.defaultColor"
             :scale="3"
@@ -52,7 +52,7 @@
           v-for="item of character.items"
           :key="item"
           :data-item="item"
-          :species="character.species"
+          :species="speciesFor(character, deskBuddyPixelStyle)"
           :pose="{ ...HAPPY_POSE, prop: item }"
           :color="color"
           :scale="3"
@@ -61,6 +61,12 @@
       </div>
     </div>
 
+    <Bool
+      :description="t('preferences.deskBuddy.pixelStyle')"
+      :notes="t('preferences.deskBuddy.pixelStyleNotes')"
+      :bool="deskBuddyPixelStyle"
+      :on-change="(value) => onChange('deskBuddyPixelStyle', value)"
+    />
     <Bool
       :description="t('preferences.deskBuddy.show')"
       :bool="deskBuddyVisible"
@@ -108,7 +114,7 @@ import {
   normalizeColor,
   type Pose
 } from '@/components/deskBuddy/sprites'
-import { CHARACTER_IDS, CHARACTERS, characterFor } from '@/components/deskBuddy/characters'
+import { CHARACTER_IDS, CHARACTERS, characterFor, speciesFor } from '@/components/deskBuddy/characters'
 import { pickCharacter } from '@/components/deskBuddy/pickCharacter'
 import BuddySprite from '@/components/deskBuddy/BuddySprite.vue'
 import Bool from '../common/bool/index.vue'
@@ -122,6 +128,7 @@ const {
   deskBuddyName,
   deskBuddyColor,
   deskBuddyCharacter,
+  deskBuddyPixelStyle,
   deskBuddySounds,
   deskBuddyCommentary
 } = storeToRefs(preferencesStore)

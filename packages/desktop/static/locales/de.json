@@ -889,6 +889,8 @@
       "name": "Name",
       "character": "Figur",
       "items": "Was {name} ab und zu hervorholt",
+      "pixelStyle": "Pixel-Stil",
+      "pixelStyleNotes": "Inky, Pip, Mochi und Sprout in gröberen Pixeln zeichnen, wie den ursprünglichen Buddy.",
       "color": "Farbe",
       "defaultColor": "Standard",
       "customColor": "Eigene Farbe",
@@ -1189,7 +1191,8 @@
       "hide": "{name} ausblenden",
       "show": "{name} anzeigen",
       "customize": "{name} anpassen…",
-      "character": "Figur"
+      "character": "Figur",
+      "pixelStyle": "Pixel-Stil"
     },
     "characters": {
       "buddy": "Buddy (das Original)",

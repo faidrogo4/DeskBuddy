@@ -5,6 +5,7 @@ import {
   CHARACTERS,
   DEFAULT_CHARACTER,
   characterFor,
+  speciesFor,
   switchCharacter
 } from '@/components/deskBuddy/characters'
 import {
@@ -89,66 +90,68 @@ describe('desk buddy characters', () => {
     expect(characterFor('mochi').id).toBe('mochi')
   })
 
-  for (const id of CHARACTER_IDS) {
-    const character = CHARACTERS[id]
-    const { species } = character
+  for (const [style, pixelStyle] of [['sharper', false], ['pixel style', true]] as const) {
+    for (const id of CHARACTER_IDS) {
+      const character = CHARACTERS[id]
+      const species = speciesFor(character, pixelStyle)
 
-    describe(id, () => {
-      it('keeps every pose inside a grid shaped like Buddy’s', () => {
+      describe(`${id} (${style})`, () => {
+        it('keeps every pose inside a grid shaped like Buddy’s', () => {
         // Sharper characters use a finer grid of the same shape and on-screen size.
-        expect(species.width * BUDDY.height).toBe(species.height * BUDDY.width)
-        expect([16, 32]).toContain(species.width)
-        for (const pose of poses()) {
-          for (const [x, y] of species.compose(pose)) {
-            expect(x).toBeGreaterThanOrEqual(0)
-            expect(x).toBeLessThan(species.width)
-            expect(y).toBeGreaterThanOrEqual(0)
-            expect(y).toBeLessThan(species.height)
+          expect(species.width * BUDDY.height).toBe(species.height * BUDDY.width)
+          expect([16, 32]).toContain(species.width)
+          for (const pose of poses()) {
+            for (const [x, y] of species.compose(pose)) {
+              expect(x).toBeGreaterThanOrEqual(0)
+              expect(x).toBeLessThan(species.width)
+              expect(y).toBeGreaterThanOrEqual(0)
+              expect(y).toBeLessThan(species.height)
+            }
           }
-        }
-      })
+        })
 
-      it('shows every expression, so reactions read on its face', () => {
-        const faces = new Set(EYES.map((eyes) => key(species.compose({ ...DEFAULT_POSE, eyes }))))
-        expect(faces.size).toBe(EYES.length)
-        const mouths = new Set(MOUTHS.map((mouth) => key(species.compose({ ...DEFAULT_POSE, mouth }))))
-        expect(mouths.size).toBe(MOUTHS.length)
-      })
+        it('shows every expression, so reactions read on its face', () => {
+          const faces = new Set(EYES.map((eyes) => key(species.compose({ ...DEFAULT_POSE, eyes }))))
+          expect(faces.size).toBe(EYES.length)
+          const mouths = new Set(MOUTHS.map((mouth) => key(species.compose({ ...DEFAULT_POSE, mouth }))))
+          expect(mouths.size).toBe(MOUTHS.length)
+        })
 
-      it('draws each of its items, within the grid width and a few rows above it', () => {
-        const plain = key(species.compose(DEFAULT_POSE))
-        const kitItems = [
-          character.species.kit.celebrate,
-          character.species.kit.read,
-          ...character.species.kit.idle,
-          ...(character.species.kit.sleep ? [character.species.kit.sleep] : [])
-        ]
-        for (const item of new Set([...character.items, ...kitItems])) {
-          const pixels = species.compose({ ...DEFAULT_POSE, prop: item })
-          expect(key(pixels), item).not.toBe(plain)
-          for (const [x, y] of pixels) {
-            expect(x).toBeGreaterThanOrEqual(0)
-            expect(x).toBeLessThan(species.width)
-            expect(y).toBeGreaterThanOrEqual((-4 * species.width) / 16)
-            expect(y).toBeLessThan(species.height)
+        it('draws each of its items, within the grid width and a few rows above it', () => {
+          const plain = key(species.compose(DEFAULT_POSE))
+          const kitItems = [
+            character.species.kit.celebrate,
+            character.species.kit.read,
+            ...character.species.kit.idle,
+            ...(character.species.kit.sleep ? [character.species.kit.sleep] : [])
+          ]
+          for (const item of new Set([...character.items, ...kitItems])) {
+            const pixels = species.compose({ ...DEFAULT_POSE, prop: item })
+            expect(key(pixels), item).not.toBe(plain)
+            for (const [x, y] of pixels) {
+              expect(x).toBeGreaterThanOrEqual(0)
+              expect(x).toBeLessThan(species.width)
+              expect(y).toBeGreaterThanOrEqual((-4 * species.width) / 16)
+              expect(y).toBeLessThan(species.height)
+            }
           }
-        }
-      })
+        })
 
-      it('has several items of its own that pop up now and then', () => {
-        expect(character.items.length).toBeGreaterThanOrEqual(2)
-        expect(species.kit.idle.length).toBeGreaterThanOrEqual(1)
-      })
+        it('has several items of its own that pop up now and then', () => {
+          expect(character.items.length).toBeGreaterThanOrEqual(2)
+          expect(species.kit.idle.length).toBeGreaterThanOrEqual(1)
+        })
 
-      it('paints only colors the palette knows', () => {
-        const palette = paletteFor(character.defaultColor)
-        for (const item of [null, ...character.items]) {
-          for (const [, , role] of species.compose({ ...DEFAULT_POSE, prop: item })) {
-            expect(palette[role], role).toMatch(/^#[0-9a-f]{6}$/)
+        it('paints only colors the palette knows', () => {
+          const palette = paletteFor(character.defaultColor)
+          for (const item of [null, ...character.items]) {
+            for (const [, , role] of species.compose({ ...DEFAULT_POSE, prop: item })) {
+              expect(palette[role], role).toMatch(/^#[0-9a-f]{6}$/)
+            }
           }
-        }
+        })
       })
-    })
+    }
   }
 
   it('gives the new characters their own items, unlike each other', () => {
@@ -177,6 +180,28 @@ describe('desk buddy characters', () => {
     for (const id of ['inky', 'pip', 'mochi', 'sprout'] as const) {
       expect([CHARACTERS[id].species.width, CHARACTERS[id].species.height]).toEqual([32, 28])
     }
+  })
+
+  it('draws them in Buddy’s chunkier pixels when pixel style is on', () => {
+    for (const id of ['inky', 'pip', 'mochi', 'sprout'] as const) {
+      const pixel = speciesFor(CHARACTERS[id], true)
+      expect([pixel.width, pixel.height]).toEqual([BUDDY.width, BUDDY.height])
+      expect(pixel.id).toBe(id)
+      // Same items and reactions in either style.
+      expect(pixel.kit).toBe(CHARACTERS[id].species.kit)
+      expect(speciesFor(CHARACTERS[id], false)).toBe(CHARACTERS[id].species)
+    }
+    expect(headroom(speciesFor(CHARACTERS.sprout, true).compose({ ...DEFAULT_POSE, prop: 'cowboyHat' }))).toBe(3)
+  })
+
+  it('keeps the original Buddy the same in both styles', () => {
+    expect(speciesFor(CHARACTERS.buddy, true)).toBe(BUDDY)
+    expect(speciesFor(CHARACTERS.buddy, false)).toBe(BUDDY)
+  })
+
+  it('treats anything but a saved true as the sharper style', () => {
+    expect(speciesFor(CHARACTERS.pip, undefined)).toBe(CHARACTERS.pip.species)
+    expect(speciesFor(CHARACTERS.pip, 'true')).toBe(CHARACTERS.pip.species)
   })
 })
 

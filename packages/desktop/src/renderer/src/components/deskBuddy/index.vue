@@ -129,7 +129,7 @@ import { findActiveEditor, readDocument } from './reader'
 import { ChecklistWatcher } from './watch'
 import { greetWithToday } from './greeting'
 import { bubbleMaxWidth, emoteOffset, placeBubble } from './bubble'
-import { characterFor } from './characters'
+import { characterFor, speciesFor } from './characters'
 import { pickCharacter } from './pickCharacter'
 
 /** Screen px per sprite pixel. */
@@ -177,6 +177,7 @@ const {
   deskBuddyName,
   deskBuddyColor,
   deskBuddyCharacter,
+  deskBuddyPixelStyle,
   deskBuddySounds: soundsEnabled,
   deskBuddyCommentary: commentaryEnabled,
   preferencesLoaded
@@ -186,7 +187,7 @@ const name = computed(() => normalizeBuddyName(deskBuddyName.value))
 const color = computed(() => normalizeColor(deskBuddyColor.value))
 const palette = computed(() => paletteFor(color.value))
 const character = computed(() => characterFor(deskBuddyCharacter.value))
-const species = computed(() => character.value.species)
+const species = computed(() => speciesFor(character.value, deskBuddyPixelStyle.value))
 
 const root = ref<HTMLElement | null>(null)
 const shadow = ref<HTMLElement | null>(null)
@@ -310,7 +311,7 @@ let shownAt = -Infinity
 const ARRIVAL_GRACE_MS = 2500
 
 const poseKey = (value: Pose): string =>
-  `${species.value.id}${value.eyes}${value.lookX}${value.lookY}${value.mouth}${value.arms}${value.armPhase}${value.legs}${value.blush}${value.sweat}${value.antennaPhase}${value.prop}`
+  `${species.value.id}${species.value.width}${value.eyes}${value.lookX}${value.lookY}${value.mouth}${value.arms}${value.armPhase}${value.legs}${value.blush}${value.sweat}${value.antennaPhase}${value.prop}`
 
 const speechLine = (kind: SpeechKind): string => {
   const variant = 1 + Math.floor(Math.random() * SPEECH_VARIANTS[kind])
