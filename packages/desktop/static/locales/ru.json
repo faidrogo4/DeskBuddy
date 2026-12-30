@@ -889,8 +889,6 @@
       "name": "Имя",
       "character": "Персонаж",
       "items": "Что {name} иногда достаёт",
-      "pixelStyle": "Пиксельный стиль",
-      "pixelStyleNotes": "Рисовать Inky, Pip, Mochi и Sprout крупными пикселями, как исходного Buddy.",
       "color": "Цвет",
       "defaultColor": "По умолчанию",
       "customColor": "Свой цвет",
@@ -1191,8 +1189,7 @@
       "hide": "Скрыть {name}",
       "show": "Показать {name}",
       "customize": "Настроить {name}…",
-      "character": "Персонаж",
-      "pixelStyle": "Пиксельный стиль"
+      "character": "Персонаж"
     },
     "characters": {
       "buddy": "Buddy (оригинал)",

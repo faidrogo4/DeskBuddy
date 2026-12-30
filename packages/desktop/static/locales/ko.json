@@ -889,8 +889,6 @@
       "name": "이름",
       "character": "캐릭터",
       "items": "{name}이(가) 가끔 꺼내는 것들",
-      "pixelStyle": "픽셀 스타일",
-      "pixelStyleNotes": "Inky, Pip, Mochi, Sprout를 원래 Buddy처럼 굵은 픽셀로 그립니다.",
       "color": "색상",
       "defaultColor": "기본값",
       "customColor": "사용자 지정 색상",
@@ -1191,8 +1189,7 @@
       "hide": "{name} 숨기기",
       "show": "{name} 보이기",
       "customize": "{name} 꾸미기…",
-      "character": "캐릭터",
-      "pixelStyle": "픽셀 스타일"
+      "character": "캐릭터"
     },
     "characters": {
       "buddy": "Buddy (오리지널)",

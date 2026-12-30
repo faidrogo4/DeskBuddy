@@ -889,8 +889,6 @@
       "name": "名前",
       "character": "キャラクター",
       "items": "{name}がときどき取り出すもの",
-      "pixelStyle": "ピクセルスタイル",
-      "pixelStyleNotes": "Inky、Pip、Mochi、Sprout を元の Buddy のような粗いピクセルで表示します。",
       "color": "色",
       "defaultColor": "デフォルト",
       "customColor": "カスタムカラー",
@@ -1191,8 +1189,7 @@
       "hide": "{name}を隠す",
       "show": "{name}を表示",
       "customize": "{name}をカスタマイズ…",
-      "character": "キャラクター",
-      "pixelStyle": "ピクセルスタイル"
+      "character": "キャラクター"
     },
     "characters": {
       "buddy": "Buddy（オリジナル）",

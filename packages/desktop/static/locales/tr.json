@@ -889,8 +889,6 @@
       "name": "Ad",
       "character": "Karakter",
       "items": "{name} ara sıra bunları çıkarır",
-      "pixelStyle": "Piksel stili",
-      "pixelStyleNotes": "Inky, Pip, Mochi ve Sprout'u orijinal Buddy gibi daha iri piksellerle çiz.",
       "color": "Renk",
       "defaultColor": "Varsayılan",
       "customColor": "Özel renk",
@@ -1191,8 +1189,7 @@
       "hide": "Gizle: {name}",
       "show": "Göster: {name}",
       "customize": "Özelleştir: {name}…",
-      "character": "Karakter",
-      "pixelStyle": "Piksel stili"
+      "character": "Karakter"
     },
     "characters": {
       "buddy": "Buddy (orijinal)",
