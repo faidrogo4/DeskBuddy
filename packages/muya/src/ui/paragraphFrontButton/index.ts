@@ -125,10 +125,14 @@ export class ParagraphFrontButton {
                 ...document.elementsFromPoint(x, y),
                 ...document.elementsFromPoint(x + LEFT_OFFSET, y),
             ];
+            // The listener is on `document`, so with two editors on one page
+            // (DeskBuddy's split view) each would otherwise put its handle on
+            // the other editor's blocks too, stacking two handles on one line.
             const outMostElement = els.find(
                 ele =>
                     ele[BLOCK_DOM_PROPERTY]
-                    && (ele[BLOCK_DOM_PROPERTY] as Parent).isOutMostBlock,
+                    && (ele[BLOCK_DOM_PROPERTY] as Parent).isOutMostBlock
+                    && (ele[BLOCK_DOM_PROPERTY] as Parent).muya === this.muya,
             );
             if (outMostElement) {
                 this.show(outMostElement[BLOCK_DOM_PROPERTY] as Parent);
