@@ -5,7 +5,6 @@ import {
   CHARACTERS,
   DEFAULT_CHARACTER,
   characterFor,
-  speciesFor,
   switchCharacter
 } from '@/components/deskBuddy/characters'
 import {
@@ -14,7 +13,6 @@ import {
   headroom,
   kitItem,
   paletteFor,
-  scale2x,
   toPaths,
   type ArmKind,
   type EyeKind,
@@ -90,68 +88,64 @@ describe('desk buddy characters', () => {
     expect(characterFor('mochi').id).toBe('mochi')
   })
 
-  for (const [style, pixelStyle] of [['sharper', false], ['pixel style', true]] as const) {
-    for (const id of CHARACTER_IDS) {
-      const character = CHARACTERS[id]
-      const species = speciesFor(character, pixelStyle)
+  for (const id of CHARACTER_IDS) {
+    const character = CHARACTERS[id]
+    const { species } = character
 
-      describe(`${id} (${style})`, () => {
-        it('keeps every pose inside a grid shaped like Buddy’s', () => {
-        // Sharper characters use a finer grid of the same shape and on-screen size.
-          expect(species.width * BUDDY.height).toBe(species.height * BUDDY.width)
-          expect([16, 32]).toContain(species.width)
-          for (const pose of poses()) {
-            for (const [x, y] of species.compose(pose)) {
-              expect(x).toBeGreaterThanOrEqual(0)
-              expect(x).toBeLessThan(species.width)
-              expect(y).toBeGreaterThanOrEqual(0)
-              expect(y).toBeLessThan(species.height)
-            }
+    describe(id, () => {
+      it('keeps every pose inside the same grid as Buddy', () => {
+        expect([species.width, species.height]).toEqual([BUDDY.width, BUDDY.height])
+        for (const pose of poses()) {
+          for (const [x, y] of species.compose(pose)) {
+            expect(x).toBeGreaterThanOrEqual(0)
+            expect(x).toBeLessThan(species.width)
+            expect(y).toBeGreaterThanOrEqual(0)
+            expect(y).toBeLessThan(species.height)
           }
-        })
-
-        it('shows every expression, so reactions read on its face', () => {
-          const faces = new Set(EYES.map((eyes) => key(species.compose({ ...DEFAULT_POSE, eyes }))))
-          expect(faces.size).toBe(EYES.length)
-          const mouths = new Set(MOUTHS.map((mouth) => key(species.compose({ ...DEFAULT_POSE, mouth }))))
-          expect(mouths.size).toBe(MOUTHS.length)
-        })
-
-        it('draws each of its items, within the grid width and a few rows above it', () => {
-          const plain = key(species.compose(DEFAULT_POSE))
-          const kitItems = [
-            character.species.kit.celebrate,
-            character.species.kit.read,
-            ...character.species.kit.idle,
-            ...(character.species.kit.sleep ? [character.species.kit.sleep] : [])
-          ]
-          for (const item of new Set([...character.items, ...kitItems])) {
-            const pixels = species.compose({ ...DEFAULT_POSE, prop: item })
-            expect(key(pixels), item).not.toBe(plain)
-            for (const [x, y] of pixels) {
-              expect(x).toBeGreaterThanOrEqual(0)
-              expect(x).toBeLessThan(species.width)
-              expect(y).toBeGreaterThanOrEqual((-4 * species.width) / 16)
-              expect(y).toBeLessThan(species.height)
-            }
-          }
-        })
-
-        it('has several items of its own that pop up now and then', () => {
-          expect(character.items.length).toBeGreaterThanOrEqual(2)
-          expect(species.kit.idle.length).toBeGreaterThanOrEqual(1)
-        })
-
-        it('paints only colors the palette knows', () => {
-          const palette = paletteFor(character.defaultColor)
-          for (const item of [null, ...character.items]) {
-            for (const [, , role] of species.compose({ ...DEFAULT_POSE, prop: item })) {
-              expect(palette[role], role).toMatch(/^#[0-9a-f]{6}$/)
-            }
-          }
-        })
+        }
       })
-    }
+
+      it('shows every expression, so reactions read on its face', () => {
+        const faces = new Set(EYES.map((eyes) => key(species.compose({ ...DEFAULT_POSE, eyes }))))
+        expect(faces.size).toBe(EYES.length)
+        const mouths = new Set(MOUTHS.map((mouth) => key(species.compose({ ...DEFAULT_POSE, mouth }))))
+        expect(mouths.size).toBe(MOUTHS.length)
+      })
+
+      it('draws each of its items, within the grid width and a few rows above it', () => {
+        const plain = key(species.compose(DEFAULT_POSE))
+        const kitItems = [
+          character.species.kit.celebrate,
+          character.species.kit.read,
+          ...character.species.kit.idle,
+          ...(character.species.kit.sleep ? [character.species.kit.sleep] : [])
+        ]
+        for (const item of new Set([...character.items, ...kitItems])) {
+          const pixels = species.compose({ ...DEFAULT_POSE, prop: item })
+          expect(key(pixels), item).not.toBe(plain)
+          for (const [x, y] of pixels) {
+            expect(x).toBeGreaterThanOrEqual(0)
+            expect(x).toBeLessThan(species.width)
+            expect(y).toBeGreaterThanOrEqual(-4)
+            expect(y).toBeLessThan(species.height)
+          }
+        }
+      })
+
+      it('has several items of its own that pop up now and then', () => {
+        expect(character.items.length).toBeGreaterThanOrEqual(2)
+        expect(species.kit.idle.length).toBeGreaterThanOrEqual(1)
+      })
+
+      it('paints only colors the palette knows', () => {
+        const palette = paletteFor(character.defaultColor)
+        for (const item of [null, ...character.items]) {
+          for (const [, , role] of species.compose({ ...DEFAULT_POSE, prop: item })) {
+            expect(palette[role], role).toMatch(/^#[0-9a-f]{6}$/)
+          }
+        }
+      })
+    })
   }
 
   it('gives the new characters their own items, unlike each other', () => {
@@ -173,35 +167,7 @@ describe('desk buddy characters', () => {
   it('measures how far a hat pokes up above the grid', () => {
     expect(headroom(BUDDY.compose(DEFAULT_POSE))).toBe(0)
     expect(headroom(BUDDY.compose({ ...DEFAULT_POSE, prop: 'partyHat' }))).toBe(4)
-    expect(headroom(CHARACTERS.sprout.species.compose({ ...DEFAULT_POSE, prop: 'cowboyHat' }))).toBe(7)
-  })
-
-  it('draws the four new characters at twice Buddy’s resolution', () => {
-    for (const id of ['inky', 'pip', 'mochi', 'sprout'] as const) {
-      expect([CHARACTERS[id].species.width, CHARACTERS[id].species.height]).toEqual([32, 28])
-    }
-  })
-
-  it('draws them in Buddy’s chunkier pixels when pixel style is on', () => {
-    for (const id of ['inky', 'pip', 'mochi', 'sprout'] as const) {
-      const pixel = speciesFor(CHARACTERS[id], true)
-      expect([pixel.width, pixel.height]).toEqual([BUDDY.width, BUDDY.height])
-      expect(pixel.id).toBe(id)
-      // Same items and reactions in either style.
-      expect(pixel.kit).toBe(CHARACTERS[id].species.kit)
-      expect(speciesFor(CHARACTERS[id], false)).toBe(CHARACTERS[id].species)
-    }
-    expect(headroom(speciesFor(CHARACTERS.sprout, true).compose({ ...DEFAULT_POSE, prop: 'cowboyHat' }))).toBe(3)
-  })
-
-  it('keeps the original Buddy the same in both styles', () => {
-    expect(speciesFor(CHARACTERS.buddy, true)).toBe(BUDDY)
-    expect(speciesFor(CHARACTERS.buddy, false)).toBe(BUDDY)
-  })
-
-  it('treats anything but a saved true as the sharper style', () => {
-    expect(speciesFor(CHARACTERS.pip, undefined)).toBe(CHARACTERS.pip.species)
-    expect(speciesFor(CHARACTERS.pip, 'true')).toBe(CHARACTERS.pip.species)
+    expect(headroom(CHARACTERS.sprout.species.compose({ ...DEFAULT_POSE, prop: 'cowboyHat' }))).toBe(3)
   })
 })
 
@@ -278,28 +244,5 @@ describe('desk buddy items in the brain', () => {
     brain.perform([{ do: 'wear', prop: 'partyHat', ms: 20_000 }], now())
     brain.setKit(CHARACTERS.mochi.species.kit)
     expect(brain.view(now()).pose.prop).toBeNull()
-  })
-})
-
-describe('scale2x', () => {
-  it('doubles each pixel and leaves a lone pixel square', () => {
-    expect(scale2x([[0, 0, 'body']])).toEqual([
-      [0, 0, 'body'],
-      [1, 0, 'body'],
-      [0, 1, 'body'],
-      [1, 1, 'body']
-    ])
-  })
-
-  it('smooths a stair-stepped diagonal instead of doubling the steps', () => {
-    const steps = scale2x([
-      [0, 0, 'body'],
-      [1, 1, 'body']
-    ])
-    const keys = new Set(steps.map(([x, y]) => `${x},${y}`))
-    // The empty corners between the two steps get filled in.
-    expect(keys.has('2,1')).toBe(true)
-    expect(keys.has('1,2')).toBe(true)
-    expect(keys.has('3,0')).toBe(false)
   })
 })

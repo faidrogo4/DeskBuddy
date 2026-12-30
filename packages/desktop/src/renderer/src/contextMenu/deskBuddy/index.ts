@@ -40,7 +40,7 @@ export const showMainAreaContextMenu = (event: MouseEvent): void => {
 
 /**
  * Context menu for a right-click on the buddy itself: customize it, turn it
- * into another character, switch the pixel style, or hide it.
+ * into another character, or hide it.
  */
 export const showBuddyContextMenu = (
   event: MouseEvent,
@@ -50,7 +50,6 @@ export const showBuddyContextMenu = (
   const preferences = usePreferencesStore()
   const name = normalizeBuddyName(preferences.deskBuddyName)
   const current = characterFor(preferences.deskBuddyCharacter).id
-  const pixelStyle = preferences.deskBuddyPixelStyle === true
   popupContextMenu(
     [
       { id: 'deskBuddyCustomize', label: t('deskBuddy.menu.customize', { name }), click: onCustomize },
@@ -64,14 +63,6 @@ export const showBuddyContextMenu = (
           checked: id === current,
           click: () => onPickCharacter(id)
         }))
-      },
-      {
-        id: 'deskBuddyPixelStyle',
-        label: t('deskBuddy.menu.pixelStyle'),
-        type: 'checkbox',
-        checked: pixelStyle,
-        click: () =>
-          preferences.SET_SINGLE_PREFERENCE({ type: 'deskBuddyPixelStyle', value: !pixelStyle })
       },
       { type: 'separator' },
       { id: 'deskBuddyHide', label: t('deskBuddy.menu.hide', { name }), click: () => setVisible(false) }

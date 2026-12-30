@@ -889,8 +889,6 @@
       "name": "Naam",
       "character": "Personage",
       "items": "Wat {name} af en toe tevoorschijn haalt",
-      "pixelStyle": "Pixelstijl",
-      "pixelStyleNotes": "Teken Inky, Pip, Mochi en Sprout met grovere pixels, zoals de originele Buddy.",
       "color": "Kleur",
       "defaultColor": "Standaard",
       "customColor": "Eigen kleur",
@@ -1191,8 +1189,7 @@
       "hide": "{name} verbergen",
       "show": "{name} tonen",
       "customize": "{name} aanpassen…",
-      "character": "Personage",
-      "pixelStyle": "Pixelstijl"
+      "character": "Personage"
     },
     "characters": {
       "buddy": "Buddy (het origineel)",

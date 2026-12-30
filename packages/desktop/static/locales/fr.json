@@ -889,8 +889,6 @@
       "name": "Nom",
       "character": "Personnage",
       "items": "Ce que {name} sort de temps en temps",
-      "pixelStyle": "Style pixel",
-      "pixelStyleNotes": "Dessine Inky, Pip, Mochi et Sprout avec des pixels plus gros, comme le Buddy d’origine.",
       "color": "Couleur",
       "defaultColor": "Par défaut",
       "customColor": "Couleur personnalisée",
@@ -1191,8 +1189,7 @@
       "hide": "Masquer {name}",
       "show": "Afficher {name}",
       "customize": "Personnaliser {name}…",
-      "character": "Personnage",
-      "pixelStyle": "Style pixel"
+      "character": "Personnage"
     },
     "characters": {
       "buddy": "Buddy (l’original)",

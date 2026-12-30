@@ -19,7 +19,6 @@ import {
   type PropKind,
   type Species
 } from './sprites'
-import { makeHdSpecies } from './charactersHd'
 
 // ---------------------------------------------------------------------------
 // Inky the octopus: a round dome with a frilly skirt and six tentacles.
@@ -312,12 +311,6 @@ export interface Character {
   items: readonly PropKind[]
 }
 
-/** The four new characters at Buddy's original resolution, which the sharper versions are built from. */
-export const CLASSIC_SPECIES = { inky: INKY, pip: PIP, mochi: MOCHI, sprout: SPROUT }
-
-// The four new characters show in their sharper, doubled-resolution form.
-const HD = makeHdSpecies(CLASSIC_SPECIES)
-
 export const CHARACTERS: Record<CharacterId, Character> = {
   buddy: {
     id: 'buddy',
@@ -328,44 +321,33 @@ export const CHARACTERS: Record<CharacterId, Character> = {
   },
   inky: {
     id: 'inky',
-    species: HD.inky,
+    species: INKY,
     defaultName: 'Inky',
     defaultColor: '#8e8cf0',
     items: ['captainHat', 'mug', 'pencils', 'inkSquirt']
   },
   pip: {
     id: 'pip',
-    species: HD.pip,
+    species: PIP,
     defaultName: 'Pip',
     defaultColor: '#7cc95a',
     items: ['lilyUmbrella', 'crown', 'fly', 'croak']
   },
   mochi: {
     id: 'mochi',
-    species: HD.mochi,
+    species: MOCHI,
     defaultName: 'Mochi',
     defaultColor: '#f2a65a',
     items: ['yarn', 'laptop', 'sunglasses', 'pillow']
   },
   sprout: {
     id: 'sprout',
-    species: HD.sprout,
+    species: SPROUT,
     defaultName: 'Sprout',
     defaultColor: '#5fae6e',
     items: ['cowboyHat', 'wateringCan', 'bloom']
   }
 }
-
-/**
- * The four new characters in Buddy's chunkier pixel style, the first way they
- * were drawn. "Pixel style" in the Buddy menu and Preferences switches to
- * these; Buddy itself is always drawn this way.
- */
-const PIXEL_SPECIES: Partial<Record<CharacterId, Species>> = CLASSIC_SPECIES
-
-/** How a character is drawn: its sharper look, or its pixel look when `pixelStyle` is on. */
-export const speciesFor = (character: Character, pixelStyle: unknown): Species =>
-  (pixelStyle === true && PIXEL_SPECIES[character.id]) || character.species
 
 export const isCharacterId = (value: unknown): value is CharacterId =>
   typeof value === 'string' && (CHARACTER_IDS as readonly string[]).includes(value)

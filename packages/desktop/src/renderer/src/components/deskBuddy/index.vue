@@ -129,13 +129,12 @@ import { findActiveEditor, readDocument } from './reader'
 import { ChecklistWatcher } from './watch'
 import { greetWithToday } from './greeting'
 import { bubbleMaxWidth, emoteOffset, placeBubble } from './bubble'
-import { characterFor, speciesFor } from './characters'
+import { characterFor } from './characters'
 import { pickCharacter } from './pickCharacter'
 
 /** Screen px per sprite pixel. */
 const CELL = 4
-// Every character fills the same on-screen box, so the buddy's size never
-// changes; sharper characters just use smaller sprite pixels.
+// Every character is drawn on the same grid, so the buddy's size never changes.
 const WIDTH = 16 * CELL
 const HEIGHT = 14 * CELL
 /** How long the goodbye wave plays before the buddy poofs away, in ms. */
@@ -177,7 +176,6 @@ const {
   deskBuddyName,
   deskBuddyColor,
   deskBuddyCharacter,
-  deskBuddyPixelStyle,
   deskBuddySounds: soundsEnabled,
   deskBuddyCommentary: commentaryEnabled,
   preferencesLoaded
@@ -187,7 +185,7 @@ const name = computed(() => normalizeBuddyName(deskBuddyName.value))
 const color = computed(() => normalizeColor(deskBuddyColor.value))
 const palette = computed(() => paletteFor(color.value))
 const character = computed(() => characterFor(deskBuddyCharacter.value))
-const species = computed(() => speciesFor(character.value, deskBuddyPixelStyle.value))
+const species = computed(() => character.value.species)
 
 const root = ref<HTMLElement | null>(null)
 const shadow = ref<HTMLElement | null>(null)
@@ -311,7 +309,7 @@ let shownAt = -Infinity
 const ARRIVAL_GRACE_MS = 2500
 
 const poseKey = (value: Pose): string =>
-  `${species.value.id}${species.value.width}${value.eyes}${value.lookX}${value.lookY}${value.mouth}${value.arms}${value.armPhase}${value.legs}${value.blush}${value.sweat}${value.antennaPhase}${value.prop}`
+  `${species.value.id}${value.eyes}${value.lookX}${value.lookY}${value.mouth}${value.arms}${value.armPhase}${value.legs}${value.blush}${value.sweat}${value.antennaPhase}${value.prop}`
 
 const speechLine = (kind: SpeechKind): string => {
   const variant = 1 + Math.floor(Math.random() * SPEECH_VARIANTS[kind])
@@ -337,9 +335,8 @@ const frame = (now: number): void => {
   if (key !== lastPoseKey) {
     lastPoseKey = key
     pose.value = view.pose
-    // Sharper characters pack more sprite pixels into the same on-screen size.
     const rows = headroom(species.value.compose(view.pose))
-    lastRaise = rows ? Math.round((rows * WIDTH) / species.value.width) + HAT_GAP : 0
+    lastRaise = rows ? rows * CELL + HAT_GAP : 0
   }
   drawn = { x: view.x, y: view.y, z: view.z, raise: lastRaise }
   // A hat pokes up into where the emote sits; lift it clear of the hat.
