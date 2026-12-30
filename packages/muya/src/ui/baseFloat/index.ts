@@ -1,7 +1,7 @@
 import type { Placement, ReferenceElement } from '@floating-ui/dom';
 import type { Muya } from '../../index';
 import type { IBaseOptions } from '../types';
-import { autoUpdate, computePosition, flip, offset } from '@floating-ui/dom';
+import { autoUpdate, computePosition, flip, offset, shift } from '@floating-ui/dom';
 import { EVENT_KEYS } from '../../config';
 
 import { isHTMLElement, isKeyboardEvent, noop } from '../../utils';
@@ -19,6 +19,24 @@ function defaultOptions() {
         },
         showArrow: false,
     };
+}
+
+// Gap kept between a `keepInViewport` float and the window edge.
+export const VIEWPORT_PADDING = 8;
+
+export function floatMiddleware({ offsetOptions, keepInViewport }: Pick<IBaseOptions, 'offsetOptions' | 'keepInViewport'>) {
+    if (!keepInViewport)
+        return [offset(offsetOptions), flip()];
+
+    // flip() picks the side (below/above) with room; shift() then slides the
+    // float back inside the window. `crossAxis: false` on flip leaves the
+    // sideways fix to shift(), and `crossAxis: true` on shift lets a float
+    // that fits on neither side overlap its reference rather than be cut off.
+    return [
+        offset(offsetOptions),
+        flip({ crossAxis: false, padding: VIEWPORT_PADDING }),
+        shift({ crossAxis: true, padding: VIEWPORT_PADDING }),
+    ];
 }
 
 const BUTTON_GROUP = ['mu-table-drag-bar', 'mu-front-button'];
@@ -158,7 +176,7 @@ abstract class BaseFloat {
     show(reference: ReferenceElement, cb: (...args: never[]) => void = noop) {
         const { floatBox } = this;
         const { eventCenter } = this.muya;
-        const { placement, offsetOptions } = this.options;
+        const { placement } = this.options;
         if (!floatBox) {
             throw new Error('The float box is not existed.');
         }
@@ -175,7 +193,7 @@ abstract class BaseFloat {
         const cleanup = autoUpdate(reference, floatBox, () => {
             computePosition(reference, floatBox, {
                 placement,
-                middleware: [offset(offsetOptions), flip()],
+                middleware: floatMiddleware(this.options),
             }).then(({ x, y }) => {
                 // `computePosition` is async: a `hide()` (or a newer `show()`)
                 // can land before this resolves. Applying it then would set

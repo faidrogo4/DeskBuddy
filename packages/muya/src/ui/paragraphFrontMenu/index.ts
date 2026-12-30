@@ -45,6 +45,10 @@ const defaultOptions = {
         alignmentAxis: 0,
     },
     showArrow: false,
+    // The menu is centred under the paragraph handle, which sits ~40px from
+    // the editor's left edge. In a narrow pane at the window's left edge (split
+    // view) half of the 230px menu used to hang off-screen.
+    keepInViewport: true,
 };
 
 export class ParagraphFrontMenu extends BaseFloat {
