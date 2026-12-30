@@ -13,6 +13,8 @@ import {
 // did not show fully in the window. The menu is centred under the paragraph
 // handle; in the left pane with the sidebar closed that handle sits ~40px from
 // the window edge, so half of the 230px menu hung off-screen on the left.
+// Both panes' editors also used to put a handle on the same line, so the
+// click could land on the other pane's handle.
 
 const runStore = (page: Page, action: string, args: unknown[] = []) =>
   page.evaluate(
@@ -38,6 +40,17 @@ const shownIndex = (page: Page, selector: string) =>
         const r = el.getBoundingClientRect()
         return r.width > 0 && Number.parseFloat((el as HTMLElement).style.opacity || '0') > 0
       })
+    )
+
+const shownCount = (page: Page, selector: string) =>
+  page
+    .locator(selector)
+    .evaluateAll(
+      (els) =>
+        els.filter((el) => {
+          const r = el.getBoundingClientRect()
+          return r.width > 0 && Number.parseFloat((el as HTMLElement).style.opacity || '0') > 0
+        }).length
     )
 
 const shownMenuBox = (page: Page) =>
@@ -102,6 +115,9 @@ test.describe('split view paragraph front menu', () => {
     await page.mouse.move(box.x + 12, box.y + box.height / 2)
 
     await expect.poll(() => shownIndex(page, '.mu-front-button-wrapper'), { timeout: 5000 }).toBeGreaterThan(-1)
+    // Only the left pane's editor puts a handle on its line; the right pane's
+    // used to stack its own handle on top and catch the click.
+    expect(await shownCount(page, '.mu-front-button-wrapper')).toBe(1)
     const handleIndex = await shownIndex(page, '.mu-front-button-wrapper')
     const handle = page.locator('.mu-front-button-wrapper').nth(handleIndex)
     const handleBox = await handle.boundingBox()
